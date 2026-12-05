@@ -1,0 +1,317 @@
+/* Site header: dark announcement bar, white single-row navbar,
+   centered navigation links (#3B82F6 selection), and right icon controls. */
+
+.site-header {
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-line);
+}
+
+/* Top announcement bar */
+.header-announcement {
+  background: #111827;
+  color: #f9fafb;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  text-align: center;
+  padding: 0.45rem var(--space-2);
+}
+
+/* Main navigation row */
+.header-top {
+  max-width: 1440px;
+  min-height: 91px;
+  margin: 0 auto;
+  padding: 0.65rem var(--space-3);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Brand logo (logo2.png) */
+.brand {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  text-decoration: none;
+  border-radius: 8px;
+}
+
+.brand-logo {
+  height: 50px;
+  width: auto;
+  display: block;
+}
+
+/* Centered navigation links */
+.main-nav {
+  flex: 1 1 auto;
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+
+.main-nav ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.25rem var(--space-3);
+}
+
+.main-nav li {
+  margin: 0;
+}
+
+.main-nav a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-size);
+  padding: 0.4rem 0.25rem;
+  color: var(--color-text-muted);
+  font-size: 0.98rem;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.main-nav a:hover {
+  color: #3B82F6;
+}
+
+.main-nav a[aria-current="page"] {
+  color: #3B82F6;
+  font-weight: 600;
+}
+
+.main-nav a[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.25rem;
+  height: 2.5px;
+  background: #3B82F6;
+  border-radius: var(--radius-pill);
+}
+
+.main-nav a:focus-visible,
+.brand:focus-visible,
+.header-icon-btn:focus-visible,
+.header-menu-link:focus-visible {
+  outline: 3px solid #3B82F6;
+  outline-offset: 2px;
+}
+
+/* Right-side controls (search pill + icon buttons) */
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex-shrink: 0;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+
+.header-icon-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: var(--color-ink);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.header-icon-btn:hover {
+  color: #3B82F6;
+  background: var(--color-bg-soft);
+}
+
+.header-badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1;
+  color: #ffffff;
+  background: #3B82F6;
+  border-radius: var(--radius-pill);
+}
+
+.header-account-dot {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 8px;
+  height: 8px;
+  background: #3B82F6;
+  border-radius: var(--radius-pill);
+}
+
+/* Expandable pill search bar (Figma Variant 2) */
+.header-search {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  width: min(320px, 60vw);
+  height: 44px;
+  padding: 0 0.35rem 0 1rem;
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-pill);
+}
+
+.header-search:focus-within {
+  border-color: #3B82F6;
+  outline: 3px solid #3B82F6;
+  outline-offset: 2px;
+}
+
+.header-search .header-search-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+  min-height: 0;
+  height: 100%;
+  padding: 0.2rem 0.25rem 0.2rem 0;
+  font: inherit;
+  font-size: 0.92rem;
+  color: var(--color-text);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+
+.header-search .header-search-input:focus-visible {
+  outline: none;
+}
+
+.header-search-button,
+.header-search-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  flex-shrink: 0;
+  color: var(--color-ink);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+
+.header-search-button:hover,
+.header-search-close:hover {
+  color: #3B82F6;
+  background: var(--color-bg-soft);
+}
+
+/* Account dropdown menu */
+.header-account {
+  position: relative;
+}
+
+.header-account-menu {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  z-index: 50;
+  min-width: 210px;
+  padding: 0.6rem;
+  display: grid;
+  gap: 0.35rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: 14px;
+  box-shadow: 0 10px 25px rgba(17, 24, 39, 0.12);
+}
+
+.header-menu-link {
+  display: flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 0.45rem 0.75rem;
+  color: var(--color-ink);
+  font-size: 0.95rem;
+  font-weight: 500;
+  text-decoration: none;
+  border-radius: 10px;
+}
+
+.header-menu-link:hover {
+  color: #3B82F6;
+  background: var(--color-bg-soft);
+}
+
+.header-menu-btn,
+.header-menu-logout {
+  width: 100%;
+  min-height: 42px;
+  padding: 0.5rem 1rem;
+  font-size: 0.95rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Responsive layout for smaller viewports */
+@media (max-width: 960px) {
+  .main-nav {
+    order: 3;
+    flex: 1 1 100%;
+    border-top: 1px solid var(--color-line);
+    padding-top: 0.35rem;
+  }
+
+  .main-nav ul {
+    gap: 0.25rem var(--space-2);
+  }
+}
+
+@media (max-width: 640px) {
+  .header-top {
+    padding: 0.6rem var(--space-2);
+    gap: var(--space-1);
+  }
+
+  .brand-logo {
+    height: 42px;
+  }
+
+  .header-controls {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .header-search {
+    width: 220px;
+  }
+}
