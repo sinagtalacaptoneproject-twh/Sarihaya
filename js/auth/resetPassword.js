@@ -16,6 +16,7 @@ const passwordError = document.getElementById("password-error");
 const confirmError = document.getElementById("confirm-password-error");
 const formMessage = document.getElementById("form-message");
 const submitButton = document.getElementById("reset-button");
+let userFullName = "";
 
 function clearMessages() {
   passwordError.textContent = "";
@@ -33,7 +34,7 @@ async function handleSubmit(event) {
   const confirmPassword = confirmInput.value;
 
   // 1. Validate before contacting Supabase
-  const passwordProblem = validatePassword(password);
+  const passwordProblem = validatePassword(password, userFullName);
   const confirmProblem = validatePasswordMatch(password, confirmPassword);
 
   if (passwordProblem || confirmProblem) {
@@ -74,6 +75,8 @@ async function init() {
     return;
   }
 
+  userFullName = (session.user && session.user.user_metadata && session.user.user_metadata.full_name) || "";
+  
   form.hidden = false;
   form.addEventListener("submit", handleSubmit);
 }

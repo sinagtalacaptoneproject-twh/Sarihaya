@@ -12,9 +12,15 @@ export function validateEmail(email) {
   return "";
 }
 
-export function validatePassword(password) {
+export function validatePassword(password, fullName = "") {
   if (!password) return "Password is required.";
   if (password.length < 6) return "Password must be at least 6 characters.";
+
+  const lowerPassword = password.toLowerCase();
+  const nameWords = fullName.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 3);
+  if (nameWords.some((word) => lowerPassword.includes(word))) {
+    return "Password must not contain any part of your name.";
+  }
   return "";
 }
 

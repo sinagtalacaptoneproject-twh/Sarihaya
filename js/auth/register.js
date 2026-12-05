@@ -65,7 +65,7 @@ async function handleRegister(event) {
   const problems = {
     fullName: validateFullName(values.fullName),
     email: validateEmail(values.email),
-    password: validatePassword(values.password),
+    password: validatePassword(values.password, values.fullName),
     confirmPassword: validatePasswordMatch(values.password, values.confirmPassword),
   };
 
