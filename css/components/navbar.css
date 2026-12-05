@@ -12,18 +12,18 @@
   color: #f9fafb;
   font-size: 0.8125rem;
   font-weight: 500;
-  line-height: 1.4;
+  line-height: 1.35;
   letter-spacing: 0.02em;
   text-align: center;
-  padding: 0.45rem var(--space-2);
+  padding: 0.3rem var(--space-2);
 }
 
 /* Main navigation row */
 .header-top {
   max-width: 1440px;
-  min-height: 91px;
+  min-height: 60px;
   margin: 0 auto;
-  padding: 0.65rem var(--space-3);
+  padding: 0.25rem var(--space-3);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -41,7 +41,7 @@
 }
 
 .brand-logo {
-  height: 50px;
+  height: 58px;
   width: auto;
   display: block;
 }
@@ -83,11 +83,11 @@
 }
 
 .main-nav a:hover {
-  color: #3B82F6;
+  color: #1D4ED8;
 }
 
 .main-nav a[aria-current="page"] {
-  color: #3B82F6;
+  color: #2563EB;
   font-weight: 600;
 }
 
@@ -98,7 +98,7 @@
   right: 0;
   bottom: 0.25rem;
   height: 2.5px;
-  background: #3B82F6;
+  background: #2563EB;
   border-radius: var(--radius-pill);
 }
 
@@ -106,7 +106,7 @@
 .brand:focus-visible,
 .header-icon-btn:focus-visible,
 .header-menu-link:focus-visible {
-  outline: 3px solid #3B82F6;
+  outline: 3px solid #2563EB;
   outline-offset: 2px;
 }
 
@@ -142,7 +142,7 @@
 }
 
 .header-icon-btn:hover {
-  color: #3B82F6;
+  color: #2563EB;
   background: var(--color-bg-soft);
 }
 
@@ -160,7 +160,7 @@
   font-weight: 700;
   line-height: 1;
   color: #ffffff;
-  background: #3B82F6;
+  background: #2563EB;
   border-radius: var(--radius-pill);
 }
 
@@ -170,7 +170,7 @@
   right: 7px;
   width: 8px;
   height: 8px;
-  background: #3B82F6;
+  background: #2563EB;
   border-radius: var(--radius-pill);
 }
 
@@ -188,8 +188,8 @@
 }
 
 .header-search:focus-within {
-  border-color: #3B82F6;
-  outline: 3px solid #3B82F6;
+  border-color: #2563EB;
+  outline: 3px solid #2563EB;
   outline-offset: 2px;
 }
 
@@ -230,7 +230,7 @@
 
 .header-search-button:hover,
 .header-search-close:hover {
-  color: #3B82F6;
+  color: #2563EB;
   background: var(--color-bg-soft);
 }
 
@@ -267,7 +267,7 @@
 }
 
 .header-menu-link:hover {
-  color: #3B82F6;
+  color: #2563EB;
   background: var(--color-bg-soft);
 }
 
@@ -298,12 +298,12 @@
 
 @media (max-width: 640px) {
   .header-top {
-    padding: 0.6rem var(--space-2);
+    padding: 0.35rem var(--space-2);
     gap: var(--space-1);
   }
 
   .brand-logo {
-    height: 42px;
+    height: 48px;
   }
 
   .header-controls {
