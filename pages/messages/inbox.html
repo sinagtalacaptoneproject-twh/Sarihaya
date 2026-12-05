@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Messages | Sarihaya</title>
+  <link rel="stylesheet" href="../../css/variable.css" />
+  <link rel="stylesheet" href="../../css/base.css" />
+  <link rel="stylesheet" href="../../css/components/forms.css" />
+  <link rel="stylesheet" href="../../css/components/navbar.css" />
+  <link rel="stylesheet" href="../../css/pages/messages.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header id="site-header" class="site-header"></header>
+
+  <!-- Hidden until the login/role check passes -->
+  <main id="main" class="container" hidden>
+    <h1>Messages</h1>
+    <p id="inbox-status" role="status">Loading your messages...</p>
+    <p id="inbox-error" class="form-message form-message--error" role="alert"></p>
+    <ul id="conversation-list" class="conversation-list"></ul>
+    <p id="inbox-hint" hidden></p>
+  </main>
+
+  <script type="module" src="../../js/pages/inbox.js"></script>
+</body>
+</html>

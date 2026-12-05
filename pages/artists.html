@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Artists | Sarihaya</title>
+  <link rel="stylesheet" href="../css/variable.css" />
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/components/forms.css" />
+  <link rel="stylesheet" href="../css/components/navbar.css" />
+  <link rel="stylesheet" href="../css/pages/shop.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header id="site-header" class="site-header"></header>
+
+  <!-- Hidden until the page script has checked who is logged in (visitors are welcome here) -->
+  <main id="main" class="container" hidden>
+    <h1>Artists</h1>
+    <p>Meet the Filipino artists with disabilities behind the artworks.</p>
+
+    <form id="artist-filters" class="filter-bar" novalidate>
+      <div class="field">
+        <label for="artist-search">Search by name</label>
+        <input type="search" id="artist-search" name="artist-search" autocomplete="off" />
+      </div>
+      <div class="checkbox-row">
+        <input type="checkbox" id="commission-only" name="commission-only" />
+        <label for="commission-only">Only artists open for commissions</label>
+      </div>
+    </form>
+
+    <p id="artists-status" role="status">Loading artists...</p>
+    <p id="artists-error" class="form-message form-message--error" role="alert"></p>
+
+    <ul id="artist-list" class="artist-grid"></ul>
+    <p class="more-row"><button type="button" id="more-button" class="btn btn-secondary" hidden>Show more</button></p>
+  </main>
+
+  <script type="module" src="../js/pages/artists.js"></script>
+</body>
+</html>

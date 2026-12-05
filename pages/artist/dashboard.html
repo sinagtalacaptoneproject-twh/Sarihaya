@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Artist Dashboard | Sarihaya</title>
+  <link rel="stylesheet" href="../../css/variable.css" />
+  <link rel="stylesheet" href="../../css/base.css" />
+  <link rel="stylesheet" href="../../css/components/forms.css" />
+  <link rel="stylesheet" href="../../css/components/navbar.css" />
+  <link rel="stylesheet" href="../../css/pages/artist.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header id="site-header" class="site-header"></header>
+
+  <!-- Hidden until the login/role check passes -->
+  <main id="main" class="container" hidden>
+    <h1>Artist Dashboard</h1>
+    <p>Welcome, <strong id="user-name"></strong>.</p>
+
+    <p id="stats-message" role="status">Loading your artworks...</p>
+    <ul>
+      <li>Total artworks: <strong id="stat-total">0</strong></li>
+      <li>Published (visible to buyers): <strong id="stat-published">0</strong></li>
+      <li>Drafts (hidden): <strong id="stat-drafts">0</strong></li>
+    </ul>
+
+    <section aria-labelledby="alerts-heading">
+      <h2 id="alerts-heading">Stock Alerts</h2>
+      <p id="alerts-message" role="status">Checking your stock...</p>
+      <ul id="alerts-list"></ul>
+    </section>
+
+    <p><a id="add-link" class="btn btn-primary" href="#">Upload New Artwork</a></p>
+    <p><a id="my-artworks-link" href="#">Manage My Artworks</a></p>
+    <p><a id="edit-profile-link" href="#">Edit My Public Profile</a></p>
+  </main>
+
+  <script type="module" src="../../js/pages/artistDashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+/* Design tokens. Text/background pairs below all meet WCAG AA (4.5:1) or better. */
+:root {
+  --color-bg: #fffaf0;          /* warm cream */
+  --color-surface: #ffffff;
+  --color-text: #1b2238;        /* deep indigo ink, ~15:1 on bg */
+  --color-text-muted: #4a5170;  /* ~7:1 on white */
+  --color-primary: #243a73;     /* indigo, white text ~10:1 */
+  --color-primary-hover: #162552;
+  --color-accent: #f2b134;      /* sun gold, decorative and focus only */
+  --color-border: #6b7391;      /* 4.6:1 on white, for input borders */
+  --color-error: #a4161a;       /* ~7:1 on white */
+  --color-error-bg: #fdecec;
+  --color-success: #17623a;     /* ~7:1 on white */
+  --color-success-bg: #e6f5ec;
+
+  --font-body: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-size-base: 1.125rem;   /* 18px for readability */
+  --line-height: 1.6;
+
+  --radius: 12px;
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2.5rem;
+  --tap-size: 48px;             /* minimum comfortable touch target */
+  --focus-ring: 0 0 0 3px var(--color-surface), 0 0 0 6px var(--color-primary);
+}

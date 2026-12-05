@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Orders | Sarihaya</title>
+  <link rel="stylesheet" href="../../css/variable.css" />
+  <link rel="stylesheet" href="../../css/base.css" />
+  <link rel="stylesheet" href="../../css/components/forms.css" />
+  <link rel="stylesheet" href="../../css/components/navbar.css" />
+  <link rel="stylesheet" href="../../css/pages/orders.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header id="site-header" class="site-header"></header>
+
+  <!-- Hidden until the page script has checked who is logged in -->
+  <main id="main" class="container" hidden>
+    <h1>My orders</h1>
+    <p>Everything you bought. Open an order to follow its progress.</p>
+
+    <p id="list-status" role="status">Loading your orders...</p>
+    <p id="list-error" class="form-message form-message--error" role="alert"></p>
+
+    <ul id="order-list" class="order-list"></ul>
+    <p class="more-row"><button type="button" id="more-button" class="btn btn-secondary" hidden>Show more</button></p>
+
+    <p><a id="shop-link" href="#">Continue shopping</a></p>
+  </main>
+
+  <script type="module" src="../../js/pages/myOrders.js"></script>
+</body>
+</html>

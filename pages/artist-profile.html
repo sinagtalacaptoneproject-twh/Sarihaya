@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Artist Portfolio | Sarihaya</title>
+  <link rel="stylesheet" href="../css/variable.css" />
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/components/forms.css" />
+  <link rel="stylesheet" href="../css/components/navbar.css" />
+  <link rel="stylesheet" href="../css/pages/shop.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header id="site-header" class="site-header"></header>
+
+  <!-- Hidden until the page script has checked who is logged in -->
+  <main id="main" class="container" hidden>
+    <p><a id="back-link" href="#">Back to Artists</a></p>
+
+    <p id="artist-status" role="status">Loading artist...</p>
+    <p id="artist-error" class="form-message form-message--error" role="alert"></p>
+
+    <article id="artist-profile" hidden>
+      <header class="artist-hero">
+        <img id="artist-avatar" class="artist-avatar" alt="" hidden />
+        <div class="artist-hero-text">
+          <h1 id="artist-name"></h1>
+          <p id="artist-tagline" class="artist-tagline" hidden></p>
+          <p id="artist-rating" hidden></p>
+          <p id="artist-specialty" hidden></p>
+          <p id="artist-location" class="muted" hidden></p>
+          <ul id="artist-stats" class="stat-list" aria-label="About this artist"></ul>
+          <p id="artist-commission" class="tag"></p>
+          <p id="commission-row" hidden><a id="commission-link" class="btn btn-accent" href="#">Request a commission</a></p>
+          <p id="message-row" hidden><a id="message-link" class="btn btn-primary" href="#">Message this artist</a></p>
+        </div>
+      </header>
+
+      <div class="tabs" role="tablist" aria-label="Artist sections">
+        <button type="button" role="tab" id="tab-shop" class="tab" aria-selected="true" aria-controls="panel-shop">Shop</button>
+        <button type="button" role="tab" id="tab-gallery" class="tab" aria-selected="false" aria-controls="panel-gallery" tabindex="-1">Gallery</button>
+        <button type="button" role="tab" id="tab-story" class="tab" aria-selected="false" aria-controls="panel-story" tabindex="-1">Story</button>
+        <button type="button" role="tab" id="tab-reviews" class="tab" aria-selected="false" aria-controls="panel-reviews" tabindex="-1">Reviews</button>
+      </div>
+
+      <!-- Shop: what can be bought right now -->
+      <section id="panel-shop" role="tabpanel" aria-labelledby="tab-shop">
+        <p id="shop-status" role="status"></p>
+        <p id="shop-error" class="form-message form-message--error" role="alert"></p>
+        <ul id="shop-list" class="artwork-grid"></ul>
+        <p class="more-row"><button type="button" id="shop-more" class="btn btn-secondary" hidden>Show more</button></p>
+      </section>
+
+      <!-- Gallery: every published work, including pieces that are sold out -->
+      <section id="panel-gallery" role="tabpanel" aria-labelledby="tab-gallery" hidden>
+        <p class="muted">All of this artist's published work, including pieces that are sold out.</p>
+        <p id="gallery-status" role="status"></p>
+        <p id="gallery-error" class="form-message form-message--error" role="alert"></p>
+        <ul id="gallery-list" class="artwork-grid"></ul>
+        <p class="more-row"><button type="button" id="gallery-more" class="btn btn-secondary" hidden>Show more</button></p>
+      </section>
+
+      <!-- Story: biography, journey, inspirations, achievements, links and commission details -->
+      <section id="panel-story" role="tabpanel" aria-labelledby="tab-story" hidden>
+        <p id="story-empty" hidden>This artist has not shared their story yet.</p>
+
+        <section id="story-about" class="story-block" aria-labelledby="story-about-heading" hidden>
+          <h2 id="story-about-heading">About</h2>
+          <p id="story-about-text" class="story-text"></p>
+        </section>
+        <section id="story-journey" class="story-block" aria-labelledby="story-journey-heading" hidden>
+          <h2 id="story-journey-heading">Creative journey</h2>
+          <p id="story-journey-text" class="story-text"></p>
+        </section>
+        <section id="story-inspirations" class="story-block" aria-labelledby="story-inspirations-heading" hidden>
+          <h2 id="story-inspirations-heading">Inspirations</h2>
+          <p id="story-inspirations-text" class="story-text"></p>
+        </section>
+        <section id="story-achievements" class="story-block" aria-labelledby="story-achievements-heading" hidden>
+          <h2 id="story-achievements-heading">Exhibits, awards and features</h2>
+          <p id="story-achievements-text" class="story-text"></p>
+        </section>
+        <section id="story-commissions" class="story-block" aria-labelledby="story-commissions-heading" hidden>
+          <h2 id="story-commissions-heading">Commissions</h2>
+          <p id="story-commissions-text" class="story-text"></p>
+        </section>
+        <section id="story-links" class="story-block" aria-labelledby="story-links-heading" hidden>
+          <h2 id="story-links-heading">Find this artist online</h2>
+          <ul id="story-links-list" class="link-list"></ul>
+        </section>
+        <section id="story-shipping" class="story-block" aria-labelledby="story-shipping-heading">
+          <h2 id="story-shipping-heading">Shipping</h2>
+          <p id="story-shipping-text"></p>
+        </section>
+      </section>
+
+      <!-- Reviews of this artist's work -->
+      <section id="panel-reviews" role="tabpanel" aria-labelledby="tab-reviews" hidden>
+        <p id="reviews-summary"></p>
+        <p id="reviews-status" role="status"></p>
+        <p id="reviews-error" class="form-message form-message--error" role="alert"></p>
+        <ul id="review-list" class="review-list"></ul>
+        <p class="more-row"><button type="button" id="reviews-more" class="btn btn-secondary" hidden>Show more reviews</button></p>
+      </section>
+    </article>
+  </main>
+
+  <script type="module" src="../js/pages/artistProfile.js"></script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+/* Design tokens (Sarihaya look: blue, red, gold and black on white).
+   Every text/background pair below meets WCAG AA contrast (4.5:1) or better. */
+:root {
+  --color-primary: #2563eb;        /* blue: header, links on dark. White text on it: 5.2:1 */
+  --color-primary-dark: #1d4ed8;   /* darker blue: menu bar, hover. White text: 6.7:1 */
+  --color-navy: #1e3a8a;           /* deep blue text on light blue backgrounds */
+  --color-red: #d32f2f;            /* red: hero and highlights. White text: 5:1 */
+  --color-accent: #ffc21a;         /* gold: buttons and highlights. Dark text on it: 12:1 */
+  --color-ink: #111827;            /* near-black: text and primary buttons */
+
+  --color-bg: #ffffff;
+  --color-bg-soft: #f3f6ff;        /* light blue tint for sections */
+  --color-gold-soft: #fff6d6;      /* light gold for empty picture areas and notices */
+  --color-surface: #ffffff;
+  --color-text: #111827;
+  --color-text-muted: #4b5563;     /* 7.6:1 on white */
+  --color-border: #6b7280;         /* 4.8:1 on white, for input borders */
+  --color-line: #e5e7eb;           /* soft decorative lines (cards, dividers) */
+  --color-price: #b91c1c;          /* 6.5:1 on white */
+  --color-warning: #92400e;        /* low stock text, 7.9:1 on white */
+  --color-error: #b91c1c;
+  --color-error-bg: #fee2e2;
+  --color-success: #166534;
+  --color-success-bg: #dcfce7;
+
+  --font-body: "Poppins", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-heading: "Archivo Black", "Poppins", "Segoe UI", system-ui, sans-serif;
+  --font-size-base: 1.0625rem;     /* 17px, comfortable for reading */
+  --line-height: 1.6;
+
+  --radius: 16px;
+  --radius-pill: 999px;
+  --shadow: 0 2px 10px rgba(17, 24, 39, 0.08);
+  --max-width: 1200px;
+
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2.5rem;
+  --space-5: 4rem;
+  --tap-size: 48px;                /* minimum comfortable touch target */
+}

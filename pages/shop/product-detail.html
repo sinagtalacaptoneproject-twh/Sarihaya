@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Artwork | Sarihaya</title>
+  <link rel="stylesheet" href="../../css/variable.css" />
+  <link rel="stylesheet" href="../../css/base.css" />
+  <link rel="stylesheet" href="../../css/components/forms.css" />
+  <link rel="stylesheet" href="../../css/components/navbar.css" />
+  <link rel="stylesheet" href="../../css/pages/shop.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header id="site-header" class="site-header"></header>
+
+  <!-- Hidden until the page script has checked who is logged in (visitors are welcome here) -->
+  <main id="main" class="container" hidden>
+    <p><a id="back-link" href="#">Back to Shop</a></p>
+
+    <p id="detail-status" role="status">Loading artwork...</p>
+    <p id="detail-error" class="form-message form-message--error" role="alert"></p>
+
+    <article id="artwork-detail" class="detail" hidden>
+      <div class="detail-media">
+        <img id="detail-image" class="detail-image" alt="" hidden />
+        <ul id="gallery-thumbs" class="gallery-thumbs" aria-label="More pictures of this artwork"></ul>
+      </div>
+
+      <div class="detail-info">
+        <p id="detail-category" class="tag" hidden></p>
+        <h1 id="detail-title"></h1>
+        <p>by <a id="detail-artist" href="#"></a></p>
+        <p id="detail-rating" class="detail-rating"></p>
+        <p class="price price--large"><strong id="detail-price"></strong></p>
+        <p id="detail-stock" class="stock-note" hidden></p>
+        <p id="detail-description"></p>
+
+        <section id="specs-section" aria-labelledby="specs-heading" hidden>
+          <h2 id="specs-heading">Specifications</h2>
+          <dl id="detail-specs" class="specs"></dl>
+        </section>
+
+        <ul id="detail-tags" class="tag-list" aria-label="Tags"></ul>
+
+        <section id="cart-section" aria-labelledby="cart-heading" hidden>
+          <h2 id="cart-heading">Buy this artwork</h2>
+          <p id="cart-note" hidden></p>
+
+          <!-- Visitors who are not logged in see this instead of the form -->
+          <p id="login-prompt" hidden>
+            <a id="login-link" class="btn btn-primary" href="#">Log in to add to cart</a>
+            <a id="register-link" href="#">Create an account</a>
+          </p>
+
+          <form id="cart-form" novalidate hidden>
+            <div class="field">
+              <label for="quantity">Quantity</label>
+              <input type="number" id="quantity" name="quantity" min="1" step="1" value="1" inputmode="numeric" aria-describedby="quantity-error" />
+              <p id="quantity-error" class="field-error" role="alert"></p>
+            </div>
+
+            <p id="cart-message" class="form-message form-message--error" role="alert"></p>
+            <p id="cart-success" class="form-message form-message--success" role="status"></p>
+
+            <button type="submit" id="add-to-cart-button" class="btn btn-primary">Add to Cart</button>
+          </form>
+
+          <p id="view-cart-row" hidden><a id="view-cart-link" href="#">View my cart</a></p>
+        </section>
+
+        <p id="message-row" hidden><a id="message-link" class="btn btn-secondary" href="#">Message the artist</a></p>
+      </div>
+    </article>
+
+    <section id="reviews-section" class="reviews-section" aria-labelledby="reviews-heading" hidden>
+      <h2 id="reviews-heading">Customer reviews</h2>
+      <p id="reviews-summary"></p>
+      <p id="reviews-status" role="status"></p>
+      <p id="reviews-error" class="form-message form-message--error" role="alert"></p>
+      <ul id="review-list" class="review-list"></ul>
+      <p class="more-row"><button type="button" id="reviews-more" class="btn btn-secondary" hidden>Show more reviews</button></p>
+    </section>
+  </main>
+
+  <script type="module" src="../../js/pages/productDetail.js"></script>
+</body>
+</html>

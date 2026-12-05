@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Become a Seller | Sarihaya</title>
+  <link rel="stylesheet" href="../../css/variable.css" />
+  <link rel="stylesheet" href="../../css/base.css" />
+  <link rel="stylesheet" href="../../css/components/forms.css" />
+  <link rel="stylesheet" href="../../css/components/navbar.css" />
+  <link rel="stylesheet" href="../../css/pages/seller.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header id="site-header" class="site-header"></header>
+
+  <!-- Hidden until the login/role check passes -->
+  <main id="main" class="container" hidden>
+    <p><a id="back-link" href="#">Back to My Profile</a></p>
+
+    <h1>Become a Seller</h1>
+    <p>Sarihaya is a marketplace for Filipino artists with disabilities. To keep it that way, we verify
+       every seller before they can list artworks. An administrator reviews each application.</p>
+
+    <p id="apply-status" role="status">Loading your application...</p>
+    <p id="apply-error" class="form-message form-message--error" role="alert"></p>
+
+    <!-- Shown when an application is waiting for review -->
+    <section id="pending-section" hidden>
+      <h2>Your application is being reviewed</h2>
+      <p id="pending-text"></p>
+      <p>You will be able to sell as soon as an administrator approves it. Check back here or log in again later.</p>
+    </section>
+
+    <!-- Shown when the last application was rejected -->
+    <section id="rejected-section" hidden>
+      <h2>Your last application was not approved</h2>
+      <p>Reason: <span id="rejected-note"></span></p>
+      <p>You can fix the problem and apply again below.</p>
+    </section>
+
+    <form id="apply-form" novalidate hidden>
+      <h2>Basic information</h2>
+
+      <div class="field">
+        <label for="legal-name">Full legal name</label>
+        <input type="text" id="legal-name" name="legal-name" autocomplete="name" maxlength="100" aria-describedby="legal-name-error" />
+        <p id="legal-name-error" class="field-error" role="alert"></p>
+      </div>
+
+      <div class="field">
+        <label for="contact-number">Contact number</label>
+        <input type="tel" id="contact-number" name="contact-number" autocomplete="tel" maxlength="30" aria-describedby="contact-number-error" />
+        <p id="contact-number-error" class="field-error" role="alert"></p>
+      </div>
+
+      <div class="field">
+        <label for="address">City and province</label>
+        <input type="text" id="address" name="address" autocomplete="address-level2" maxlength="200" aria-describedby="address-error" />
+        <p id="address-error" class="field-error" role="alert"></p>
+      </div>
+
+      <h2>Verification</h2>
+
+      <div class="field">
+        <label for="disability-type">Type of disability</label>
+        <select id="disability-type" name="disability-type" aria-describedby="disability-type-error">
+          <option value="">Choose one...</option>
+        </select>
+        <p id="disability-type-error" class="field-error" role="alert"></p>
+      </div>
+
+      <div class="field">
+        <label for="pwd-id-number">PWD ID number (optional)</label>
+        <input type="text" id="pwd-id-number" name="pwd-id-number" maxlength="50" aria-describedby="pwd-id-number-error" />
+        <p id="pwd-id-number-error" class="field-error" role="alert"></p>
+      </div>
+
+      <div class="field">
+        <label for="document">Proof of disability: a photo of your PWD ID or a certificate (JPG, PNG, WebP or PDF, up to 5 MB)</label>
+        <input type="file" id="document" name="document" accept="image/jpeg,image/png,image/webp,application/pdf" aria-describedby="document-error" />
+        <p id="document-error" class="field-error" role="alert"></p>
+      </div>
+
+      <h2>About your art</h2>
+
+      <div class="field">
+        <label for="commission">Are you open for commissions (custom artworks made for buyers)?</label>
+        <select id="commission" name="commission" aria-describedby="commission-error">
+          <option value="">Choose one...</option>
+          <option value="yes">Yes, I am open for commissions</option>
+          <option value="no">No, I only sell my existing artworks</option>
+        </select>
+        <p id="commission-error" class="field-error" role="alert"></p>
+      </div>
+
+      <div class="field">
+        <label for="about">Tell us about your art (what you make and how)</label>
+        <textarea id="about" name="about" rows="5" maxlength="1000" aria-describedby="about-error"></textarea>
+        <p id="about-error" class="field-error" role="alert"></p>
+      </div>
+
+      <div class="field">
+        <label for="consent">
+          <input type="checkbox" id="consent" name="consent" aria-describedby="consent-error" />
+          I confirm that the information I gave is true. I consent to Sarihaya collecting and reviewing my
+          information and documents to verify that I am a person with a disability. My documents are kept private:
+          only I and Sarihaya administrators can see them, and they are never shown to buyers.
+        </label>
+        <p id="consent-error" class="field-error" role="alert"></p>
+      </div>
+
+      <p id="form-message" class="form-message form-message--error" role="alert"></p>
+
+      <button type="submit" id="submit-button" class="btn btn-primary">Submit Application</button>
+    </form>
+  </main>
+
+  <script type="module" src="../../js/pages/sellerApply.js"></script>
+</body>
+</html>

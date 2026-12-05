@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Public Profile | Sarihaya</title>
+  <link rel="stylesheet" href="../../css/variable.css" />
+  <link rel="stylesheet" href="../../css/base.css" />
+  <link rel="stylesheet" href="../../css/components/forms.css" />
+  <link rel="stylesheet" href="../../css/components/navbar.css" />
+  <link rel="stylesheet" href="../../css/pages/artist.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header id="site-header" class="site-header"></header>
+
+  <!-- Hidden until the page script has checked who is logged in -->
+  <main id="main" class="container" hidden>
+    <h1>My public profile</h1>
+    <p>This is your portfolio page. Buyers see it when they open your name. Everything here is optional,
+       and you choose what to share. A complete profile helps buyers trust and remember your work.</p>
+    <p><a id="view-public-link" href="#">View my public portfolio</a></p>
+
+    <form id="artist-profile-form" novalidate>
+      <h2>Photo</h2>
+      <div class="field">
+        <img id="current-avatar" class="artist-avatar" alt="Your current profile photo" hidden />
+        <p id="no-avatar">No profile photo yet.</p>
+        <label for="avatar">Profile photo (JPG, PNG or WebP, up to 5 MB)</label>
+        <input type="file" id="avatar" name="avatar" accept="image/jpeg,image/png,image/webp" aria-describedby="avatar-error" />
+        <p id="avatar-error" class="field-error" role="alert"></p>
+      </div>
+
+      <h2>Introduction</h2>
+      <div class="field">
+        <label for="tagline">One-line introduction (for example: Painting the colors of my hometown)</label>
+        <input type="text" id="tagline" name="tagline" maxlength="120" aria-describedby="tagline-error" />
+        <p id="tagline-error" class="field-error" role="alert"></p>
+      </div>
+      <div class="field">
+        <label for="specialty">Art style or medium (for example: watercolor, weaving)</label>
+        <input type="text" id="specialty" name="specialty" maxlength="100" aria-describedby="specialty-error" />
+        <p id="specialty-error" class="field-error" role="alert"></p>
+      </div>
+      <div class="field">
+        <label for="years-active">Years creating art (optional)</label>
+        <input type="number" id="years-active" name="years-active" min="0" max="80" step="1" inputmode="numeric" aria-describedby="years-active-error" />
+        <p id="years-active-error" class="field-error" role="alert"></p>
+      </div>
+      <div class="field">
+        <label for="location">Location (for example: Quezon City)</label>
+        <input type="text" id="location" name="location" maxlength="100" aria-describedby="location-error" />
+        <p id="location-error" class="field-error" role="alert"></p>
+      </div>
+
+      <h2>Your story</h2>
+      <div class="field">
+        <label for="bio">About me (a short introduction for visitors)</label>
+        <textarea id="bio" name="bio" rows="4" maxlength="1500" aria-describedby="bio-error"></textarea>
+        <p id="bio-error" class="field-error" role="alert"></p>
+      </div>
+      <div class="field">
+        <label for="journey">Your creative journey (how you started and what has shaped your art)</label>
+        <textarea id="journey" name="journey" rows="8" maxlength="3000" aria-describedby="journey-error"></textarea>
+        <p id="journey-error" class="field-error" role="alert"></p>
+      </div>
+      <div class="field">
+        <label for="inspirations">What inspires your art</label>
+        <textarea id="inspirations" name="inspirations" rows="3" maxlength="600" aria-describedby="inspirations-error"></textarea>
+        <p id="inspirations-error" class="field-error" role="alert"></p>
+      </div>
+      <div class="field">
+        <label for="achievements">Exhibits, awards, features or other achievements</label>
+        <textarea id="achievements" name="achievements" rows="4" maxlength="1000" aria-describedby="achievements-error"></textarea>
+        <p id="achievements-error" class="field-error" role="alert"></p>
+      </div>
+
+      <h2>Find me online</h2>
+      <div class="field">
+        <label for="website">Website (optional, starts with https://)</label>
+        <input type="text" id="website" name="website" maxlength="200" aria-describedby="website-error" />
+        <p id="website-error" class="field-error" role="alert"></p>
+      </div>
+      <div class="field">
+        <label for="facebook">Facebook page (optional, starts with https://)</label>
+        <input type="text" id="facebook" name="facebook" maxlength="200" aria-describedby="facebook-error" />
+        <p id="facebook-error" class="field-error" role="alert"></p>
+      </div>
+      <div class="field">
+        <label for="instagram">Instagram profile (optional, starts with https://)</label>
+        <input type="text" id="instagram" name="instagram" maxlength="200" aria-describedby="instagram-error" />
+        <p id="instagram-error" class="field-error" role="alert"></p>
+      </div>
+
+      <h2>Commissions</h2>
+      <div class="field">
+        <label for="commission">
+          <input type="checkbox" id="commission" name="commission" />
+          I am open for commissions (buyers can ask me to create custom artworks)
+        </label>
+      </div>
+      <div class="field">
+        <label for="commission-note">What kind of commissions do you accept? (optional)</label>
+        <textarea id="commission-note" name="commission-note" rows="3" maxlength="500" aria-describedby="commission-note-error"></textarea>
+        <p id="commission-note-error" class="field-error" role="alert"></p>
+      </div>
+      <div class="field">
+        <label for="commission-price">Starting price for commissions (PHP, optional)</label>
+        <input type="number" id="commission-price" name="commission-price" min="0" max="1000000" step="0.01" inputmode="decimal" aria-describedby="commission-price-error" />
+        <p id="commission-price-error" class="field-error" role="alert"></p>
+      </div>
+      <div class="field">
+        <label for="commission-days">Usual time to finish a commission (days, optional)</label>
+        <input type="number" id="commission-days" name="commission-days" min="1" max="365" step="1" inputmode="numeric" aria-describedby="commission-days-error" />
+        <p id="commission-days-error" class="field-error" role="alert"></p>
+      </div>
+
+      <h2>Shipping</h2>
+      <div class="field">
+        <label for="shipping-fee">Shipping fee per order (PHP, charged once per order; enter 0 for free shipping)</label>
+        <input type="number" id="shipping-fee" name="shipping-fee" min="0" max="5000" step="0.01" inputmode="decimal" aria-describedby="shipping-fee-error" />
+        <p id="shipping-fee-error" class="field-error" role="alert"></p>
+      </div>
+
+      <p id="form-message" class="form-message form-message--error" role="alert"></p>
+      <p id="form-success" class="form-message form-message--success" role="status"></p>
+
+      <button type="submit" id="save-button" class="btn btn-primary">Save Profile</button>
+    </form>
+  </main>
+
+  <script type="module" src="../../js/pages/artistEditProfile.js"></script>
+</body>
+</html>

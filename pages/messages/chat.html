@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Conversation | Sarihaya</title>
+  <link rel="stylesheet" href="../../css/variable.css" />
+  <link rel="stylesheet" href="../../css/base.css" />
+  <link rel="stylesheet" href="../../css/components/forms.css" />
+  <link rel="stylesheet" href="../../css/components/navbar.css" />
+  <link rel="stylesheet" href="../../css/pages/messages.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header id="site-header" class="site-header"></header>
+
+  <!-- Hidden until the login/role check passes -->
+  <main id="main" class="container" hidden>
+    <p><a id="back-link" href="#">Back to Messages</a></p>
+
+    <img id="chat-avatar" class="chat-avatar" alt="" hidden />
+    <h1 id="chat-title">Conversation</h1>
+
+    <p id="chat-status" role="status">Loading conversation...</p>
+    <p id="chat-error" class="form-message form-message--error" role="alert"></p>
+
+    <section id="chat-area" hidden>
+      <ul id="message-list" class="message-list" role="log" aria-label="Messages" aria-live="polite"></ul>
+      <p id="no-messages" hidden>No messages yet. Say hello!</p>
+
+      <form id="message-form" novalidate>
+        <div class="field">
+          <label for="message-body">Your message</label>
+          <textarea id="message-body" name="message-body" rows="4" maxlength="2000" aria-describedby="message-error"></textarea>
+          <p id="message-error" class="field-error" role="alert"></p>
+        </div>
+
+        <p id="form-message" class="form-message form-message--error" role="alert"></p>
+
+        <button type="submit" id="send-button" class="btn btn-primary">Send Message</button>
+      </form>
+    </section>
+  </main>
+
+  <script type="module" src="../../js/pages/chat.js"></script>
+</body>
+</html>

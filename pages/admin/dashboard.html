@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard | Sarihaya</title>
+  <link rel="stylesheet" href="../../css/variable.css" />
+  <link rel="stylesheet" href="../../css/base.css" />
+  <link rel="stylesheet" href="../../css/components/forms.css" />
+  <link rel="stylesheet" href="../../css/components/navbar.css" />
+  <link rel="stylesheet" href="../../css/pages/admin.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header id="site-header" class="site-header"></header>
+
+  <!-- Hidden until the login/role check passes -->
+  <main id="main" class="container" hidden>
+    <h1>Admin Dashboard</h1>
+    <p>Logged in as <strong id="user-email"></strong>.</p>
+
+    <h2>Seller Applications</h2>
+    <p id="pending-message" role="status"></p>
+    <p><a id="applications-link" class="btn btn-primary" href="#">Review Seller Applications</a></p>
+
+    <h2>All Users</h2>
+    <p id="users-message" role="status"></p>
+    <table>
+      <thead>
+        <tr><th scope="col">Email</th><th scope="col">Name</th><th scope="col">Role</th></tr>
+      </thead>
+      <tbody id="users-body"></tbody>
+    </table>
+    <p class="more-row"><button type="button" id="more-button" class="btn btn-secondary" hidden>Show more</button></p>
+  </main>
+
+  <script type="module" src="../../js/pages/adminDashboard.js"></script>
+</body>
+</html>

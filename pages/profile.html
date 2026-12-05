@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Profile | Sarihaya</title>
+  <link rel="stylesheet" href="../css/variable.css" />
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/components/forms.css" />
+  <link rel="stylesheet" href="../css/components/navbar.css" />
+  <link rel="stylesheet" href="../css/pages/shop.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header id="site-header" class="site-header"></header>
+
+  <!-- Hidden until the login/role check passes -->
+  <main id="main" class="container" hidden>
+    <h1>My Profile</h1>
+    <p>Email: <strong id="profile-email"></strong></p>
+    <p>Account type: <strong id="profile-role"></strong></p>
+
+    <section aria-labelledby="customize-heading">
+      <h2 id="customize-heading">Customize your profile</h2>
+      <p>Only you can see your about me, location, phone number and favorite art styles.
+         People you message can see your name and profile photo.</p>
+
+      <form id="profile-form" novalidate>
+        <div class="field">
+          <p>Current profile photo:</p>
+          <img id="current-avatar" class="profile-avatar" alt="Your current profile photo" hidden />
+          <p id="no-avatar">No profile photo yet.</p>
+          <label for="avatar">Choose a new photo (JPG, PNG or WebP, up to 5 MB)</label>
+          <input type="file" id="avatar" name="avatar" accept="image/jpeg,image/png,image/webp" aria-describedby="avatar-error" />
+          <p id="avatar-error" class="field-error" role="alert"></p>
+          <p id="remove-avatar-row" hidden>
+            <label for="remove-avatar">
+              <input type="checkbox" id="remove-avatar" name="remove-avatar" />
+              Remove my current photo
+            </label>
+          </p>
+        </div>
+
+        <div class="field">
+          <label for="full-name">Display name</label>
+          <input type="text" id="full-name" name="full-name" autocomplete="name" maxlength="100" aria-describedby="full-name-error" />
+          <p id="full-name-error" class="field-error" role="alert"></p>
+        </div>
+
+        <div class="field">
+          <label for="location">Location (for example: Quezon City)</label>
+          <input type="text" id="location" name="location" autocomplete="address-level2" maxlength="100" aria-describedby="location-error" />
+          <p id="location-error" class="field-error" role="alert"></p>
+        </div>
+
+        <div class="field">
+          <label for="phone">Phone number (private)</label>
+          <input type="tel" id="phone" name="phone" autocomplete="tel" maxlength="30" aria-describedby="phone-error" />
+          <p id="phone-error" class="field-error" role="alert"></p>
+        </div>
+
+        <div class="field">
+          <label for="interests">Favorite art styles (for example: watercolor, portraits)</label>
+          <input type="text" id="interests" name="interests" maxlength="200" aria-describedby="interests-error" />
+          <p id="interests-error" class="field-error" role="alert"></p>
+        </div>
+
+        <div class="field">
+          <label for="bio">About me</label>
+          <textarea id="bio" name="bio" rows="4" maxlength="500" aria-describedby="bio-error"></textarea>
+          <p id="bio-error" class="field-error" role="alert"></p>
+        </div>
+
+        <p id="form-message" class="form-message form-message--error" role="alert"></p>
+        <p id="form-success" class="form-message form-message--success" role="status"></p>
+
+        <button type="submit" id="save-button" class="btn btn-primary">Save Changes</button>
+      </form>
+    </section>
+
+    <section aria-labelledby="display-heading">
+      <h2 id="display-heading">Display settings</h2>
+      <div class="field">
+        <label for="text-size">Text size</label>
+        <select id="text-size" name="text-size" aria-describedby="text-size-note"></select>
+        <p id="text-size-note" role="status">Saved on this device only.</p>
+      </div>
+    </section>
+
+    <!-- Shown to buyers and artists (not admins) -->
+    <section id="seller-section" aria-labelledby="seller-heading" hidden>
+      <h2 id="seller-heading">Selling on Sarihaya</h2>
+      <p id="seller-text"></p>
+      <p><a id="seller-link" class="btn btn-primary" href="#" hidden></a></p>
+      <p id="portfolio-row" hidden><a id="portfolio-link" href="#">Edit my public artist profile (portfolio)</a></p>
+    </section>
+  </main>
+
+  <script type="module" src="../js/pages/profile.js"></script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Order | Sarihaya</title>
+  <link rel="stylesheet" href="../../css/variable.css" />
+  <link rel="stylesheet" href="../../css/base.css" />
+  <link rel="stylesheet" href="../../css/components/forms.css" />
+  <link rel="stylesheet" href="../../css/components/navbar.css" />
+  <link rel="stylesheet" href="../../css/pages/orders.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header id="site-header" class="site-header"></header>
+
+  <!-- Hidden until the page script has checked who is logged in -->
+  <main id="main" class="container" hidden>
+    <p><a id="back-link" href="#">Back to My Orders</a></p>
+
+    <p id="detail-status" role="status">Loading your order...</p>
+    <p id="detail-error" class="form-message form-message--error" role="alert"></p>
+    <p id="action-success" class="form-message form-message--success" role="status"></p>
+
+    <article id="order-detail" hidden>
+      <h1 id="order-title"></h1>
+      <p id="order-meta"></p>
+
+      <section aria-labelledby="progress-heading">
+        <h2 id="progress-heading">Order progress</h2>
+        <p id="cancelled-note" class="form-message form-message--error" hidden></p>
+        <ol id="timeline" class="timeline"></ol>
+      </section>
+
+      <section aria-labelledby="items-heading">
+        <h2 id="items-heading">Items</h2>
+        <ul id="item-list" class="order-items"></ul>
+        <dl class="totals">
+          <dt>Subtotal</dt><dd id="total-subtotal"></dd>
+          <dt>Shipping</dt><dd id="total-shipping"></dd>
+          <dt>Total</dt><dd id="total-total"></dd>
+        </dl>
+      </section>
+
+      <section id="review-section" aria-labelledby="review-heading" hidden>
+        <h2 id="review-heading">Review your items</h2>
+        <p>Your review helps other buyers and supports the artist. It shows your first name and last initial.</p>
+        <p id="review-error" class="form-message form-message--error" role="alert"></p>
+        <ul id="review-items" class="review-items"></ul>
+      </section>
+
+      <section aria-labelledby="delivery-heading">
+        <h2 id="delivery-heading">Delivery and payment</h2>
+        <p id="delivery-text"></p>
+        <p id="payment-text"></p>
+      </section>
+
+      <p id="order-actions">
+        <button type="button" id="received-button" class="btn btn-primary" hidden>I received my order</button>
+        <button type="button" id="cancel-button" class="btn btn-secondary" hidden>Cancel order</button>
+        <a id="message-link" class="btn btn-secondary" href="#">Message the artist</a>
+      </p>
+    </article>
+  </main>
+
+  <script type="module" src="../../js/pages/orderDetail.js"></script>
+</body>
+</html>

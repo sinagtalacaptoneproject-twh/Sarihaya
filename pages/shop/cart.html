@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Cart | Sarihaya</title>
+  <link rel="stylesheet" href="../../css/variable.css" />
+  <link rel="stylesheet" href="../../css/base.css" />
+  <link rel="stylesheet" href="../../css/components/forms.css" />
+  <link rel="stylesheet" href="../../css/components/navbar.css" />
+  <link rel="stylesheet" href="../../css/pages/shop.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header id="site-header" class="site-header"></header>
+
+  <!-- Hidden until the login/role check passes -->
+  <main id="main" class="container" hidden>
+    <h1>My Cart</h1>
+
+    <p id="cart-status" role="status">Loading your cart...</p>
+    <p id="cart-error" class="form-message form-message--error" role="alert"></p>
+
+    <ul id="cart-list" class="cart-list"></ul>
+
+    <section id="summary" aria-labelledby="summary-heading" hidden>
+      <h2 id="summary-heading">Order summary</h2>
+      <p>Items ready to buy: <strong id="summary-count">0</strong></p>
+      <p>Total: <strong id="summary-total"></strong></p>
+      <p id="summary-note" hidden></p>
+      <a id="checkout-link" class="btn btn-primary" href="#" hidden>Proceed to checkout</a>
+    </section>
+
+    <p><a id="shop-link" href="#">Continue shopping</a></p>
+  </main>
+
+  <script type="module" src="../../js/pages/cart.js"></script>
+</body>
+</html>

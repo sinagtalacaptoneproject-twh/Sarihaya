@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Upload Artwork | Sarihaya</title>
+  <link rel="stylesheet" href="../../css/variable.css" />
+  <link rel="stylesheet" href="../../css/base.css" />
+  <link rel="stylesheet" href="../../css/components/forms.css" />
+  <link rel="stylesheet" href="../../css/components/navbar.css" />
+  <link rel="stylesheet" href="../../css/pages/artist.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header id="site-header" class="site-header"></header>
+
+  <!-- Hidden until the page script has checked who is logged in -->
+  <main id="main" class="container" hidden>
+    <h1>Upload new artwork</h1>
+    <p><a id="my-artworks-link" href="#">Back to My Artworks</a></p>
+
+    <form id="artwork-form" novalidate>
+
+      <h2>Details</h2>
+
+      <div class="field">
+        <label for="title">Title</label>
+        <input type="text" id="title" name="title" maxlength="150" aria-describedby="title-error" />
+        <p id="title-error" class="field-error" role="alert"></p>
+      </div>
+
+      <div class="field">
+        <label for="category">Category</label>
+        <select id="category" name="category" aria-describedby="category-error">
+          <option value="">Choose one...</option>
+        </select>
+        <p id="category-error" class="field-error" role="alert"></p>
+      </div>
+
+      <div class="field">
+        <label for="description">Description (optional)</label>
+        <textarea id="description" name="description" rows="5" maxlength="1000" aria-describedby="description-error"></textarea>
+        <p id="description-error" class="field-error" role="alert"></p>
+      </div>
+
+      <div class="field">
+        <label for="tags">Tags (optional, separated by commas, for example: watercolor, landscape, handmade)</label>
+        <input type="text" id="tags" name="tags" maxlength="300" aria-describedby="tags-error" />
+        <p id="tags-error" class="field-error" role="alert"></p>
+      </div>
+
+      <h2>Specifications</h2>
+
+      <div class="field">
+        <label for="materials">Materials (optional, for example: acrylic on canvas)</label>
+        <input type="text" id="materials" name="materials" maxlength="200" aria-describedby="materials-error" />
+        <p id="materials-error" class="field-error" role="alert"></p>
+      </div>
+
+      <div class="field">
+        <label for="dimensions">Size (optional, for example: 30 x 40 cm)</label>
+        <input type="text" id="dimensions" name="dimensions" maxlength="100" aria-describedby="dimensions-error" />
+        <p id="dimensions-error" class="field-error" role="alert"></p>
+      </div>
+
+      <div class="field">
+        <label for="weight">Weight in grams (optional, helps with shipping)</label>
+        <input type="number" id="weight" name="weight" min="1" max="50000" step="1" inputmode="numeric" aria-describedby="weight-error" />
+        <p id="weight-error" class="field-error" role="alert"></p>
+      </div>
+
+      <h2>Price and stock</h2>
+
+      <div class="field">
+        <label for="price">Price (PHP)</label>
+        <input type="number" id="price" name="price" min="0" max="1000000" step="0.01" inputmode="decimal" aria-describedby="price-error" />
+        <p id="price-error" class="field-error" role="alert"></p>
+      </div>
+
+      <div class="field">
+        <label for="stock">Stock (how many are available)</label>
+        <input type="number" id="stock" name="stock" min="0" max="10000" step="1" inputmode="numeric" aria-describedby="stock-error" />
+        <p id="stock-error" class="field-error" role="alert"></p>
+      </div>
+
+      <h2>Pictures</h2>
+
+      <div class="field">
+        <label for="images">Choose up to 6 pictures of your artwork (JPG, PNG or WebP). The first one is the cover.</label>
+        <input type="file" id="images" name="images" accept="image/jpeg,image/png,image/webp" multiple aria-describedby="images-error images-help" />
+        <p id="images-help" class="muted">Your pictures are checked and re-saved before upload. This also removes hidden camera information such as your location.</p>
+        <p id="images-error" class="field-error" role="alert"></p>
+        <ul id="image-list" class="image-list"></ul>
+      </div>
+
+      <div class="field">
+        <label for="status">Visibility</label>
+        <select id="status" name="status" aria-describedby="status-error">
+          <option value="published">Publish now (buyers can see it)</option>
+          <option value="draft">Save as draft (only I can see it)</option>
+        </select>
+        <p id="status-error" class="field-error" role="alert"></p>
+      </div>
+
+      <p id="form-message" class="form-message form-message--error" role="alert"></p>
+      <p id="form-success" class="form-message form-message--success" role="status"></p>
+
+      <button type="submit" id="upload-button" class="btn btn-primary">Upload Artwork</button>
+    </form>
+  </main>
+
+  <script type="module" src="../../js/pages/addArtwork.js"></script>
+</body>
+</html>
