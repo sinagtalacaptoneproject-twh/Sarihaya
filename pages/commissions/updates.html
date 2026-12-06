@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Commission Updates | Sarihaya</title>
+  <link rel="stylesheet" href="../../css/variable.css" />
+  <link rel="stylesheet" href="../../css/base.css" />
+  <link rel="stylesheet" href="../../css/components/forms.css" />
+  <link rel="stylesheet" href="../../css/components/navbar.css" />
+  <link rel="stylesheet" href="../../css/pages/commissions.css" />
+  <link rel="stylesheet" href="../../css/pages/commission-updates.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header id="site-header" class="site-header"></header>
+
+  <!-- Hidden until the login/role check passes -->
+  <main id="main" class="container" hidden>
+    <h1 id="page-title">Commission updates</h1>
+    <p id="page-intro">Follow the progress of your accepted commissions here. This is separate from Messages.</p>
+
+    <p id="page-status" role="status">Loading...</p>
+    <p id="page-error" class="form-message form-message--error" role="alert"></p>
+
+    <!-- List of commissions (no ?id in the address) -->
+    <ul id="commission-list" class="request-list" hidden></ul>
+
+    <!-- One commission's timeline (?id=<request id>) -->
+    <section id="thread" hidden>
+      <p><a id="back-link" href="#">Back to all commissions</a></p>
+      <h2 id="thread-title"></h2>
+      <p id="thread-party"></p>
+
+      <ol id="stage-steps" class="stage-steps" aria-label="Commission stage"></ol>
+
+      <ul id="update-list" class="update-list" aria-live="polite"></ul>
+      <p id="no-updates" hidden>No updates yet. Post the first one below.</p>
+
+      <form id="update-form" class="update-form" novalidate>
+        <h3>Post an update</h3>
+
+        <div class="field">
+          <label for="update-body">Update</label>
+          <textarea id="update-body" rows="4" maxlength="1000" aria-describedby="update-error"></textarea>
+          <p id="update-error" class="field-error" role="alert"></p>
+        </div>
+
+        <div class="field">
+          <label for="update-images">Pictures (optional, up to 3)</label>
+          <input type="file" id="update-images" accept="image/jpeg,image/png,image/webp" multiple />
+          <p id="images-error" class="field-error" role="alert"></p>
+        </div>
+
+        <div class="field" id="stage-field" hidden>
+          <label for="update-stage">Move the commission to (optional)</label>
+          <select id="update-stage"></select>
+        </div>
+
+        <p id="form-message" class="form-message form-message--error" role="alert"></p>
+        <p id="form-success" class="form-message form-message--success" role="status"></p>
+
+        <button type="submit" id="update-button" class="btn btn-primary">Post update</button>
+      </form>
+    </section>
+  </main>
+
+  <script type="module" src="../../js/pages/commissionUpdates.js"></script>
+</body>
+</html>
