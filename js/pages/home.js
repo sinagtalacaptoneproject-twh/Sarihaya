@@ -12,10 +12,10 @@ const FEATURED_ARTWORKS = 8;
 const FEATURED_ARTISTS = 4;
 
 const LANDING_CATEGORIES = [
-  { label: "POTTERY", category: "pottery", image: "pottery.png" },
-  { label: "Jewelry", category: "jewelry", image: "jewelry.png" },
-  { label: "Weaving & Textile", category: "weaving", image: "weavingAndTextile.png" },
-  { label: "Arts & Prints", category: "painting", image: "artsAndPrints.png" },
+  { label: "Pottery", category: "pottery", image: "pottery.svg" },
+  { label: "Jewelry", category: "jewelry", image: "jewelry.svg" },
+  { label: "Weaving & Textile", category: "weaving", image: "weavingAndTextile.svg" },
+  { label: "Arts & Prints", category: "painting", image: "artsAndPrints.svg" },
 ];
 
 // Category shortcuts: each card opens the Shop filtered by that category.

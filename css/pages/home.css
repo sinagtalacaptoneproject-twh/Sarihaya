@@ -33,7 +33,7 @@
   pointer-events: none;
 }
 
-.hero-text > * {
+.hero-text>* {
   position: relative;
   z-index: 1;
 }
@@ -127,7 +127,7 @@
   background-color: #c2410c;
   background-image:
     linear-gradient(135deg, rgba(255, 0, 0, 0.4) 0%, rgba(255, 0, 0, 0.25) 100%),
-    url("../../assets/images/bg1.png");
+    url("../../assets/images/bg1.svg");
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -208,6 +208,7 @@
   gap: 1.5rem;
 }
 
+/* ---------- Shop by Category cards ---------- */
 .category-card {
   position: relative;
   display: flex;
@@ -216,21 +217,13 @@
   align-items: center;
   aspect-ratio: 1 / 1;
   overflow: hidden;
-  background: #FDE4C8;
-  border: 1.5px solid #F5B82E;
+  /* the card's rounded edge is the ONLY thing that clips the picture */
+  background: #FFFFFF;
+  /* white underneath the picture */
+  border: 2px solid #F5B82E;
   border-radius: 12px;
   text-decoration: none;
   transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-}
-
-/* 28% warm amber overlay (#DE7F0047) */
-.category-card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(222, 127, 0, 0.28) 0%, rgba(222, 127, 0, 0.14) 100%);
-  z-index: 2;
-  pointer-events: none;
 }
 
 .category-card:hover {
@@ -244,23 +237,70 @@
   outline-offset: 3px;
 }
 
+/* Picture area now covers the WHOLE card (no inner clipping), pictures start at the top */
 .category-card-media {
   position: absolute;
   inset: 0;
   z-index: 1;
-  padding: 0.9rem 0.9rem 2.75rem;
+  padding: 0;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
 }
 
-.category-card-media img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  display: block;
+/* 28% amber tint (#DE7F0047) on top of the whole picture */
+.category-card-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(222, 127, 0, 0.28);
+  z-index: 2;
+  pointer-events: none;
 }
 
+/* The picture keeps the same box as before (card height minus 48px), then zooms past it freely.
+   --zoom scales it, --shift-x moves it left (-) or right (+), --shift-y moves it up (-) or down (+) */
+.category-card-media img {
+  width: 100%;
+  height: calc(100% - 48px);
+  object-fit: contain;
+  display: block;
+  max-width: none;
+  transform-origin: center 42%;
+  transform: translate(var(--shift-x, 0%), var(--shift-y, -6%)) scale(var(--zoom, 1.5));
+}
+
+/* One rule per card, chosen by position (works with .png or .svg).
+   --zoom: bigger or smaller | --shift-x: left (-) or right (+) | --shift-y: up (-) or down (+) */
+/* Pottery */
+.category-grid li:nth-child(1) .category-card-media img {
+  --zoom: 2.5;
+  --shift-x: 0%;
+  --shift-y: -1%;
+}
+
+/* Jewelry */
+.category-grid li:nth-child(2) .category-card-media img {
+  --zoom: 2.1;
+  --shift-x: 7.5%;
+  --shift-y: 3%;
+}
+
+/* Weaving & Textile */
+.category-grid li:nth-child(3) .category-card-media img {
+  --zoom: 2.1;
+  --shift-x: 6%;
+  --shift-y: -4%;
+}
+
+/* Arts & Prints */
+.category-grid li:nth-child(4) .category-card-media img {
+  --zoom: 2.5;
+  --shift-x: 6%;
+  --shift-y: -8%;
+}
+
+/* Label sits on top of everything, centered near the bottom */
 .category-card-label {
   position: absolute;
   left: 0.75rem;
@@ -273,7 +313,23 @@
   font-weight: 700;
   line-height: 1.25;
   color: #181512;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.06em;
+}
+
+/* Label on the white strip, on top of everything */
+.category-card-label {
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: 14px;
+  z-index: 3;
+  text-align: center;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #181512;
+  letter-spacing: 0.06em;
 }
 
 .artwork-grid,

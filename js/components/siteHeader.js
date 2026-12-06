@@ -65,7 +65,7 @@ export function renderSiteHeader(profile, currentHref = window.location.pathname
   const brand = el("a", { class: "brand", href: ROUTES.home });
   const logo = el("img", {
     class: "brand-logo",
-    src: new URL("../../assets/images/logo2.png", import.meta.url).pathname,
+    src: new URL("../../assets/images/logo2.svg", import.meta.url).pathname,
     alt: "",
   });
   brand.append(logo, el("span", { class: "brand-name visually-hidden" }, SITE_NAME));
