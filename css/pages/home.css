@@ -1,0 +1,328 @@
+/* Home landing page: asymmetric 40/60 split hero and featured sections */
+
+.hero {
+  display: grid;
+  grid-template-columns: 40fr 60fr;
+  min-height: clamp(500px, calc(100vh - 124px), 820px);
+  width: 100%;
+}
+
+/* Left content panel (40% width) */
+.hero-text {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: clamp(2.5rem, 5vw, 4.5rem) clamp(1.75rem, 4.5vw, 4.25rem);
+  background: #F7EFE8;
+}
+
+/* Subtle centered geometric diamond watermark */
+.hero-text::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 135%;
+  aspect-ratio: 1;
+  background: #FBF7F4;
+  transform: translate(-50%, -50%) rotate(45deg);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.hero-text > * {
+  position: relative;
+  z-index: 1;
+}
+
+.hero-text .eyebrow {
+  margin: 0 0 0.85rem;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #352015;
+}
+
+.hero-text h1 {
+  margin: 0 0 1.25rem;
+  font-family: var(--font-body);
+  font-size: clamp(2.35rem, 3.8vw, 3.75rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: #352015;
+}
+
+.hero-lead {
+  margin: 0 0 2rem;
+  max-width: 38ch;
+  font-size: 1.02rem;
+  font-weight: 400;
+  line-height: 1.6;
+  color: #5C534E;
+}
+
+.hero-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.25rem 1.75rem;
+}
+
+.hero-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: var(--tap-size);
+  padding: 0.85rem 1.5rem;
+  background: #181512;
+  color: #ffffff;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: 6px;
+  transition: background-color 0.15s ease;
+}
+
+.hero-btn-primary:hover {
+  background: #2c2621;
+  color: #ffffff;
+}
+
+.hero-link-secondary {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-size);
+  padding: 0.35rem 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #352015;
+  text-decoration: none;
+}
+
+.hero-link-secondary:hover {
+  color: #181512;
+}
+
+.hero-link-secondary::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.55rem;
+  height: 1px;
+  background: #352015;
+}
+
+/* Right visual panel (60% width) */
+.hero-art {
+  position: relative;
+  min-height: 420px;
+  background-color: #c2410c;
+  background-image:
+    linear-gradient(135deg, rgba(255, 0, 0, 0.4) 0%, rgba(255, 0, 0, 0.25) 100%),
+    url("../../assets/images/bg1.png");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* Bottom hero banner matching the top announcement bar */
+.hero-banner {
+  background: #111827;
+  color: #f9fafb;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+  text-align: center;
+  padding: 0.45rem var(--space-2);
+}
+
+/* Lower landing sections */
+.home-sections {
+  padding-top: var(--space-4);
+}
+
+.section {
+  margin-bottom: var(--space-5);
+}
+
+.section-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-bottom: var(--space-2);
+}
+
+/* Shop by Category section */
+.category-section {
+  padding-top: var(--space-1);
+}
+
+.category-section-header {
+  align-items: center;
+  margin-bottom: var(--space-3);
+}
+
+.category-section-header h2 {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: clamp(1.55rem, 2.4vw, 2rem);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: #352015;
+}
+
+.section-link-underlined {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #352015;
+  text-decoration: none;
+  padding-bottom: 0.2rem;
+  border-bottom: 1px solid #352015;
+}
+
+.section-link-underlined:hover {
+  color: #181512;
+  border-bottom-color: #181512;
+}
+
+.category-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
+}
+
+.category-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: #FDE4C8;
+  border: 1.5px solid #F5B82E;
+  border-radius: 12px;
+  text-decoration: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+/* 28% warm amber overlay (#DE7F0047) */
+.category-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(222, 127, 0, 0.28) 0%, rgba(222, 127, 0, 0.14) 100%);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.category-card:hover {
+  transform: translateY(-4px);
+  border-color: #DE7F00;
+  box-shadow: 0 10px 24px rgba(53, 32, 21, 0.12);
+}
+
+.category-card:focus-visible {
+  outline: 3px solid #2563EB;
+  outline-offset: 3px;
+}
+
+.category-card-media {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 0.9rem 0.9rem 2.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.category-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.category-card-label {
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: 14px;
+  z-index: 3;
+  text-align: center;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #181512;
+  letter-spacing: 0.01em;
+}
+
+.artwork-grid,
+.artist-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--space-3);
+}
+
+.callout {
+  padding: var(--space-4) var(--space-3);
+  background: #F7EFE8;
+  border-radius: var(--radius);
+  text-align: center;
+}
+
+.callout p {
+  max-width: 56ch;
+  margin: 0 auto var(--space-3);
+  color: #5C534E;
+}
+
+/* Responsive stacking on tablet and mobile */
+@media (max-width: 960px) {
+  .hero {
+    grid-template-columns: 1fr;
+    min-height: auto;
+  }
+
+  .hero-text {
+    padding: var(--space-4) var(--space-2);
+  }
+
+  .hero-art {
+    min-height: clamp(280px, 55vw, 440px);
+  }
+
+  .category-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.15rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .category-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+}
