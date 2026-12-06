@@ -5,7 +5,7 @@
 // ============================================================
 import "../utils/preferences.js"; // applies the saved text size
 import "../utils/branding.js";    // puts the site name on the page
-import { registerUser, getSession } from "./authService.js";
+import { registerUser, loginWithGoogle, getSession } from "./authService.js";
 import {
   validateFullName,
   validateEmail,
@@ -13,6 +13,7 @@ import {
   validatePasswordMatch,
 } from "../utils/validators.js";
 import { ROUTES } from "../config/constants.js";
+import { renderSiteHeader } from "../components/siteHeader.js";
 import { getMyProfile } from "../services/profileService.js";
 
 const form = document.getElementById("register-form");
@@ -108,7 +109,13 @@ async function handleRegister(event) {
 
 // On page load: logged-in users do not need to register again.
 async function init() {
+  renderSiteHeader(null, undefined, { hideAccount: true });
+
   form.addEventListener("submit", handleRegister);
+  document.getElementById("google-button").addEventListener("click", async () => {
+    const { error } = await loginWithGoogle();
+    if (error) formMessage.textContent = error;
+  });
 
   const session = await getSession();
   if (session) {

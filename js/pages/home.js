@@ -6,20 +6,40 @@ import { setupPublicPage } from "../components/pageSetup.js";
 import { createArtworkCard } from "../components/artworkCard.js";
 import { createArtistCard } from "../components/artistCard.js";
 import { getPublishedArtworks, getArtists } from "../services/artworkService.js";
-import { ROUTES, ARTWORK_CATEGORIES } from "../config/constants.js";
+import { ROUTES } from "../config/constants.js";
 
 const FEATURED_ARTWORKS = 8;
 const FEATURED_ARTISTS = 4;
 
-// Category shortcuts: each one opens the Shop filtered by that category.
+const LANDING_CATEGORIES = [
+  { label: "POTTERY", category: "pottery", image: "pottery.png" },
+  { label: "Jewelry", category: "jewelry", image: "jewelry.png" },
+  { label: "Weaving & Textile", category: "weaving", image: "weavingAndTextile.png" },
+  { label: "Arts & Prints", category: "painting", image: "artsAndPrints.png" },
+];
+
+// Category shortcuts: each card opens the Shop filtered by that category.
 function showCategories() {
   const list = document.getElementById("category-list");
-  const items = ARTWORK_CATEGORIES.filter((category) => category.value !== "other").map((category) => {
+  const items = LANDING_CATEGORIES.map(({ label, category, image }) => {
     const item = document.createElement("li");
     const link = document.createElement("a");
-    link.className = "category-chip";
-    link.href = ROUTES.shop + "?category=" + encodeURIComponent(category.value);
-    link.textContent = category.label;
+    link.className = "category-card";
+    link.href = ROUTES.shop + "?category=" + encodeURIComponent(category);
+
+    const media = document.createElement("div");
+    media.className = "category-card-media";
+    const img = document.createElement("img");
+    img.src = new URL("../../assets/images/Landing Page/" + image, import.meta.url).pathname;
+    img.alt = "";
+    img.loading = "lazy";
+    media.appendChild(img);
+
+    const title = document.createElement("span");
+    title.className = "category-card-label";
+    title.textContent = label;
+
+    link.append(media, title);
     item.appendChild(link);
     return item;
   });
@@ -57,6 +77,7 @@ async function init() {
 
   document.getElementById("hero-shop").href = ROUTES.shop;
   document.getElementById("hero-artists").href = ROUTES.artists;
+  document.getElementById("categories-see-all").href = ROUTES.shop;
   document.getElementById("shop-link").href = ROUTES.shop;
   document.getElementById("artists-link").href = ROUTES.artists;
   document.getElementById("about-link").href = ROUTES.about;

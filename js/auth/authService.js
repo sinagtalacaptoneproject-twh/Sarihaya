@@ -15,6 +15,21 @@ export async function loginUser(email, password) {
   return { user: data.user, error: null };
 }
 
+// Log in / sign up with Google. The browser leaves for Google, then comes back to the Log in page,
+// which sees the new session and continues (see login.js). Needs the Google provider turned on in
+// Supabase (Authentication > Providers > Google).
+// Returns { error } with a friendly message or null.
+export async function loginWithGoogle() {
+  const { error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: new URL(ROUTES.login, window.location.origin).href },
+  });
+  if (error) {
+    return { error: getFriendlyError(error, "Could not start Google sign-in. Please try again.") };
+  }
+  return { error: null };
+}
+
 // Register a new account. EVERY new account is a regular (buyer) account: nobody can sign up as a seller.
 // To sell, the user applies from their Profile page and an administrator must approve
 // (see sellerApplicationService.js).

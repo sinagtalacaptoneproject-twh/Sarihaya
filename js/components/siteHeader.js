@@ -34,9 +34,23 @@ function el(tag, attributes = {}, text = "") {
   return element;
 }
 
+// Inline SVG icons (stroke-based, matching the reference navbar)
+const ICONS = {
+  search:
+    '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="20" y1="20" x2="16.2" y2="16.2"></line></svg>',
+  cart:
+    '<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"></circle><circle cx="18" cy="20" r="1.4"></circle><path d="M2.5 3.5h2.7l2.2 11.2a1.5 1.5 0 0 0 1.5 1.2h9.3a1.5 1.5 0 0 0 1.4-1.1l1.7-6.8H6.1"></path></svg>',
+  user:
+    '<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4.5 20a7.5 7.5 0 0 1 15 0"></path></svg>',
+  close:
+    '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>',
+};
+
 // profile: the logged-in user's profile, or null for a visitor.
 // currentHref: which menu link to mark as the current page (defaults to the page's own address).
-export function renderSiteHeader(profile, currentHref = window.location.pathname) {
+// options.hideAccount: leave out the account icon (used on the Log in / Create account pages,
+// where a Log in / Create account menu would be redundant).
+export function renderSiteHeader(profile, currentHref = window.location.pathname, options = {}) {
   const header = document.getElementById("site-header");
   if (!header) return;
 
@@ -44,44 +58,22 @@ export function renderSiteHeader(profile, currentHref = window.location.pathname
   // Page titles look like "Shop | SomeName": make sure the name is the one in constants.js
   document.title = document.title.replace(/\|.*$/, "| " + SITE_NAME);
 
-  // ----- Top row: brand, search, account actions -----
+  // ----- Announcement bar -----
+  const announcement = el("div", { class: "header-announcement" }, "Every purchase supports a Filipino artist");
+
+  // ----- Main row: brand, centered nav, right icons/search -----
   const top = el("div", { class: "header-top" });
 
   const brand = el("a", { class: "brand", href: ROUTES.home });
-  const logo = el("img", { class: "brand-logo", src: new URL("../../assets/images/logo.svg", import.meta.url).pathname, alt: "" });
-  brand.append(logo, el("span", { class: "brand-name" }, SITE_NAME));
+  const logo = el("img", {
+    class: "brand-logo",
+    src: new URL("../../assets/images/logo2.png", import.meta.url).pathname,
+    alt: "",
+  });
+  brand.append(logo, el("span", { class: "brand-name visually-hidden" }, SITE_NAME));
   brand.setAttribute("aria-label", SITE_NAME + " home");
-  top.appendChild(brand);
 
-  // Search sends the visitor to the Shop with the search words
-  const search = el("form", { class: "header-search", role: "search", method: "get", action: ROUTES.shop });
-  const searchLabel = el("label", { class: "visually-hidden", for: "header-search-input" }, "Search artworks and crafts");
-  const searchInput = el("input", { type: "search", id: "header-search-input", name: "q", placeholder: "Search artworks and crafts", autocomplete: "off" });
-  const searchButton = el("button", { type: "submit", class: "btn btn-accent" }, "Search");
-  search.append(searchLabel, searchInput, searchButton);
-  top.appendChild(search);
-
-  const actions = el("div", { class: "header-actions" });
-  const anchors = {};
-
-  if (profile) {
-    if (profile.role === ROLES.BUYER || profile.role === ROLES.ARTIST) {
-      anchors.cart = el("a", { class: "header-link", href: ROUTES.cart }, "Cart");
-      anchors.messages = el("a", { class: "header-link", href: ROUTES.inbox }, "Messages");
-      actions.append(anchors.cart, el("a", { class: "header-link", href: ROUTES.myOrders }, "My Orders"), anchors.messages);
-    }
-    if (profile.role === ROLES.BUYER) {
-      actions.appendChild(el("a", { class: "header-link", href: ROUTES.myCommissions }, "My Commissions"));
-    }
-    actions.appendChild(el("a", { class: "header-link", href: ROUTES.profile }, "Profile"));
-    actions.appendChild(el("button", { type: "button", id: "logout-button", class: "btn btn-secondary" }, "Log Out"));
-  } else {
-    actions.appendChild(el("a", { class: "btn btn-secondary", href: ROUTES.login }, "Log in"));
-    actions.appendChild(el("a", { class: "btn btn-accent", href: ROUTES.register }, "Create account"));
-  }
-  top.appendChild(actions);
-
-  // ----- Menu row -----
+  // ----- Menu links -----
   const links = [
     { label: "Home", href: ROUTES.home },
     { label: "Shop", href: ROUTES.shop },
@@ -101,6 +93,7 @@ export function renderSiteHeader(profile, currentHref = window.location.pathname
 
   const nav = el("nav", { class: "main-nav", "aria-label": "Main" });
   const list = el("ul");
+  const anchors = {};
   links.forEach((link) => {
     const item = el("li");
     const anchor = el("a", { href: link.href }, link.label);
@@ -111,7 +104,126 @@ export function renderSiteHeader(profile, currentHref = window.location.pathname
   });
   nav.appendChild(list);
 
-  header.replaceChildren(top, nav);
+  // ----- Right controls: expandable pill search, cart icon, account icon menu -----
+  const controls = el("div", { class: "header-controls" });
+
+  const search = el("form", { id: "header-search-form", class: "header-search", role: "search", method: "get", action: ROUTES.shop, hidden: "" });
+  const searchLabel = el("label", { class: "visually-hidden", for: "header-search-input" }, "Search artworks and crafts");
+  const searchInput = el("input", { type: "search", id: "header-search-input", class: "header-search-input", name: "q", placeholder: "Search artworks and crafts", autocomplete: "off" });
+  const searchSubmit = el("button", { type: "submit", class: "header-search-button", "aria-label": "Submit search" });
+  searchSubmit.innerHTML = ICONS.search;
+  const searchClose = el("button", { type: "button", class: "header-search-close", "aria-label": "Close search" });
+  searchClose.innerHTML = ICONS.close;
+  search.append(searchLabel, searchInput, searchSubmit, searchClose);
+
+  const actions = el("div", { class: "header-actions" });
+
+  const searchToggle = el("button", {
+    type: "button",
+    class: "header-icon-btn header-search-toggle",
+    "aria-label": "Search artworks and crafts",
+    "aria-expanded": "false",
+    "aria-controls": "header-search-form",
+  });
+  searchToggle.innerHTML = ICONS.search;
+  actions.appendChild(searchToggle);
+
+  const showCartIcon = !profile || profile.role === ROLES.BUYER || profile.role === ROLES.ARTIST;
+  if (showCartIcon) {
+    const cartLink = el("a", { class: "header-icon-btn header-cart", href: ROUTES.cart, "aria-label": "Cart" });
+    cartLink.innerHTML = ICONS.cart;
+    const cartBadge = el("span", { class: "header-badge", hidden: "" });
+    cartLink.appendChild(cartBadge);
+    actions.appendChild(cartLink);
+    if (profile) anchors.cart = cartLink;
+  }
+
+  const accountWrap = el("div", { class: "header-account" });
+  const accountToggle = el("button", {
+    type: "button",
+    class: "header-icon-btn header-account-toggle",
+    "aria-label": profile ? "Account menu" : "Log in or create account",
+    "aria-expanded": "false",
+    "aria-haspopup": "true",
+    "aria-controls": "header-account-menu",
+  });
+  accountToggle.innerHTML = ICONS.user;
+  const accountDot = el("span", { class: "header-account-dot", hidden: "" });
+  accountToggle.appendChild(accountDot);
+
+  const accountMenu = el("div", { id: "header-account-menu", class: "header-account-menu", hidden: "" });
+  if (profile) {
+    if (profile.role === ROLES.BUYER || profile.role === ROLES.ARTIST) {
+      anchors.messages = el("a", { class: "header-menu-link", href: ROUTES.inbox }, "Messages");
+      accountMenu.append(
+        el("a", { class: "header-menu-link", href: ROUTES.myOrders }, "My Orders"),
+        anchors.messages
+      );
+    }
+    if (profile.role === ROLES.BUYER) {
+      accountMenu.appendChild(el("a", { class: "header-menu-link", href: ROUTES.myCommissions }, "My Commissions"));
+    }
+    accountMenu.appendChild(el("a", { class: "header-menu-link", href: ROUTES.profile }, "Profile"));
+    accountMenu.appendChild(el("button", { type: "button", id: "logout-button", class: "btn btn-secondary header-menu-logout" }, "Log Out"));
+  } else {
+    accountMenu.appendChild(el("a", { class: "btn btn-secondary header-menu-btn", href: ROUTES.login }, "Log in"));
+    accountMenu.appendChild(el("a", { class: "btn btn-accent header-menu-btn", href: ROUTES.register }, "Create account"));
+  }
+  accountWrap.append(accountToggle, accountMenu);
+  if (!options.hideAccount) actions.appendChild(accountWrap);
+
+  controls.append(search, actions);
+  top.append(brand, nav, controls);
+  header.replaceChildren(announcement, top);
+
+  // Toggle search pill (Variant 1 <-> Variant 2)
+  function setSearchOpen(open) {
+    search.hidden = !open;
+    searchToggle.hidden = open;
+    searchToggle.setAttribute("aria-expanded", String(open));
+    if (open) {
+      setAccountMenuOpen(false);
+      searchInput.focus();
+    }
+  }
+
+  // Toggle account dropdown menu
+  function setAccountMenuOpen(open) {
+    accountMenu.hidden = !open;
+    accountToggle.setAttribute("aria-expanded", String(open));
+  }
+
+  searchToggle.addEventListener("click", () => setSearchOpen(true));
+  searchClose.addEventListener("click", () => {
+    setSearchOpen(false);
+    searchToggle.focus();
+  });
+
+  accountToggle.addEventListener("click", (event) => {
+    event.stopPropagation();
+    setAccountMenuOpen(accountMenu.hidden);
+  });
+
+  document.addEventListener("click", (event) => {
+    if (!accountMenu.hidden && !accountWrap.contains(event.target)) {
+      setAccountMenuOpen(false);
+    }
+    if (!search.hidden && !controls.contains(event.target) && !searchInput.value.trim()) {
+      setSearchOpen(false);
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    if (!search.hidden) {
+      setSearchOpen(false);
+      searchToggle.focus();
+    }
+    if (!accountMenu.hidden) {
+      setAccountMenuOpen(false);
+      accountToggle.focus();
+    }
+  });
 
   // Counts load after the header is shown (they fail silently)
   if (anchors.cart) {
@@ -119,7 +231,7 @@ export function renderSiteHeader(profile, currentHref = window.location.pathname
     // Update the count whenever the cart changes (add, remove, quantity change)
     window.addEventListener("cart-changed", () => showCartCount(anchors.cart));
   }
-  if (anchors.messages) showUnreadCount(anchors.messages);
+  if (anchors.messages) showUnreadCount(anchors.messages, accountDot, accountToggle);
   if (anchors.stock) showStockAlerts(anchors.stock);
   if (anchors.reviews) {
     showReviewCount(anchors.reviews);
@@ -168,11 +280,15 @@ export function renderSiteFooter() {
   document.body.appendChild(footer);
 }
 
-// Show the number of items in the cart, e.g. "Cart (2)". Fails silently.
+// Show the number of items in the cart on the icon badge. Fails silently.
 async function showCartCount(anchor) {
   try {
     const count = await getCartCount();
-    anchor.textContent = count > 0 ? "Cart (" + count + ")" : "Cart";
+    const badge = anchor.querySelector(".header-badge");
+    if (badge) {
+      badge.textContent = count > 99 ? "99+" : String(count);
+      badge.hidden = count <= 0;
+    }
     anchor.setAttribute("aria-label", count > 0 ? "Cart, " + count + (count === 1 ? " item" : " items") : "Cart, empty");
   } catch (error) {
     console.error("Could not load cart count:", error);
@@ -180,12 +296,14 @@ async function showCartCount(anchor) {
 }
 
 // Add the unread count to the Messages link, e.g. "Messages (2)". Fails silently.
-async function showUnreadCount(anchor) {
+async function showUnreadCount(anchor, dot, toggleButton) {
   try {
     const count = await getUnreadCount();
     if (count > 0) {
       anchor.textContent = "Messages (" + count + ")";
       anchor.setAttribute("aria-label", "Messages, " + count + " unread");
+      if (dot) dot.hidden = false;
+      if (toggleButton) toggleButton.setAttribute("aria-label", "Account menu (" + count + " unread messages)");
     }
   } catch (error) {
     console.error("Could not load unread count:", error);

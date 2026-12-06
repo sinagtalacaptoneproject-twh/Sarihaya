@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="../css/components/forms.css" />
   <link rel="stylesheet" href="../css/components/navbar.css" />
   <link rel="stylesheet" href="../css/pages/shop.css" />
+  <link rel="stylesheet" href="../css/pages/home.css" />
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -16,49 +17,56 @@
   <header id="site-header" class="site-header"></header>
 
   <!-- Hidden until the page script has checked who is logged in (visitors are welcome here) -->
-  <main id="main" class="container" hidden>
+  <main id="main" hidden>
     <section class="hero" aria-labelledby="hero-heading">
       <div class="hero-text">
-        <p class="eyebrow">Filipino artists with disabilities</p>
-        <h1 id="hero-heading">Discover art that shines.</h1>
-        <p id="welcome" class="hero-lead">Celebrate Filipino creativity through unique artworks and crafts made by talented artists with disabilities.</p>
+        <p class="eyebrow">Celebrating Filipino Creativity</p>
+        <h1 id="hero-heading">Every creation<br />has a story.</h1>
+        <p id="welcome" class="hero-lead">Discover unique handmade crafts and original artworks created by talented Filipino artists with disabilities</p>
         <div class="hero-actions">
-          <a id="hero-shop" class="btn btn-accent" href="#">Shop artworks</a>
-          <a id="hero-artists" class="btn btn-secondary" href="#">Meet the artists</a>
+          <a id="hero-shop" class="hero-btn-primary" href="#">Explore creations <span aria-hidden="true">&rarr;</span></a>
+          <a id="hero-artists" class="hero-link-secondary" href="#">Meet our artists</a>
         </div>
       </div>
       <div class="hero-art" aria-hidden="true"></div>
     </section>
 
-    <section class="section" aria-labelledby="categories-heading">
-      <h2 id="categories-heading">Shop by category</h2>
-      <ul id="category-list" class="category-list"></ul>
-    </section>
+    <div class="hero-banner">Every purchase supports a Filipino artist</div>
 
-    <section class="section" aria-labelledby="latest-heading">
-      <div class="section-header">
-        <h2 id="latest-heading">Featured creations</h2>
-        <a id="shop-link" href="#">View all artworks</a>
-      </div>
-      <p id="artworks-status" role="status">Loading artworks...</p>
-      <p id="artworks-error" class="form-message form-message--error" role="alert"></p>
-      <ul id="artwork-list" class="artwork-grid"></ul>
-    </section>
+    <div class="container home-sections">
+      <section class="section category-section" aria-labelledby="categories-heading">
+        <div class="section-header category-section-header">
+          <h2 id="categories-heading">Shop by Category</h2>
+          <a id="categories-see-all" class="section-link-underlined" href="#">See all <span aria-hidden="true">&rarr;</span></a>
+        </div>
+        <ul id="category-list" class="category-grid"></ul>
+      </section>
 
-    <section class="section" aria-labelledby="artists-heading">
-      <div class="section-header">
-        <h2 id="artists-heading">Meet the artists</h2>
-        <a id="artists-link" href="#">View all artists</a>
-      </div>
-      <p id="artists-status" role="status"></p>
-      <ul id="artist-list" class="artist-grid"></ul>
-    </section>
+      <section class="section" aria-labelledby="latest-heading">
+        <div class="section-header">
+          <h2 id="latest-heading">Featured creations</h2>
+          <a id="shop-link" href="#">View all artworks</a>
+        </div>
+        <p id="artworks-status" role="status">Loading artworks...</p>
+        <p id="artworks-error" class="form-message form-message--error" role="alert"></p>
+        <ul id="artwork-list" class="artwork-grid"></ul>
+      </section>
 
-    <section class="callout" aria-labelledby="story-heading">
-      <h2 id="story-heading">Every artist has a story.</h2>
-      <p>Every purchase supports a Filipino artist with a disability and helps them earn from their talent.</p>
-      <a id="about-link" class="btn btn-primary" href="#">Read our story</a>
-    </section>
+      <section class="section" aria-labelledby="artists-heading">
+        <div class="section-header">
+          <h2 id="artists-heading">Meet the artists</h2>
+          <a id="artists-link" href="#">View all artists</a>
+        </div>
+        <p id="artists-status" role="status"></p>
+        <ul id="artist-list" class="artist-grid"></ul>
+      </section>
+
+      <section class="callout" aria-labelledby="story-heading">
+        <h2 id="story-heading">Every artist has a story.</h2>
+        <p>Every purchase supports a Filipino artist with a disability and helps them earn from their talent.</p>
+        <a id="about-link" class="btn btn-primary" href="#">Read our story</a>
+      </section>
+    </div>
   </main>
 
   <script type="module" src="../js/pages/home.js"></script>
