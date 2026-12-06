@@ -16,9 +16,9 @@ const IMAGE_CACHE_SECONDS = "31536000";
 
 // Only what a card in a list needs (no long description or specifications).
 const CARD_COLUMNS =
-  "id, title, price, stock, category, image_path, thumb_path, alt_text, artist_id, artist_name, rating_avg, rating_count, created_at";
+  "id, title, price, stock, category, image_path, thumb_path, alt_text, artist_id, artist_name, rating_avg, rating_count, sold_count, created_at";
 // Everything the artwork page needs.
-const DETAIL_COLUMNS = CARD_COLUMNS + ", description, tags, materials, dimensions, weight_grams, sold_count";
+const DETAIL_COLUMNS = CARD_COLUMNS + ", description, tags, materials, dimensions, weight_grams";
 
 // ---------- Pictures ----------
 
@@ -62,12 +62,13 @@ function wasAborted(error) {
 //            from (how many to skip), limit (page size), signal (to cancel an old request) }
 // Returns { artworks, hasMore, error, aborted }.
 export async function getPublishedArtworks(options = {}) {
-  const { artistId, search, category, minPrice, maxPrice, commissionOnly, inStockOnly, sort = "newest", from = 0, limit = 12, signal } = options;
+  const { artistId, search, category, categories, minPrice, maxPrice, commissionOnly, inStockOnly, sort = "newest", from = 0, limit = 12, signal } = options;
 
   let query = supabase.from("public_artworks").select(CARD_COLUMNS);
 
   if (artistId) query = query.eq("artist_id", artistId);
-  if (category) query = query.eq("category", category);
+  if (Array.isArray(categories) && categories.length > 0) query = query.in("category", categories);
+  else if (category) query = query.eq("category", category);
   if (typeof minPrice === "number") query = query.gte("price", minPrice);
   if (typeof maxPrice === "number") query = query.lte("price", maxPrice);
   if (commissionOnly) query = query.eq("artist_open_for_commission", true);
@@ -92,6 +93,22 @@ export async function getPublishedArtworks(options = {}) {
     return { artworks: [], hasMore: false, error: "Could not load artworks. Please try again later." };
   }
   return { artworks: data.slice(0, limit), hasMore: data.length > limit, error: null };
+}
+
+// How many published artworks each list of categories holds, for the Discover filter.
+// groups: [{ value, categories: [...] }]. Returns { counts: { [value]: number }, total }.
+export async function getCategoryCounts(groups) {
+  const counts = {};
+  const requests = groups.map(async (group) => {
+    const { count, error } = await supabase
+      .from("public_artworks")
+      .select("id", { count: "exact", head: true })
+      .in("category", group.categories);
+    counts[group.value] = error ? 0 : count || 0;
+  });
+  const totalRequest = supabase.from("public_artworks").select("id", { count: "exact", head: true });
+  const [{ count: total }] = await Promise.all([totalRequest, ...requests]);
+  return { counts, total: total || 0 };
 }
 
 // One published artwork by id. Returns { artwork, error } (artwork is null if not found).
