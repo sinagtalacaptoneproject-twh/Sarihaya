@@ -6,7 +6,8 @@ import { setupPublicPage } from "../components/pageSetup.js";
 import { createArtworkCard } from "../components/artworkCard.js";
 import { createArtistCard } from "../components/artistCard.js";
 import { getPublishedArtworks, getArtists } from "../services/artworkService.js";
-import { ROUTES } from "../config/constants.js";
+import { ROLES, ROUTES } from "../config/constants.js";
+import { validateEmail } from "../utils/validators.js";
 
 const FEATURED_ARTWORKS = 8;
 const FEATURED_ARTISTS = 4;
@@ -259,6 +260,239 @@ function showMakers() {
   anchor.after(section);
 }
 
+const COMMISSION_STEPS = [
+  { label: "Step 1", title: "Describe\nyour idea", text: "Add reference images, preferred style and the budget you have in mind." },
+  { label: "Step 2", title: "Artist\nreplies", text: "The artist reviews your request and responds with availability and a plan." },
+  { label: "Step 3", title: "Receive\nyour piece", text: "Track progress in your orders and leave a review once it arrives." },
+];
+
+// "Request a Commission" block: call-to-action card and three step cards.
+function showCommission() {
+  const anchor =
+    document.querySelector(".makers-section") ||
+    document.querySelector(".feature-section") ||
+    document.getElementById("category-list").closest("section, .category-section");
+
+  const section = document.createElement("section");
+  section.className = "commission-section";
+  section.setAttribute("aria-labelledby", "commission-heading");
+
+  // Left: call to action
+  const cta = document.createElement("div");
+  cta.className = "commission-cta";
+
+  const eyebrow = document.createElement("p");
+  eyebrow.className = "commission-eyebrow";
+  eyebrow.textContent = "Made just for you";
+
+  const title = document.createElement("h2");
+  title.id = "commission-heading";
+  title.className = "commission-title";
+  title.textContent = "Request a commission";
+
+  const text = document.createElement("p");
+  text.className = "commission-text";
+  text.textContent = "Have an idea in mind? Share your vision, budget and timeline with an artist and they will bring it to life.";
+
+  const button = document.createElement("a");
+  button.className = "commission-btn";
+  button.href = ROUTES.artists;
+  button.textContent = "Start a request";
+
+  cta.append(eyebrow, title, text, button);
+
+  // Right: the three steps
+  const steps = document.createElement("ol");
+  steps.className = "commission-steps";
+
+  COMMISSION_STEPS.forEach(({ label, title: stepTitle, text: stepText }) => {
+    const item = document.createElement("li");
+    item.className = "commission-step";
+
+    const stepLabel = document.createElement("p");
+    stepLabel.className = "commission-step-label";
+    stepLabel.textContent = label;
+
+    const heading = document.createElement("h3");
+    heading.className = "commission-step-title";
+    heading.textContent = stepTitle;
+
+    const description = document.createElement("p");
+    description.className = "commission-step-text";
+    description.textContent = stepText;
+
+    item.append(stepLabel, heading, description);
+    steps.appendChild(item);
+  });
+
+  section.append(cta, steps);
+  anchor.after(section);
+}
+
+const FOOTER_EXPLORE = [
+  { label: "Shop all", href: ROUTES.shop },
+  { label: "Meet the artists", href: ROUTES.artists },
+  { label: "Our story", href: ROUTES.about },
+  { label: "Commissions", href: ROUTES.artists },
+  { label: "About us", href: ROUTES.about },
+];
+
+const FOOTER_HELP = [
+  { label: "Shipping & returns", href: ROUTES.about },
+  { label: "Care guide", href: ROUTES.about },
+  { label: "FAQs", href: ROUTES.about },
+  { label: "Contact us", href: ROUTES.about },
+];
+
+function createFooterColumn(heading, links) {
+  const nav = document.createElement("nav");
+  nav.className = "home-footer-col";
+  nav.setAttribute("aria-label", heading);
+
+  const title = document.createElement("h2");
+  title.className = "home-footer-heading";
+  title.textContent = heading;
+
+  const list = document.createElement("ul");
+  list.className = "home-footer-links";
+  links.forEach(({ label, href }) => {
+    const item = document.createElement("li");
+    const link = document.createElement("a");
+    link.className = "home-footer-link";
+    link.href = href;
+    link.textContent = label;
+    item.appendChild(link);
+    list.appendChild(item);
+  });
+
+  nav.append(title, list);
+  return nav;
+}
+
+// Landing page footer. Replaces the site-wide footer on this page only.
+function showFooter(profile) {
+  document.querySelectorAll("body > footer, #site-footer").forEach((old) => old.remove());
+
+  const footer = document.createElement("footer");
+  footer.className = "home-footer";
+
+  const inner = document.createElement("div");
+  inner.className = "home-footer-inner";
+
+  // Column 1: logo, tagline, Become a Seller
+  const brand = document.createElement("div");
+  brand.className = "home-footer-brand";
+
+  const logo = document.createElement("img");
+  logo.className = "home-footer-logo";
+  logo.src = new URL("../../assets/images/Landing Page/footerlogo.svg", import.meta.url).pathname;
+  logo.alt = "Sarihaya";
+
+  const tagline = document.createElement("p");
+  tagline.className = "home-footer-tagline";
+  tagline.textContent = "Celebrating the artistry, stories, and strength of Filipino creators with disabilities.";
+
+  brand.append(logo, tagline);
+
+  if (!profile || profile.role === ROLES.BUYER) {
+    const seller = document.createElement("a");
+    seller.className = "home-footer-btn";
+    seller.href = ROUTES.sellerApply;
+    seller.textContent = "Become a Seller";
+    brand.appendChild(seller);
+  }
+
+  // Column 4: newsletter
+  const news = document.createElement("div");
+  news.className = "home-footer-col home-footer-news";
+
+  const newsTitle = document.createElement("h2");
+  newsTitle.className = "home-footer-heading";
+  newsTitle.textContent = "Notes from our community";
+
+  const newsText = document.createElement("p");
+  newsText.className = "home-footer-news-text";
+  newsText.textContent = "Stories, new work, and quiet inspiration—sent with care.";
+
+  const form = document.createElement("form");
+  form.noValidate = true;
+
+  const label = document.createElement("label");
+  label.className = "visually-hidden";
+  label.htmlFor = "footer-email";
+  label.textContent = "Your email address";
+
+  const field = document.createElement("div");
+  field.className = "home-footer-field";
+
+  const input = document.createElement("input");
+  input.type = "email";
+  input.id = "footer-email";
+  input.name = "email";
+  input.autocomplete = "email";
+  input.placeholder = "Your email address";
+  input.className = "home-footer-input";
+  input.setAttribute("aria-describedby", "footer-email-message");
+
+  const submit = document.createElement("button");
+  submit.type = "submit";
+  submit.className = "home-footer-submit";
+  submit.setAttribute("aria-label", "Subscribe to notes from our community");
+  const arrow = document.createElement("span");
+  arrow.setAttribute("aria-hidden", "true");
+  arrow.textContent = "→";
+  submit.appendChild(arrow);
+
+  field.append(input, submit);
+
+  const message = document.createElement("p");
+  message.id = "footer-email-message";
+  message.className = "home-footer-message";
+  message.setAttribute("role", "status");
+
+  form.append(label, field, message);
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    message.classList.remove("is-error");
+    input.removeAttribute("aria-invalid");
+
+    const problem = validateEmail(input.value.trim());
+    if (problem) {
+      message.textContent = problem;
+      message.classList.add("is-error");
+      input.setAttribute("aria-invalid", "true");
+      return;
+    }
+    message.textContent = "Thank you! We will be in touch.";
+    form.reset();
+  });
+
+  news.append(newsTitle, newsText, form);
+
+  inner.append(
+    brand,
+    createFooterColumn("Explore", FOOTER_EXPLORE),
+    createFooterColumn("Help", FOOTER_HELP),
+    news
+  );
+
+  // Bottom bar
+  const bottom = document.createElement("div");
+  bottom.className = "home-footer-bottom";
+
+  const copy = document.createElement("p");
+  copy.textContent = "© " + new Date().getFullYear() + " Sarihaya. Made for Tahanang Walang Hagdanan, Inc.";
+
+  const legal = document.createElement("p");
+  legal.textContent = "Privacy · Terms · Accessibility";
+
+  bottom.append(copy, legal);
+
+  footer.append(inner, bottom);
+  document.body.appendChild(footer);
+}
+
 async function showArtworks() {
   const status = document.getElementById("artworks-status");
   const errorMessage = document.getElementById("artworks-error");
@@ -291,9 +525,6 @@ async function init() {
   document.getElementById("hero-shop").href = ROUTES.shop;
   document.getElementById("hero-artists").href = ROUTES.artists;
   document.getElementById("categories-see-all").href = ROUTES.shop;
-  document.getElementById("shop-link").href = ROUTES.shop;
-  document.getElementById("artists-link").href = ROUTES.artists;
-  document.getElementById("about-link").href = ROUTES.about;
 
   // A friendly greeting for logged-in users
   if (profile) {
@@ -304,7 +535,8 @@ async function init() {
   showCategories();
   showFeatured();
   showMakers();
-  await Promise.all([showArtworks(), showArtists()]);
+  showCommission();
+  showFooter(profile);
 }
 
 init();
