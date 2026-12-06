@@ -160,3 +160,16 @@ export const SORT_OPTIONS = [
   { value: "price-low", label: "Price: lowest to highest" },
   { value: "price-high", label: "Price: highest to lowest" },
 ];
+
+// ---------- Discover page ----------
+// An artwork counts as a "Bestseller" once this many have been sold.
+export const BESTSELLER_MIN_SOLD = 5;
+
+// The Discover filter groups several database categories under one friendly name.
+export const DISCOVER_GROUPS = [
+  { value: "pottery", label: "Pottery", categories: ["pottery", "sculpture"] },
+  { value: "jewelry", label: "Jewelry", categories: ["jewelry"] },
+  { value: "weaving", label: "Weaving & Textiles", categories: ["weaving", "textile"] },
+  { value: "art", label: "Art & Prints", categories: ["painting", "drawing", "digital"] },
+  { value: "woodwork", label: "Woodwork & More", categories: ["woodwork", "other"] },
+];
