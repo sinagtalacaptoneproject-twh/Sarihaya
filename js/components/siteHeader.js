@@ -14,7 +14,7 @@ import { getNewOrderCount } from "../services/orderService.js";
 import { getUnansweredReviewCount } from "../services/reviewService.js";
 
 const FONTS_URL =
-  "https://fonts.googleapis.com/css2?family=Archivo+Black&family=Poppins:wght@400;500;600;700&display=swap";
+  "https://fonts.googleapis.com/css2?family=Archivo+Black&family=Poppins:wght@400;500;600;700;800&display=swap";
 
 // Load the website fonts once (the page still works with normal fonts if this fails).
 function ensureFonts() {
@@ -76,8 +76,8 @@ export function renderSiteHeader(profile, currentHref = window.location.pathname
   // ----- Menu links -----
   const links = [
     { label: "Home", href: ROUTES.home },
-    { label: "Shop", href: ROUTES.shop },
-    { label: "Artists", href: ROUTES.artists },
+    { label: "Discover", href: ROUTES.shop },
+    { label: "Artist", href: ROUTES.artists },
     { label: "About", href: ROUTES.about },
   ];
   if (profile && profile.role === ROLES.ARTIST) {
@@ -171,6 +171,7 @@ export function renderSiteHeader(profile, currentHref = window.location.pathname
   }
   accountWrap.append(accountToggle, accountMenu);
   if (!options.hideAccount) actions.appendChild(accountWrap);
+  actions.appendChild(accountWrap);
 
   controls.append(search, actions);
   top.append(brand, nav, controls);
