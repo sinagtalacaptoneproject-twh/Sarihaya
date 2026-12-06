@@ -3,11 +3,12 @@
 // ============================================================
 import "../utils/preferences.js"; // applies the saved text size
 import "../utils/branding.js";    // puts the site name on the page
-import { loginUser, logoutUser, getSession } from "./authService.js";
+import { loginUser, loginWithGoogle, logoutUser, getSession } from "./authService.js";
 import { validateEmail, validatePassword } from "../utils/validators.js";
 import { getSafeNext } from "./authGuard.js";
 import { ROUTES } from "../config/constants.js";
 import { getMyProfile } from "../services/profileService.js";
+import { renderSiteHeader } from "../components/siteHeader.js";
 
 const form = document.getElementById("login-form");
 const emailInput = document.getElementById("email");
@@ -17,6 +18,7 @@ const passwordError = document.getElementById("password-error");
 const formMessage = document.getElementById("form-message");
 const formSuccess = document.getElementById("form-success");
 const submitButton = document.getElementById("login-button");
+const googleButton = document.getElementById("google-button");
 
 const NO_PROFILE_MESSAGE =
   "Your account has no profile yet. Please contact the Sarihaya administrator.";
@@ -100,10 +102,24 @@ async function handleLogin(event) {
   if (!redirected) resetButton();
 }
 
+// "Continue with Google": sends the browser to Google, which returns here logged in.
+async function handleGoogle() {
+  clearMessages();
+  googleButton.disabled = true;
+  const { error } = await loginWithGoogle();
+  if (error) {
+    formMessage.textContent = error;
+    googleButton.disabled = false;
+  }
+}
+
 // On page load: if already logged in, go straight to the role's page.
 // Otherwise show the login form.
 async function init() {
+  renderSiteHeader(null, undefined, { hideAccount: true });
+
   form.addEventListener("submit", handleLogin);
+  googleButton.addEventListener("click", handleGoogle);
 
   // Messages passed from other pages through the URL
   const params = new URLSearchParams(window.location.search);

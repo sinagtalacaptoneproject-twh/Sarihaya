@@ -48,7 +48,9 @@ const ICONS = {
 
 // profile: the logged-in user's profile, or null for a visitor.
 // currentHref: which menu link to mark as the current page (defaults to the page's own address).
-export function renderSiteHeader(profile, currentHref = window.location.pathname) {
+// options.hideAccount: leave out the account icon (used on the Log in / Create account pages,
+// where a Log in / Create account menu would be redundant).
+export function renderSiteHeader(profile, currentHref = window.location.pathname, options = {}) {
   const header = document.getElementById("site-header");
   if (!header) return;
 
@@ -168,6 +170,7 @@ export function renderSiteHeader(profile, currentHref = window.location.pathname
     accountMenu.appendChild(el("a", { class: "btn btn-accent header-menu-btn", href: ROUTES.register }, "Create account"));
   }
   accountWrap.append(accountToggle, accountMenu);
+  if (!options.hideAccount) actions.appendChild(accountWrap);
   actions.appendChild(accountWrap);
 
   controls.append(search, actions);

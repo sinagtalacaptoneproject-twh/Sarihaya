@@ -1,3 +1,10 @@
+@font-face {
+  font-family: "BRAKE";
+  src: url("../assets/fonts/BRAKE.ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+}
+
 /* Design tokens (Sarihaya look: blue, red, gold and black on white).
    Every text/background pair below meets WCAG AA contrast (4.5:1) or better. */
 :root {
@@ -24,8 +31,8 @@
   --color-success-bg: #dcfce7;
 
   --font-body: "Poppins", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-heading: "Archivo Black", "Poppins", "Segoe UI", system-ui, sans-serif;
-  --font-size-base: 1.0625rem;     /* 17px, comfortable for reading */
+  --font-heading: "BRAKE", "Poppins", "Segoe UI", system-ui, sans-serif;
+  --font-size-base: 1.0625rem;     
   --line-height: 1.6;
 
   --radius: 16px;
