@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="../../css/components/forms.css" />
   <link rel="stylesheet" href="../../css/components/navbar.css" />
   <link rel="stylesheet" href="../../css/pages/shop.css" />
+  <link rel="stylesheet" href="../../css/pages/product-detail.css" />
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -16,71 +17,111 @@
   <header id="site-header" class="site-header"></header>
 
   <!-- Hidden until the page script has checked who is logged in (visitors are welcome here) -->
-  <main id="main" class="container" hidden>
-    <p><a id="back-link" href="#">Back to Shop</a></p>
+  <main id="main" class="pd" hidden>
+    <nav id="crumbs" class="crumbs" aria-label="Breadcrumb">
+      <a id="crumb-shop" href="#">Discover</a>
+      <span aria-hidden="true">/</span>
+      <a id="crumb-category" href="#" hidden>Category</a>
+      <span id="crumb-sep" aria-hidden="true" hidden>/</span>
+      <span id="crumb-title" aria-current="page"></span>
+    </nav>
 
     <p id="detail-status" role="status">Loading artwork...</p>
     <p id="detail-error" class="form-message form-message--error" role="alert"></p>
 
-    <article id="artwork-detail" class="detail" hidden>
-      <div class="detail-media">
-        <img id="detail-image" class="detail-image" alt="" hidden />
-        <ul id="gallery-thumbs" class="gallery-thumbs" aria-label="More pictures of this artwork"></ul>
+    <article id="artwork-detail" class="pd-main" hidden>
+      <!-- Pictures: thumbnails on large screens, swipe on phones -->
+      <div class="pd-gallery" id="gallery" aria-roledescription="carousel" aria-label="Pictures of this artwork">
+        <div class="gallery-stage" id="gallery-stage">
+          <ul id="gallery-track" class="gallery-track"></ul>
+          <button type="button" id="gallery-prev" class="gallery-nav gallery-nav--prev" aria-label="Previous picture" hidden>
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <button type="button" id="gallery-next" class="gallery-nav gallery-nav--next" aria-label="Next picture" hidden>
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+          <p id="gallery-count" class="gallery-count" aria-hidden="true" hidden></p>
+        </div>
+        <ul id="gallery-dots" class="gallery-dots" aria-hidden="true" hidden></ul>
+        <ul id="gallery-thumbs" class="gallery-thumbs" aria-label="Choose a picture" hidden></ul>
+        <p id="gallery-live" class="visually-hidden" role="status"></p>
       </div>
 
-      <div class="detail-info">
-        <p id="detail-category" class="tag" hidden></p>
-        <h1 id="detail-title"></h1>
-        <p>by <a id="detail-artist" href="#"></a></p>
-        <p id="detail-rating" class="detail-rating"></p>
-        <p class="price price--large"><strong id="detail-price"></strong></p>
-        <p id="detail-stock" class="stock-note" hidden></p>
-        <p id="detail-description"></p>
+      <div class="pd-info">
+        <ul id="detail-pills" class="pills" aria-label="Type"></ul>
+        <h1 id="detail-title" class="pd-title"></h1>
+        <p class="made-by">Made by <a id="detail-artist" href="#"></a><span id="detail-rating" class="detail-rating"></span></p>
 
-        <section id="specs-section" aria-labelledby="specs-heading" hidden>
-          <h2 id="specs-heading">Specifications</h2>
+        <p class="pd-price"><strong id="detail-price"></strong> <span class="per-piece">per piece</span></p>
+        <p id="detail-description" class="pd-description"></p>
+
+        <section id="specs-section" class="specs-card" aria-label="Details" hidden>
           <dl id="detail-specs" class="specs"></dl>
         </section>
 
         <ul id="detail-tags" class="tag-list" aria-label="Tags"></ul>
 
-        <section id="cart-section" aria-labelledby="cart-heading" hidden>
-          <h2 id="cart-heading">Buy this artwork</h2>
-          <p id="cart-note" hidden></p>
+        <section id="cart-section" class="buy" aria-label="Buy this artwork" hidden>
+          <p id="cart-note" class="buy-note" hidden></p>
 
-          <!-- Visitors who are not logged in see this instead of the form -->
-          <p id="login-prompt" hidden>
-            <a id="login-link" class="btn btn-primary" href="#">Log in to add to cart</a>
-            <a id="register-link" href="#">Create an account</a>
-          </p>
-
-          <form id="cart-form" novalidate hidden>
-            <div class="field">
-              <label for="quantity">Quantity</label>
+          <div id="qty-row" class="qty-row">
+            <label for="quantity" class="qty-label">Quantity</label>
+            <div class="qty">
+              <button type="button" id="qty-minus" aria-label="One less">−</button>
               <input type="number" id="quantity" name="quantity" min="1" step="1" value="1" inputmode="numeric" aria-describedby="quantity-error" />
-              <p id="quantity-error" class="field-error" role="alert"></p>
+              <button type="button" id="qty-plus" aria-label="One more">+</button>
             </div>
+          </div>
+          <p id="quantity-error" class="field-error" role="alert"></p>
 
-            <p id="cart-message" class="form-message form-message--error" role="alert"></p>
-            <p id="cart-success" class="form-message form-message--success" role="status"></p>
+          <div class="buy-buttons">
+            <button type="button" id="add-to-cart-button" class="pd-btn pd-btn--outline">Add to cart</button>
+            <button type="button" id="buy-now-button" class="pd-btn pd-btn--solid">Buy now</button>
+            <button type="button" id="save-button" class="pd-save" aria-pressed="false" aria-label="Save this artwork">
+              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1z"/></svg>
+            </button>
+          </div>
 
-            <button type="submit" id="add-to-cart-button" class="btn btn-primary">Add to Cart</button>
-          </form>
-
+          <p id="cart-message" class="form-message form-message--error" role="alert"></p>
+          <p id="cart-success" class="form-message form-message--success" role="status"></p>
           <p id="view-cart-row" hidden><a id="view-cart-link" href="#">View my cart</a></p>
         </section>
-
-        <p id="message-row" hidden><a id="message-link" class="btn btn-secondary" href="#">Message the artist</a></p>
       </div>
     </article>
 
-    <section id="reviews-section" class="reviews-section" aria-labelledby="reviews-heading" hidden>
-      <h2 id="reviews-heading">Customer reviews</h2>
-      <p id="reviews-summary"></p>
-      <p id="reviews-status" role="status"></p>
-      <p id="reviews-error" class="form-message form-message--error" role="alert"></p>
-      <ul id="review-list" class="review-list"></ul>
-      <p class="more-row"><button type="button" id="reviews-more" class="btn btn-secondary" hidden>Show more reviews</button></p>
+    <div id="pd-lower" class="pd-lower" hidden>
+      <section id="reviews-section" class="reviews-section" aria-labelledby="reviews-heading">
+        <h2 id="reviews-heading" class="pd-heading">Customer reviews</h2>
+        <p id="reviews-summary" class="reviews-summary"></p>
+        <p id="reviews-status" role="status" class="reviews-status"></p>
+        <p id="reviews-error" class="form-message form-message--error" role="alert"></p>
+        <ul id="review-list" class="review-list"></ul>
+        <p class="more-row"><button type="button" id="reviews-more" class="pd-link-btn" hidden>Show more reviews</button></p>
+      </section>
+
+      <aside id="artist-card" class="artist-card" aria-labelledby="artist-card-name" hidden>
+        <div class="artist-card-pattern" aria-hidden="true"></div>
+        <div class="artist-card-avatar" id="artist-avatar-wrap">
+          <img id="artist-avatar" alt="" hidden />
+          <svg id="artist-avatar-fallback" aria-hidden="true" viewBox="0 0 64 64" width="64" height="64"><circle cx="32" cy="24" r="12" fill="#c98400"/><path d="M8 62c2-16 14-22 24-22s22 6 24 22z" fill="#c98400"/></svg>
+        </div>
+        <div class="artist-card-body">
+          <h2 id="artist-card-name" class="artist-card-name"></h2>
+          <p class="artist-card-role">Artist and shop owner</p>
+          <p id="artist-card-bio" class="artist-card-bio"></p>
+          <p id="artist-card-meta" class="artist-card-meta"></p>
+          <div class="artist-card-actions">
+            <a id="visit-shop" class="mini-btn" href="#">Visit shop →</a>
+            <a id="commission-link" class="mini-btn" href="#" hidden>Commission</a>
+            <a id="message-link" class="mini-link" href="#" hidden>Message</a>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <section id="related-section" class="related" aria-labelledby="related-heading" hidden>
+      <h2 id="related-heading" class="related-heading">You may also like</h2>
+      <ul id="related-grid" class="related-grid"></ul>
     </section>
   </main>
 

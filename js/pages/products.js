@@ -8,10 +8,10 @@ import { setupPublicPage } from "../components/pageSetup.js";
 import { createDiscoverCard } from "../components/discoverCard.js";
 import { createPager } from "../components/pager.js";
 import { getPublishedArtworks, getCategoryCounts } from "../services/artworkService.js";
-import { addToCart } from "../services/cartService.js";
-import { buildLoginUrl } from "../auth/authGuard.js";
+import { showToast } from "../components/toast.js";
+import { createQuickAdd } from "../components/quickAdd.js";
 import { isValidUuid } from "../utils/validators.js";
-import { ROUTES, ROLES, DISCOVER_GROUPS, SORT_OPTIONS, PAGE_SIZE } from "../config/constants.js";
+import { ROUTES, DISCOVER_GROUPS, SORT_OPTIONS, PAGE_SIZE } from "../config/constants.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -33,7 +33,6 @@ let pager = null;
 let searchTimer = null;
 let profile = null;
 let counts = null;
-let toastTimer = null;
 let firstLoad = true;
 
 // ---------- Small helpers ----------
@@ -74,28 +73,6 @@ function readOptions() {
 function hasActiveFilters() {
   const options = readOptions();
   return Boolean(options.search.trim() || group || options.minPrice !== undefined || options.maxPrice !== undefined || options.inStockOnly || options.commissionOnly);
-}
-
-// ---------- Toast ----------
-
-function showToast(message, { href, linkText } = {}) {
-  const toast = $("toast");
-  toast.replaceChildren(document.createTextNode(message));
-  if (href) {
-    const link = document.createElement("a");
-    link.href = href;
-    link.textContent = linkText;
-    toast.append(" ", link);
-  }
-  toast.hidden = false;
-  toast.classList.remove("is-visible");
-  void toast.offsetWidth;
-  toast.classList.add("is-visible");
-  window.clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => {
-    toast.classList.remove("is-visible");
-    window.setTimeout(() => { toast.hidden = true; }, 250);
-  }, 3800);
 }
 
 // ---------- Page address ----------
@@ -358,39 +335,6 @@ async function fetchPage({ from, limit, signal }) {
 
 // ---------- Cards: add to cart and hearts ----------
 
-async function handleAddToCart(artwork, button) {
-  if (!profile) {
-    window.location.href = buildLoginUrl(window.location.pathname + window.location.search);
-    return;
-  }
-  if (profile.role === ROLES.ADMIN) {
-    showToast("Admin accounts can’t buy artworks.");
-    return;
-  }
-  const original = button.innerHTML;
-  button.disabled = true;
-  button.classList.add("is-busy");
-  button.textContent = "Adding...";
-
-  const { error } = await addToCart({ artworkId: artwork.id, quantity: 1, stock: artwork.stock });
-
-  button.classList.remove("is-busy");
-  if (error) {
-    button.disabled = false;
-    button.innerHTML = original;
-    showToast(error);
-    return;
-  }
-  button.classList.add("is-done");
-  button.textContent = "Added";
-  showToast(artwork.title + " is in your cart.", { href: ROUTES.cart, linkText: "View cart" });
-  window.setTimeout(() => {
-    button.disabled = false;
-    button.classList.remove("is-done");
-    button.innerHTML = original;
-  }, 2200);
-}
-
 function handleSavedChange(artwork, saved) {
   showToast(saved ? "Saved " + artwork.title + "." : "Removed " + artwork.title + " from saved.");
 }
@@ -461,7 +405,7 @@ async function init() {
     moreButton: $("more-button"),
     pageSize: PAGE_SIZE.artworks,
     fetchPage,
-    renderItem: createDiscoverCard({ onAddToCart: handleAddToCart, onSavedChange: handleSavedChange }),
+    renderItem: createDiscoverCard({ onAddToCart: createQuickAdd(profile), onSavedChange: handleSavedChange }),
     emptyText: "",
     countText: (shown, hasMore) => shown + " artwork" + (shown === 1 ? "" : "s") + (hasMore ? " so far" : ""),
   });
