@@ -1,0 +1,380 @@
+/* About page: hero picture, story, mission/vision, values and featured makers.
+   Colours come from the design; text/background pairs keep WCAG AA contrast. */
+
+.about {
+  --about-gold: #fabb00;
+  --about-blue: #3b82f6;
+  --about-cream: #f4e7d1;
+  --about-link: #8a5a00;          /* 6:1 on white */
+  overflow-x: clip;               /* the full-width shapes never cause sideways scrolling */
+  font-family: var(--font-body);
+  color: #000;
+}
+
+.about h1,
+.about h2,
+.about h3 {
+  font-family: var(--font-body);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -0.005em;
+}
+
+/* ---------- Hero picture (tinted, fading into white under the title) ---------- */
+.about-hero {
+  position: relative;
+  height: clamp(260px, 52vw, 760px);
+  background: #c2410c;
+}
+
+.about-hero-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 35%;
+}
+
+/* Warm red tint, same as the Home page hero */
+.about-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255, 0, 0, 0.4) 0%, rgba(255, 0, 0, 0.25) 100%);
+  pointer-events: none;
+}
+
+/* White fade so the title reads clearly where it overlaps the picture */
+.about-hero::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 45%;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0), #fff 85%);
+  pointer-events: none;
+}
+
+/* ---------- Our story ---------- */
+.about-story {
+  position: relative;
+  max-width: 1100px;
+  margin: calc(-1 * clamp(2.5rem, 6vw, 5rem)) auto 0;
+  padding: 0 clamp(1.25rem, 5vw, 3rem) clamp(2rem, 4vw, 3.5rem);
+}
+
+.about-story h1 {
+  margin: 0;
+  font-size: clamp(2.1rem, 5vw, 3.75rem);
+  line-height: 1.05;
+}
+
+.about-story-sub {
+  margin: 0.25rem 0 clamp(1.25rem, 2.5vw, 2rem);
+  font-size: clamp(1rem, 2vw, 1.5rem);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.about-story p:not(.about-story-sub) {
+  max-width: 62ch;
+  font-size: clamp(1rem, 1.5vw, 1.2rem);
+  line-height: 1.7;
+}
+
+/* ---------- Mission and vision: two shapes that run off the page edges ---------- */
+.about-purpose {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.about-mission,
+.about-vision {
+  padding: clamp(2rem, 4vw, 3.5rem) clamp(1.5rem, 5vw, 4.5rem);
+  font-size: clamp(0.95rem, 1.4vw, 1.15rem);
+  line-height: 1.6;
+}
+
+.about-mission {
+  background: var(--about-gold);
+  border-top-right-radius: clamp(70px, 16vw, 260px);
+}
+
+.about-vision {
+  background: var(--about-blue);
+  border-bottom-left-radius: clamp(70px, 16vw, 260px);
+  text-align: right;
+}
+
+.about-mission h2,
+.about-vision h2 {
+  margin: 0 0 0.6rem;
+  font-size: clamp(1.4rem, 2.6vw, 2.2rem);
+}
+
+.about-mission p,
+.about-vision p {
+  margin: 0;
+  font-weight: 500;
+}
+
+.about-mission p { max-width: 36ch; }
+.about-vision p { max-width: 38ch; margin-left: auto; }
+
+/* ---------- What we stand for ---------- */
+.about-values {
+  padding: clamp(3rem, 7vw, 6rem) clamp(1rem, 4vw, 2rem) 0;
+}
+
+.about-values-title {
+  margin: 0 0 clamp(2.5rem, 5vw, 4.5rem);
+  text-align: center;
+  font-size: clamp(0.85rem, 1.4vw, 1.1rem);
+  letter-spacing: 0.08em;
+}
+
+.about-pillars {
+  list-style: none;
+  margin: 0 auto;
+  padding: 0;
+  max-width: 1000px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.4rem;
+}
+
+.about-pillar {
+  position: relative;
+  padding: clamp(3rem, 6vw, 5rem) clamp(1.25rem, 3vw, 2.5rem) clamp(2rem, 4vw, 3.5rem);
+  text-align: center;
+}
+
+.about-pillar--left,
+.about-pillar--right { background: var(--about-gold); }
+.about-pillar--mid { background: var(--about-blue); }
+
+.about-pillar--left { border-top-left-radius: clamp(60px, 14vw, 180px); }
+.about-pillar--right { border-top-right-radius: clamp(60px, 14vw, 180px); }
+
+.about-pillar h3 {
+  margin: 0 0 0.6rem;
+  font-size: clamp(1.15rem, 2vw, 1.6rem);
+  text-transform: none;
+}
+
+.about-pillar p {
+  margin: 0 auto;
+  max-width: 24ch;
+  font-size: clamp(0.9rem, 1.3vw, 1.1rem);
+  font-weight: 500;
+  line-height: 1.55;
+}
+
+/* Four-pointed star sitting on the top edge of each shape */
+.about-star {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: clamp(44px, 8vw, 110px);
+  height: auto;
+  transform: translate(-50%, -50%);
+  fill: #000;
+}
+
+/* ---------- Meet the makers ---------- */
+.about-makers {
+  background: var(--about-cream);
+  padding: clamp(2.5rem, 6vw, 5rem) clamp(1rem, 4vw, 2rem);
+}
+
+.about-makers-inner {
+  max-width: var(--max-width);
+  margin: 0 auto;
+}
+
+.about-makers-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.about-makers-header h2 {
+  margin: 0;
+  font-size: clamp(1.4rem, 3vw, 2.3rem);
+}
+
+.about-makers-all {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap-size);
+  padding: 0.5rem 1.4rem;
+  background: #fff;
+  border: 1.5px solid #000;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: #000;
+}
+
+.about-makers-all:hover { background: #000; color: #fff; }
+
+.about-makers-status {
+  margin: 0 0 var(--space-3);
+  font-weight: 500;
+}
+
+.about-makers-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: clamp(1rem, 2vw, 2rem);
+}
+
+.about-makers-grid:empty { display: none; }
+
+.maker-card {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #fffffc;
+  border: 1px solid #d8cdb8;
+  border-radius: 6px;
+  overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.maker-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(53, 32, 21, 0.14);
+}
+
+.maker-card:focus-within {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 3px;
+}
+
+.maker-photo {
+  aspect-ratio: 1 / 1;
+  background: #fff;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.maker-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* No photo yet: yellow head-and-shoulders silhouette from the design */
+.maker-photo--empty svg {
+  width: 62%;
+  height: auto;
+  margin-bottom: 0;
+  fill: #ffcf56;
+}
+
+.maker-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  flex: 1;
+  padding: 0.9rem 1rem 1.1rem;
+}
+
+.maker-name {
+  margin: 0 0 0.2rem;
+  font-size: 0.95rem;
+  letter-spacing: 0.01em;
+  overflow-wrap: anywhere;
+}
+
+.maker-line {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.maker-link {
+  margin-top: auto;
+  padding-top: 0.6rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--about-link);
+  text-decoration: none;
+}
+
+/* Stretch the link over the whole card so the card is one big tap target */
+.maker-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.maker-link:hover { text-decoration: underline; color: var(--about-link); }
+.maker-link:focus-visible { outline: none; }
+
+.about-makers-join {
+  margin: var(--space-4) 0 0;
+  text-align: center;
+  font-size: 0.95rem;
+}
+
+.about-makers-join a { color: #000; font-weight: 600; }
+
+/* ---------- Tablet and phone ---------- */
+@media (max-width: 960px) {
+  .about-makers-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 720px) {
+  .about-purpose {
+    display: flex;           
+    flex-direction: column;
+    gap: 1rem;               
+  }
+
+  .about-mission {
+    border-radius: 0 999px 0 0;
+    padding-right: 2.5rem;
+  }
+
+  .about-vision {
+    border-radius: 0 0 0 999px;
+    padding-left: 2.5rem;
+  }
+
+  .about-mission p,
+  .about-vision p {
+    max-width: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .about-makers-grid { gap: 0.75rem; }
+  .maker-body { padding: 0.7rem 0.75rem 0.9rem; }
+  .maker-name { font-size: 0.85rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .maker-card { transition: none; }
+  .maker-card:hover { transform: none; }
+}
