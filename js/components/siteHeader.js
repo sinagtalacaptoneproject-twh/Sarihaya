@@ -1,10 +1,11 @@
 // ============================================================
-// Site header (brand, search, menu, account buttons) and footer.
+// Site header (brand, search, menu, account buttons).
 // Works for visitors AND logged-in users:
 //   - visitors see: Log in, Create account
 //   - logged-in users see: Cart, Messages, Profile, Log Out (plus dashboards for artists/admins)
-// Fills <header id="site-header"> and adds a footer at the end of the page.
+// Fills <header id="site-header">. Footer lives in js/components/footer.js.
 // ============================================================
+export { renderSiteFooter } from "./footer.js";
 import { ROUTES, ROLES, SITE_NAME } from "../config/constants.js";
 import { getUnreadCount } from "../services/messageService.js";
 import { getLowStockArtworks } from "../services/artworkService.js";
@@ -251,35 +252,7 @@ export function renderSiteHeader(profile, currentHref = window.location.pathname
   }
 }
 
-// Add a simple footer at the end of the page (once).
-export function renderSiteFooter() {
-  if (document.getElementById("site-footer")) return;
-
-  const footer = el("footer", { id: "site-footer", class: "site-footer" });
-  const inner = el("div", { class: "footer-inner" });
-
-  const about = el("div");
-  about.appendChild(el("p", { class: "footer-brand" }, SITE_NAME));
-  about.appendChild(el("p", {}, "A marketplace for Filipino artists with disabilities."));
-
-  const nav = el("nav", { "aria-label": "Footer" });
-  const list = el("ul");
-  [
-    ["Home", ROUTES.home],
-    ["Shop", ROUTES.shop],
-    ["Artists", ROUTES.artists],
-    ["About", ROUTES.about],
-  ].forEach(([label, href]) => {
-    const item = el("li");
-    item.appendChild(el("a", { href }, label));
-    list.appendChild(item);
-  });
-  nav.appendChild(list);
-
-  inner.append(about, nav);
-  footer.append(inner, el("p", { class: "footer-copy" }, "© " + new Date().getFullYear() + " " + SITE_NAME));
-  document.body.appendChild(footer);
-}
+// Footer implementation moved to js/components/footer.js (re-exported above).
 
 // Show the number of items in the cart on the icon badge. Fails silently.
 async function showCartCount(anchor) {

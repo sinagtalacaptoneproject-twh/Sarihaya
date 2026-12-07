@@ -1,0 +1,36 @@
+<!-- Reference markup rendered dynamically by js/components/siteHeader.js -->
+<header id="site-header" class="site-header">
+  <div class="header-announcement">Every purchase supports a Filipino artist</div>
+  <div class="header-top">
+    <a class="brand" href="../pages/home.html" aria-label="Sarihaya home">
+      <img class="brand-logo" src="../assets/images/logo2.svg" alt="" />
+      <span class="brand-name visually-hidden">Sarihaya</span>
+    </a>
+
+    <nav class="main-nav" aria-label="Main">
+      <ul>
+        <li><a href="../pages/home.html" aria-current="page">Home</a></li>
+        <li><a href="../pages/shop/products.html">Discover</a></li>
+        <li><a href="../pages/artists.html">Artist</a></li>
+        <li><a href="../pages/about.html">About</a></li>
+      </ul>
+    </nav>
+
+    <div class="header-controls">
+      <form id="header-search-form" class="header-search" role="search" method="get" action="../pages/shop/products.html" hidden>
+        <label class="visually-hidden" for="header-search-input">Search artworks and crafts</label>
+        <input type="search" id="header-search-input" class="header-search-input" name="q" placeholder="Search artworks and crafts" autocomplete="off" />
+        <button type="submit" class="header-search-button" aria-label="Submit search"></button>
+        <button type="button" class="header-search-close" aria-label="Close search"></button>
+      </form>
+      <div class="header-actions">
+        <button type="button" class="header-icon-btn header-search-toggle" aria-label="Search artworks and crafts" aria-expanded="false" aria-controls="header-search-form"></button>
+        <a class="header-icon-btn header-cart" href="../pages/shop/cart.html" aria-label="Cart"></a>
+        <div class="header-account">
+          <button type="button" class="header-icon-btn header-account-toggle" aria-label="Account menu" aria-expanded="false" aria-haspopup="true" aria-controls="header-account-menu"></button>
+          <div id="header-account-menu" class="header-account-menu" hidden></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>

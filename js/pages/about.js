@@ -3,6 +3,7 @@
 // "Meet the makers" strip that features real artists from the database.
 // ============================================================
 import { setupPublicPage } from "../components/pageSetup.js";
+import { renderSiteFooter } from "../components/footer.js";
 import { isSafeImageUrl } from "../components/artworkCard.js";
 import { getArtists } from "../services/artworkService.js";
 import { ROUTES } from "../config/constants.js";
@@ -102,7 +103,8 @@ async function showMakers() {
 }
 
 async function init() {
-  await setupPublicPage(ROUTES.about);
+  const profile = await setupPublicPage(ROUTES.about);
+  renderSiteFooter();
   document.getElementById("makers-all").href = ROUTES.artists;
   document.getElementById("makers-join").href = ROUTES.sellerApply;
   await showMakers();

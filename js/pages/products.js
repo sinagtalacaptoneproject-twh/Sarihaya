@@ -12,6 +12,8 @@ import { addToCart } from "../services/cartService.js";
 import { buildLoginUrl } from "../auth/authGuard.js";
 import { isValidUuid } from "../utils/validators.js";
 import { ROUTES, ROLES, DISCOVER_GROUPS, SORT_OPTIONS, PAGE_SIZE } from "../config/constants.js";
+import { renderSiteFooter } from "../components/footer.js";
+
 
 const $ = (id) => document.getElementById(id);
 
@@ -435,6 +437,7 @@ function watchBottom() {
 
 async function init() {
   profile = await setupPublicPage(ROUTES.shop);
+  renderSiteFooter();
 
   buildSort();
   buildSkeletons();
@@ -501,7 +504,7 @@ async function init() {
   getCategoryCounts(DISCOVER_GROUPS).then((result) => {
     counts = result;
     renderCategories();
-  }).catch(() => {});
+  }).catch(() => { });
 }
 
 init();

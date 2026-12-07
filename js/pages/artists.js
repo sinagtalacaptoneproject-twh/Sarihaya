@@ -3,6 +3,7 @@
 // The database searches and pages the list, so only one small batch loads at a time.
 // ============================================================
 import { setupPublicPage } from "../components/pageSetup.js";
+import { renderSiteFooter } from "../components/footer.js";
 import { createArtistCard } from "../components/artistCard.js";
 import { createPager } from "../components/pager.js";
 import { getArtists } from "../services/artworkService.js";
@@ -27,7 +28,8 @@ async function fetchPage({ from, limit, signal }) {
 }
 
 async function init() {
-  await setupPublicPage(ROUTES.artists);
+  const profile = await setupPublicPage(ROUTES.artists);
+  renderSiteFooter();
 
   pager = createPager({
     listElement: document.getElementById("artist-list"),
