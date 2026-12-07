@@ -16,7 +16,7 @@ import { setupLogoutButton } from "./logoutbutton.js";
 
 function showPage(profile, currentHref) {
   renderSiteHeader(profile, currentHref);
-  renderSiteFooter();
+  renderSiteFooter(profile);
   setupLogoutButton();
   document.getElementById("main").hidden = false;
 }

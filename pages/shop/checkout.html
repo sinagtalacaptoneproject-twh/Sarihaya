@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="../../css/components/forms.css" />
   <link rel="stylesheet" href="../../css/components/navbar.css" />
   <link rel="stylesheet" href="../../css/pages/orders.css" />
+  <link rel="stylesheet" href="../../css/pages/checkout.css" />
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -16,86 +17,127 @@
   <header id="site-header" class="site-header"></header>
 
   <!-- Hidden until the page script has checked who is logged in -->
-  <main id="main" class="container" hidden>
-    <p><a id="back-link" href="#">Back to cart</a></p>
-    <h1>Checkout</h1>
+  <main id="main" class="co" hidden>
 
-    <p id="checkout-status" role="status">Loading your cart...</p>
-    <p id="checkout-error" class="form-message form-message--error" role="alert"></p>
-
-    <form id="checkout-form" class="checkout-layout" novalidate hidden>
-      <div>
-        <section aria-labelledby="delivery-heading">
-          <h2 id="delivery-heading">1. Delivery details</h2>
-
-          <div class="field">
-            <label for="recipient-name">Full name of the person receiving the order</label>
-            <input type="text" id="recipient-name" name="recipient-name" autocomplete="name" maxlength="100" aria-describedby="recipient-name-error" />
-            <p id="recipient-name-error" class="field-error" role="alert"></p>
-          </div>
-
-          <div class="field">
-            <label for="contact-phone">Contact number</label>
-            <input type="tel" id="contact-phone" name="contact-phone" autocomplete="tel" maxlength="30" aria-describedby="contact-phone-error" />
-            <p id="contact-phone-error" class="field-error" role="alert"></p>
-          </div>
-
-          <div class="field">
-            <label for="address-line">Street address (house number, street, barangay)</label>
-            <input type="text" id="address-line" name="address-line" autocomplete="street-address" maxlength="200" aria-describedby="address-line-error" />
-            <p id="address-line-error" class="field-error" role="alert"></p>
-          </div>
-
-          <div class="field">
-            <label for="city">City or municipality</label>
-            <input type="text" id="city" name="city" autocomplete="address-level2" maxlength="100" aria-describedby="city-error" />
-            <p id="city-error" class="field-error" role="alert"></p>
-          </div>
-
-          <div class="field">
-            <label for="province">Province</label>
-            <input type="text" id="province" name="province" autocomplete="address-level1" maxlength="100" aria-describedby="province-error" />
-            <p id="province-error" class="field-error" role="alert"></p>
-          </div>
-
-          <div class="field">
-            <label for="postal-code">Postal code (4 digits)</label>
-            <input type="text" id="postal-code" name="postal-code" autocomplete="postal-code" inputmode="numeric" maxlength="4" aria-describedby="postal-code-error" />
-            <p id="postal-code-error" class="field-error" role="alert"></p>
-          </div>
-
-          <div class="field">
-            <label for="delivery-notes">Delivery notes for the artist (optional)</label>
-            <textarea id="delivery-notes" name="delivery-notes" rows="3" maxlength="300" aria-describedby="delivery-notes-error"></textarea>
-            <p id="delivery-notes-error" class="field-error" role="alert"></p>
-          </div>
-        </section>
-
-        <fieldset class="field" aria-describedby="payment-error">
-          <legend><h2 id="payment-heading">2. Payment method</h2></legend>
-
-          <div class="choice">
-            <input type="radio" id="pay-cod" name="payment" value="cod" />
-            <label for="pay-cod">Cash on delivery <span class="muted">Pay the courier or artist when your order arrives.</span></label>
-          </div>
-          <div class="choice">
-            <input type="radio" id="pay-direct" name="payment" value="direct_transfer" />
-            <label for="pay-direct">Direct payment to the artist <span class="muted">The artist will message you their payment details after confirming your order.</span></label>
-          </div>
-          <p id="payment-error" class="field-error" role="alert"></p>
-          <p class="notice">No payment is taken on this website. You pay the artist directly, and the artist marks your order as paid.</p>
-        </fieldset>
+    <section class="co-hero" aria-labelledby="co-title">
+      <div class="co-hero-inner">
+        <h1 id="co-title">Check out</h1>
+        <p>Review your order before paying</p>
       </div>
+    </section>
 
-      <aside class="order-summary" aria-labelledby="summary-heading">
-        <h2 id="summary-heading">3. Order summary</h2>
-        <div id="summary-groups"></div>
-        <p class="summary-total">Total to pay: <strong id="grand-total"></strong></p>
-        <p id="form-message" class="form-message form-message--error" role="alert"></p>
-        <button type="submit" id="place-button" class="btn btn-primary btn-block">Place Order</button>
-        <p class="muted">Your order is split by artist, because each artist ships their own artworks.</p>
-      </aside>
-    </form>
+    <div class="co-wrap">
+      <p class="co-back"><a id="back-link" href="#"><span aria-hidden="true">←</span> Back to cart</a></p>
+
+      <p id="checkout-status" role="status">Loading your cart...</p>
+      <p id="checkout-error" class="form-message form-message--error" role="alert"></p>
+
+      <form id="checkout-form" class="co-layout" novalidate hidden>
+        <div class="co-main">
+
+          <!-- Delivery -->
+          <section class="co-card" aria-labelledby="delivery-heading">
+            <h2 id="delivery-heading" class="co-card-title">Delivery Address</h2>
+
+            <div class="co-grid">
+              <div class="co-field co-span-3">
+                <label for="recipient-name">Full name</label>
+                <input type="text" id="recipient-name" name="recipient-name" autocomplete="name" maxlength="100" aria-describedby="recipient-name-error" />
+                <p id="recipient-name-error" class="field-error" role="alert"></p>
+              </div>
+
+              <div class="co-field co-span-3">
+                <label for="contact-phone">Contact number</label>
+                <input type="tel" id="contact-phone" name="contact-phone" autocomplete="tel" maxlength="30" placeholder="0917 000 0000" aria-describedby="contact-phone-error" />
+                <p id="contact-phone-error" class="field-error" role="alert"></p>
+              </div>
+
+              <div class="co-field co-span-6">
+                <label for="address-line">Street address <span class="co-hint">(house number, street, barangay)</span></label>
+                <input type="text" id="address-line" name="address-line" autocomplete="street-address" maxlength="200" aria-describedby="address-line-error" />
+                <p id="address-line-error" class="field-error" role="alert"></p>
+              </div>
+
+              <div class="co-field co-span-2">
+                <label for="city">City</label>
+                <input type="text" id="city" name="city" autocomplete="address-level2" maxlength="100" aria-describedby="city-error" />
+                <p id="city-error" class="field-error" role="alert"></p>
+              </div>
+
+              <div class="co-field co-span-2">
+                <label for="province">Province</label>
+                <input type="text" id="province" name="province" autocomplete="address-level1" maxlength="100" aria-describedby="province-error" />
+                <p id="province-error" class="field-error" role="alert"></p>
+              </div>
+
+              <div class="co-field co-span-2">
+                <label for="postal-code">Postal code</label>
+                <input type="text" id="postal-code" name="postal-code" autocomplete="postal-code" inputmode="numeric" maxlength="4" placeholder="4 digits" aria-describedby="postal-code-error" />
+                <p id="postal-code-error" class="field-error" role="alert"></p>
+              </div>
+
+              <div class="co-field co-span-6">
+                <label for="delivery-notes">Notes for the artist <span class="co-hint">(optional)</span></label>
+                <textarea id="delivery-notes" name="delivery-notes" rows="2" maxlength="300" aria-describedby="delivery-notes-error"></textarea>
+                <p id="delivery-notes-error" class="field-error" role="alert"></p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Payment -->
+          <fieldset class="co-card co-payment" aria-describedby="payment-error">
+            <legend><h2 id="payment-heading" class="co-card-title">Payment Method</h2></legend>
+
+            <label class="pay-option" for="pay-cod">
+              <input type="radio" id="pay-cod" name="payment" value="cod" />
+              <span class="pay-radio" aria-hidden="true"></span>
+              <span class="pay-text">
+                <strong>Cash on Delivery</strong>
+                <span>Pay in cash when your order arrives.</span>
+              </span>
+            </label>
+
+            <label class="pay-option" for="pay-direct">
+              <input type="radio" id="pay-direct" name="payment" value="direct_transfer" />
+              <span class="pay-radio" aria-hidden="true"></span>
+              <span class="pay-text">
+                <strong>Pay the artist directly</strong>
+                <span>The artist messages you their payment details (such as GCash) after confirming your order.</span>
+              </span>
+            </label>
+
+            <p id="payment-error" class="field-error" role="alert"></p>
+            <p class="co-note">No payment is taken on this website. You pay the artist directly, and the artist marks your order as paid.</p>
+          </fieldset>
+        </div>
+
+        <!-- Summary -->
+        <aside class="co-summary" aria-labelledby="summary-heading">
+          <h2 id="summary-heading">Order Summary</h2>
+          <div id="summary-groups" class="co-items"></div>
+
+          <dl class="co-totals">
+            <div class="co-total-row">
+              <dt>Subtotal <em id="summary-count"></em></dt>
+              <dd id="summary-subtotal"></dd>
+            </div>
+            <div class="co-total-row">
+              <dt>Shipping</dt>
+              <dd id="summary-shipping"></dd>
+            </div>
+            <div class="co-total-row co-total-row--grand">
+              <dt>Total</dt>
+              <dd id="grand-total"></dd>
+            </div>
+          </dl>
+          <p id="summary-note" class="co-split-note" hidden></p>
+
+          <p id="form-message" class="form-message form-message--error" role="alert"></p>
+          <button type="submit" id="place-button" class="co-place">Place order</button>
+          <a id="back-link-2" class="co-back-btn" href="#">Back to cart</a>
+        </aside>
+      </form>
+    </div>
   </main>
 
   <script type="module" src="../../js/pages/checkout.js"></script>
