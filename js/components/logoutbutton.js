@@ -1,7 +1,7 @@
 // ============================================================
 // Reusable logout button. Add this to any authenticated page:
 //   <button id="logout-button">Log Out</button>
-//   <script type="module"> import { setupLogoutButton } from ".../logoutButton.js"; setupLogoutButton(); </script>
+//   <script type="module"> import { setupLogoutButton } from "../components/logoutButton.js"; setupLogoutButton(); </script>
 // ============================================================
 import { logoutUser } from "../auth/authService.js";
 import { ROUTES } from "../config/constants.js";

@@ -40,7 +40,7 @@ export const ROUTES = {
   inbox: BASE + "pages/messages/inbox.html",
   chat: BASE + "pages/messages/chat.html", // ?id=<conversation id> or ?artist=<artist id>
   myArtworks: BASE + "pages/artist/my-artworks.html",
-  addArtwork: BASE + "pages/artist/add-artworks.html",
+  addArtwork: BASE + "pages/artist/add-artwork.html",
   artistDashboard: BASE + "pages/artist/dashboard.html",
   adminDashboard: BASE + "pages/admin/dashboard.html",
 };
