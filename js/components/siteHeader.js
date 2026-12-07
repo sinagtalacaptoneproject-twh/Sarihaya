@@ -67,7 +67,7 @@ export function renderSiteHeader(profile, currentHref = window.location.pathname
   const brand = el("a", { class: "brand", href: ROUTES.home });
   const logo = el("img", {
     class: "brand-logo",
-    src: new URL("../../assets/images/logo2.svg", import.meta.url).pathname,
+    src: new URL("../../assets/images/logo2.png", import.meta.url).pathname,
     alt: "",
   });
   brand.append(logo, el("span", { class: "brand-name visually-hidden" }, SITE_NAME));
@@ -251,32 +251,70 @@ export function renderSiteHeader(profile, currentHref = window.location.pathname
   }
 }
 
-// Add a simple footer at the end of the page (once).
-export function renderSiteFooter() {
-  if (document.getElementById("site-footer")) return;
+// Load the footer styles once, so every page gets them without editing its <head>.
+function ensureFooterStyles() {
+  if (document.getElementById("site-footer-css")) return;
+  const link = document.createElement("link");
+  link.id = "site-footer-css";
+  link.rel = "stylesheet";
+  link.href = new URL("../../css/components/footer.css", import.meta.url).pathname;
+  document.head.appendChild(link);
+}
 
-  const footer = el("footer", { id: "site-footer", class: "site-footer" });
-  const inner = el("div", { class: "footer-inner" });
-
-  const about = el("div");
-  about.appendChild(el("p", { class: "footer-brand" }, SITE_NAME));
-  about.appendChild(el("p", {}, "A marketplace for Filipino artists with disabilities."));
-
-  const nav = el("nav", { "aria-label": "Footer" });
+// One footer column: a small heading and a list of links.
+function footerColumn(title, links) {
+  const column = el("nav", { "aria-label": title });
+  column.appendChild(el("h2", { class: "footer-heading" }, title));
   const list = el("ul");
-  [
-    ["Home", ROUTES.home],
-    ["Shop", ROUTES.shop],
-    ["Artists", ROUTES.artists],
-    ["About", ROUTES.about],
-  ].forEach(([label, href]) => {
+  links.forEach(([label, href]) => {
     const item = el("li");
     item.appendChild(el("a", { href }, label));
     list.appendChild(item);
   });
-  nav.appendChild(list);
+  column.appendChild(list);
+  return column;
+}
 
-  inner.append(about, nav);
+// Add the footer at the end of the page (once). profile is null for visitors.
+export function renderSiteFooter(profile = null) {
+  if (document.getElementById("site-footer")) return;
+  ensureFooterStyles();
+
+  const footer = el("footer", { id: "site-footer", class: "site-footer" });
+  const inner = el("div", { class: "footer-inner" });
+
+  // Brand + short promise (+ "Become a Seller" for visitors and buyers)
+  const about = el("div", { class: "footer-about" });
+  about.appendChild(el("img", {
+    class: "footer-logo",
+    src: new URL("../../assets/images/logo-light.svg", import.meta.url).pathname,
+    alt: SITE_NAME,
+    width: "140",
+    height: "128",
+  }));
+  about.appendChild(el("p", { class: "footer-tagline" }, "Celebrating the artistry, stories, and strength of Filipino creators with disabilities."));
+  if (!profile || profile.role === ROLES.BUYER) {
+    about.appendChild(el("a", { class: "footer-cta", href: ROUTES.sellerApply }, "Become a Seller"));
+  }
+
+  const explore = footerColumn("Explore", [
+    ["Shop all", ROUTES.shop],
+    ["Meet the artists", ROUTES.artists],
+    ["Our story", ROUTES.about],
+    ["Home", ROUTES.home],
+  ]);
+  const account = footerColumn("Your account", [
+    ["My orders", ROUTES.myOrders],
+    ["Messages", ROUTES.inbox],
+    ["Commission requests", ROUTES.myCommissions],
+    ["Profile", ROUTES.profile],
+  ]);
+
+  const note = el("div", { class: "footer-note" });
+  note.appendChild(el("h2", { class: "footer-heading" }, "Notes from our community"));
+  note.appendChild(el("p", {}, "Every purchase supports a Filipino artist with a disability. Thank you for buying handmade."));
+
+  inner.append(about, explore, account, note);
   footer.append(inner, el("p", { class: "footer-copy" }, "© " + new Date().getFullYear() + " " + SITE_NAME));
   document.body.appendChild(footer);
 }

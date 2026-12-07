@@ -8,6 +8,8 @@ import { getCart } from "../services/cartService.js";
 import { getShippingFees, placeOrder } from "../services/orderService.js";
 import { getMyUserProfile } from "../services/userProfileService.js";
 import { formatPrice } from "../utils/formatters.js";
+import { isSafeImageUrl } from "../components/artworkCard.js";
+import { getArtworkImageUrl } from "../services/artworkService.js";
 import {
   validateRecipientName,
   validateContactNumber,
@@ -60,7 +62,7 @@ function showFieldError(item, message) {
   if (message) item.input.setAttribute("aria-invalid", "true");
 }
 
-// Draw the order summary grouped by artist. Returns the grand total.
+// Draw the order summary: the items (grouped by artist when there is more than one) and the totals.
 function renderSummary(items, fees) {
   const groups = new Map();
   items.forEach((item) => {
@@ -68,45 +70,82 @@ function renderSummary(items, fees) {
     groups.get(item.artist_id).items.push(item);
   });
 
-  let grandTotal = 0;
+  let subtotal = 0;
+  let shipping = 0;
+  let pieces = 0;
+  const showArtistNames = groups.size > 1;
   const container = document.getElementById("summary-groups");
 
   container.replaceChildren(
     ...Array.from(groups.entries()).map(([artistId, group]) => {
-      const subtotal = group.items.reduce((sum, item) => sum + item.price * item.quantity, 0);
-      const shipping = fees[artistId] || 0;
-      grandTotal += subtotal + shipping;
+      shipping += fees[artistId] || 0;
 
       const section = document.createElement("section");
-      section.className = "summary-group";
+      section.className = "co-group";
 
-      const heading = document.createElement("h3");
-      heading.textContent = "From " + (group.name || "the artist");
-      section.appendChild(heading);
+      if (showArtistNames) {
+        const heading = document.createElement("h3");
+        heading.textContent = "From " + (group.name || "the artist");
+        section.appendChild(heading);
+      }
 
       const list = document.createElement("ul");
       group.items.forEach((item) => {
+        subtotal += item.price * item.quantity;
+        pieces += item.quantity;
+
         const row = document.createElement("li");
-        row.textContent = item.quantity + " x " + item.title + " (" + formatPrice(item.price * item.quantity) + ")";
+        row.className = "co-item";
+
+        const thumb = document.createElement("span");
+        thumb.className = "co-item-thumb";
+        const url = getArtworkImageUrl(item.image_path);
+        if (isSafeImageUrl(url)) {
+          const image = document.createElement("img");
+          image.src = url;
+          image.alt = "";
+          image.loading = "lazy";
+          thumb.appendChild(image);
+        }
+
+        const info = document.createElement("span");
+        info.className = "co-item-info";
+        const name = document.createElement("strong");
+        name.textContent = item.title;
+        const qty = document.createElement("span");
+        qty.textContent = "Qty " + item.quantity;
+        info.append(name, qty);
+
+        const price = document.createElement("span");
+        price.className = "co-item-price";
+        price.textContent = formatPrice(item.price * item.quantity);
+
+        row.append(thumb, info, price);
         list.appendChild(row);
       });
       section.appendChild(list);
-
-      const lines = document.createElement("dl");
-      lines.className = "totals";
-      [["Subtotal", formatPrice(subtotal)], ["Shipping", shipping > 0 ? formatPrice(shipping) : "Free"], ["Order total", formatPrice(subtotal + shipping)]].forEach(([label, value]) => {
-        const term = document.createElement("dt");
-        term.textContent = label;
-        const detail = document.createElement("dd");
-        detail.textContent = value;
-        lines.append(term, detail);
-      });
-      section.appendChild(lines);
       return section;
     })
   );
 
-  document.getElementById("grand-total").textContent = formatPrice(grandTotal);
+  document.getElementById("summary-count").textContent = "(" + pieces + (pieces === 1 ? " item" : " items") + ")";
+  document.getElementById("summary-subtotal").textContent = formatPrice(subtotal);
+  document.getElementById("summary-shipping").textContent = shipping > 0 ? formatPrice(shipping) : "Free";
+  document.getElementById("grand-total").textContent = formatPrice(subtotal + shipping);
+
+  const note = document.getElementById("summary-note");
+  if (groups.size > 1) {
+    note.textContent = "Your order is split into " + groups.size + " parcels, one per artist, and shipping is charged for each.";
+    note.hidden = false;
+  }
+}
+
+// Move the cursor to the first thing that needs fixing so the person does not have to hunt for it.
+function focusFirstProblem() {
+  const first = form.querySelector('[aria-invalid="true"]') || (paymentError.textContent ? form.querySelector('input[name="payment"]') : null);
+  if (!first) return;
+  first.focus({ preventScroll: true });
+  first.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 }
 
 async function handleSubmit(event) {
@@ -146,18 +185,23 @@ async function handleSubmit(event) {
     paymentError.textContent = paymentProblem;
     hasProblem = true;
   }
-  if (hasProblem) return;
+  if (hasProblem) {
+    focusFirstProblem();
+    return;
+  }
 
   // 2. Place the order (disable the button so it cannot be sent twice)
   placeButton.disabled = true;
   placeButton.textContent = "Placing order...";
+  placeButton.classList.add("is-busy");
 
   const { orderIds, error } = await placeOrder(values);
 
   if (error) {
     formMessage.textContent = error;
     placeButton.disabled = false;
-    placeButton.textContent = "Place Order";
+    placeButton.classList.remove("is-busy");
+    placeButton.textContent = "Place order";
     return;
   }
 
@@ -170,6 +214,7 @@ async function init() {
   if (!profile) return;
 
   document.getElementById("back-link").href = ROUTES.cart;
+  document.getElementById("back-link-2").href = ROUTES.cart;
 
   const { items, error } = await getCart();
   if (error) {
@@ -206,6 +251,16 @@ async function init() {
   fields.recipientName.input.value = profile.full_name || "";
   const { details } = await getMyUserProfile();
   if (details && details.phone) fields.contactPhone.input.value = details.phone;
+
+  Object.values(fields).forEach(({ input, error }) => {
+    input.addEventListener("input", () => {
+      error.textContent = "";
+      input.removeAttribute("aria-invalid");
+    });
+  });
+  form.querySelectorAll('input[name="payment"]').forEach((radio) => {
+    radio.addEventListener("change", () => { paymentError.textContent = ""; });
+  });
 
   renderSummary(items, fees);
   status.textContent = "";
