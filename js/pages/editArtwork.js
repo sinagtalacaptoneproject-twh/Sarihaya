@@ -288,7 +288,7 @@ async function handleSave(event) {
 
 async function init() {
   // Only artists can open this page; others go to their own page
-  const profile = await setupPage([ROLES.ARTIST], ROUTES.artistDashboard);
+  const profile = await setupPage([ROLES.ARTIST], ROUTES.myArtworks);
   if (!profile) return;
 
   document.getElementById("my-artworks-link").href = ROUTES.myArtworks;
