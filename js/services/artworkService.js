@@ -96,17 +96,22 @@ export async function getPublishedArtworks(options = {}) {
 }
 
 // How many published artworks each list of categories holds, for the Discover filter.
-// groups: [{ value, categories: [...] }]. Returns { counts: { [value]: number }, total }.
-export async function getCategoryCounts(groups) {
+// groups: [{ value, categories: [...] }]. options (optional): { artistId, inStockOnly } to count one artist's work only.
+// Returns { counts: { [value]: number }, total }.
+export async function getCategoryCounts(groups, { artistId, inStockOnly } = {}) {
+  const scoped = (query) => {
+    if (artistId) query = query.eq("artist_id", artistId);
+    if (inStockOnly) query = query.gt("stock", 0);
+    return query;
+  };
   const counts = {};
   const requests = groups.map(async (group) => {
-    const { count, error } = await supabase
-      .from("public_artworks")
-      .select("id", { count: "exact", head: true })
-      .in("category", group.categories);
+    const { count, error } = await scoped(
+      supabase.from("public_artworks").select("id", { count: "exact", head: true }).in("category", group.categories)
+    );
     counts[group.value] = error ? 0 : count || 0;
   });
-  const totalRequest = supabase.from("public_artworks").select("id", { count: "exact", head: true });
+  const totalRequest = scoped(supabase.from("public_artworks").select("id", { count: "exact", head: true }));
   const [{ count: total }] = await Promise.all([totalRequest, ...requests]);
   return { counts, total: total || 0 };
 }

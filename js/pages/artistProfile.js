@@ -1,250 +1,400 @@
 // ============================================================
 // Artist portfolio page (PUBLIC to view): artist-profile.html?id=<artist id>
-// Tabs: Shop (available now) | Gallery (all published work) | Story | Reviews.
-// Each tab loads only when it is first opened, and lists load a batch at a time, so the page opens fast.
-// Messaging the artist and requesting a commission need a login.
+// One hero, four tabs that swap the content below it (#portfolio, #products, #collection, #commissions):
+//   Portfolio   - about, how they started, stories and reviews (this file)
+//   Products    - what can be bought now, with filters / search / sort   (artistProducts.js)
+//   Collection  - a gallery mosaic of every published piece              (artistCollection.js)
+//   Commissions - the request form                                       (artistCommission.js)
+// A tab loads only the first time it is opened, so the page opens fast.
+// Messaging the artist needs a login; so does sending a commission request.
 // ============================================================
 import { setupPublicPage } from "../components/pageSetup.js";
-import { createArtworkCard, isSafeImageUrl } from "../components/artworkCard.js";
+import { isSafeImageUrl } from "../components/artworkCard.js";
 import { createPager } from "../components/pager.js";
 import { createRating } from "../components/rating.js";
 import { createReviewItem } from "../components/reviewParts.js";
 import { getPublicArtistProfile } from "../services/artistProfileService.js";
-import { getPublishedArtworks } from "../services/artworkService.js";
 import { getArtistReviews } from "../services/reviewService.js";
 import { buildLoginUrl } from "../auth/authGuard.js";
 import { formatPrice } from "../utils/formatters.js";
 import { isValidUuid } from "../utils/validators.js";
 import { ROLES, ROUTES, PAGE_SIZE } from "../config/constants.js";
+import { initProducts } from "./artistProducts.js";
+import { initCollection } from "./artistCollection.js";
+import { initCommission } from "./artistCommission.js";
 
-const TABS = ["shop", "gallery", "story", "reviews"];
-const loadedTabs = new Set();
-let artistId = null;
 let artistData = null;
-const pagers = {};
+let canContact = false; // visitors and buyers can message / commission; artists and admins cannot
+let viewer = null;      // the logged-in profile, or null for a visitor
+const loaded = new Set();
+let productsApi = null;
+
+const $ = (id) => document.getElementById(id);
 
 // Show a text line only when there is something to show.
 function setText(id, text) {
-  const element = document.getElementById(id);
+  const element = $(id);
   element.textContent = text || "";
   element.hidden = !text;
 }
 
-// ---------- Header ----------
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+// ---------- Hero ----------
 
 function showHeader(artist, profile) {
   const name = artist.full_name || "Unnamed artist";
   document.title = name + " | " + document.title.split("|").pop().trim();
-  document.getElementById("artist-name").textContent = name;
-  setText("artist-tagline", artist.tagline);
-  setText("artist-specialty", artist.specialty ? "Art style: " + artist.specialty : "");
-  setText("artist-location", artist.location ? "Location: " + artist.location : "");
+  $("artist-name").textContent = name;
+  $("crumb-name").textContent = name;
+  $("crumb-artists").href = ROUTES.artists;
+  setText("artist-specialty", artist.specialty ? artist.specialty : "Artist and shop owner");
+  setText("artist-location", artist.location ? "Based in " + artist.location : "");
 
-  // Rating
-  const ratingElement = document.getElementById("artist-rating");
-  const rating = createRating(artist.rating_avg, artist.review_count, { showEmpty: true });
-  ratingElement.replaceChildren(rating);
+  // Short intro: the first part of the bio (the full text is in the About section)
+  const bio = (artist.bio || "").replace(/\s+/g, " ").trim();
+  setText("artist-tagline", bio.length > 190 ? bio.slice(0, 187).trimEnd() + "..." : bio);
+
+  const ratingElement = $("artist-rating");
+  ratingElement.replaceChildren(createRating(artist.rating_avg, artist.review_count, { showEmpty: true }));
   ratingElement.hidden = false;
 
-  // Key numbers
-  const stats = [];
-  stats.push(artist.artwork_count + (artist.artwork_count === 1 ? " artwork" : " artworks"));
-  if (artist.sold_count > 0) stats.push(artist.sold_count + " sold");
-  if (artist.years_active) stats.push(artist.years_active + (artist.years_active === 1 ? " year" : " years") + " creating art");
-  if (artist.member_since) stats.push("On the platform since " + new Date(artist.member_since).getFullYear());
-  document.getElementById("artist-stats").replaceChildren(
-    ...stats.map((stat) => {
-      const item = document.createElement("li");
-      item.textContent = stat;
-      return item;
-    })
-  );
-
-  // Commission status
-  document.getElementById("artist-commission").textContent =
-    artist.open_for_commission ? "Open for commissions" : "Not taking commissions right now";
+  $("artist-commission").textContent = artist.open_for_commission ? "Open for commissions" : "Not taking commissions right now";
 
   if (isSafeImageUrl(artist.avatar_url)) {
-    const avatar = document.getElementById("artist-avatar");
+    const avatar = $("artist-avatar");
     avatar.src = artist.avatar_url;
     avatar.alt = "Profile photo of " + name;
     avatar.hidden = false;
   }
 
-  // Message button: buyers go to the chat, visitors log in first, artists and admins do not see it
-  if (!profile || profile.role === ROLES.BUYER) {
+  // Message: buyers go to the chat, visitors log in first, artists and admins do not see it
+  canContact = !profile || profile.role === ROLES.BUYER;
+  if (canContact) {
     const chatUrl = ROUTES.chat + "?artist=" + encodeURIComponent(artist.id);
-    const link = document.getElementById("message-link");
-    link.href = profile ? chatUrl : buildLoginUrl(chatUrl);
-    link.textContent = profile ? "Message this artist" : "Log in to message this artist";
-    document.getElementById("message-row").hidden = false;
-  }
-
-  // Commission request: only for artists open for commissions
-  if (artist.open_for_commission && (!profile || profile.role === ROLES.BUYER)) {
-    const requestUrl = ROUTES.commissionRequest + "?artist=" + encodeURIComponent(artist.id);
-    const link = document.getElementById("commission-link");
-    link.href = profile ? requestUrl : buildLoginUrl(requestUrl);
-    link.textContent = profile ? "Request a commission" : "Log in to request a commission";
-    document.getElementById("commission-row").hidden = false;
-  }
-}
-
-// ---------- Story tab ----------
-
-function showStoryBlock(blockId, text) {
-  const block = document.getElementById("story-" + blockId);
-  document.getElementById("story-" + blockId + "-text").textContent = text || "";
-  block.hidden = !text;
-  return Boolean(text);
-}
-
-function showStory(artist) {
-  const hasContent = [
-    showStoryBlock("about", artist.bio),
-    showStoryBlock("journey", artist.journey),
-    showStoryBlock("inspirations", artist.inspirations),
-    showStoryBlock("achievements", artist.achievements),
-  ].some(Boolean);
-
-  // Commission details
-  const parts = [];
-  if (artist.open_for_commission) {
-    parts.push("Open for custom commissions.");
-    if (artist.commission_note) parts.push(artist.commission_note);
-    if (artist.commission_starting_price !== null && artist.commission_starting_price !== undefined) {
-      parts.push("Starting from " + formatPrice(artist.commission_starting_price) + ".");
+    const href = profile ? chatUrl : buildLoginUrl(chatUrl);
+    const label = profile ? "Message" : "Log in to message";
+    for (const [linkId, rowId] of [["message-link", "message-row"], ["cta-message", "cta-message-row"]]) {
+      $(linkId).href = href;
+      if (linkId === "message-link") $(linkId).textContent = label;
+      $(rowId).hidden = false;
     }
-    if (artist.commission_turnaround_days) parts.push("Usually takes about " + artist.commission_turnaround_days + " days.");
   }
-  const hasCommission = showStoryBlock("commissions", parts.join(" "));
+
+  // Commission: opens the Commissions tab (the form is built into this page). Only for artists open for commissions;
+  // visitors can write their request and are asked to log in when they send it.
+  if (artist.open_for_commission && canContact) {
+    for (const rowId of ["commission-row", "cta-commission-row"]) $(rowId).hidden = false;
+  }
+
+  $("cta-text").textContent = "Message " + name + (artist.open_for_commission ? ", follow the studio or request something made just for you." : " or follow the studio.");
+  setupFollow(artist);
+}
+
+// "Follow" is a personal bookmark kept in this browser only (there is no followers table yet).
+function setupFollow(artist) {
+  const key = "sarihaya-followed-artists";
+  const read = () => { try { return JSON.parse(localStorage.getItem(key)) || []; } catch { return []; } };
+  const button = $("follow-btn");
+  const paint = () => {
+    const on = read().includes(artist.id);
+    button.setAttribute("aria-pressed", String(on));
+    button.textContent = on ? "Following" : "Follow";
+  };
+  button.addEventListener("click", () => {
+    const list = read();
+    const next = list.includes(artist.id) ? list.filter((id) => id !== artist.id) : [...list, artist.id];
+    try { localStorage.setItem(key, JSON.stringify(next)); } catch { /* storage blocked: toggle is skipped */ }
+    paint();
+  });
+  paint();
+}
+
+// ---------- About + facts ----------
+
+function showAbout(artist) {
+  const name = artist.full_name || "this artist";
+  setText("about-title", artist.tagline || "About " + name);
+  $("about-title").hidden = false;
+  $("story-about-text").textContent = artist.bio || "";
+  $("story-empty").hidden = Boolean(artist.bio || artist.journey || artist.inspirations || artist.achievements);
+
+  const facts = [
+    ["Based in", artist.location],
+    ["Specialty", artist.specialty],
+    ["Artworks", artist.artwork_count ? String(artist.artwork_count) : ""],
+    ["Sold", artist.sold_count > 0 ? String(artist.sold_count) : ""],
+    ["Commission", artist.open_for_commission ? "Accepting" : "Not right now"],
+    ["Shipping", Number(artist.shipping_fee) > 0 ? formatPrice(artist.shipping_fee) + " per order" : "Free"],
+    ["Creating art", artist.years_active ? artist.years_active + (artist.years_active === 1 ? " year" : " years") : ""],
+    ["Here since", artist.member_since ? String(new Date(artist.member_since).getFullYear()) : ""],
+  ].filter(([, value]) => value);
+
+  $("artist-facts").replaceChildren(
+    ...facts.map(([label, value]) => {
+      const row = el("div", "ap-fact");
+      row.append(el("dt", "", label), el("dd", "", value));
+      return row;
+    })
+  );
 
   // Links (only normal web addresses are allowed)
-  const links = [
-    ["Website", artist.website_url],
-    ["Facebook", artist.facebook_url],
-    ["Instagram", artist.instagram_url],
-  ].filter(([, url]) => url && /^https?:\/\//i.test(url));
-
-  document.getElementById("story-links-list").replaceChildren(
+  const links = [["Website", artist.website_url], ["Facebook", artist.facebook_url], ["Instagram", artist.instagram_url]]
+    .filter(([, url]) => url && /^https?:\/\//i.test(url));
+  $("story-links-list").replaceChildren(
     ...links.map(([label, url]) => {
-      const item = document.createElement("li");
-      const link = document.createElement("a");
+      const item = el("li");
+      const link = el("a", "", label);
       link.href = url;
-      link.textContent = label;
       link.rel = "noopener noreferrer nofollow";
       item.appendChild(link);
       return item;
     })
   );
-  document.getElementById("story-links").hidden = links.length === 0;
 
-  document.getElementById("story-shipping-text").textContent =
-    Number(artist.shipping_fee) > 0
-      ? "This artist charges " + formatPrice(artist.shipping_fee) + " shipping per order."
-      : "This artist offers free shipping.";
-
-  document.getElementById("story-empty").hidden = hasContent || hasCommission || links.length > 0;
+  const shipping = Number(artist.shipping_fee) > 0
+    ? "This artist charges " + formatPrice(artist.shipping_fee) + " shipping per order."
+    : "This artist offers free shipping.";
+  $("story-shipping-text").textContent = shipping;
 }
 
-// ---------- Lists (loaded when a tab is first opened) ----------
+// ---------- Stories and milestones ----------
 
-function makeArtworkPager(prefix, inStockOnly) {
-  return createPager({
-    listElement: document.getElementById(prefix + "-list"),
-    statusElement: document.getElementById(prefix + "-status"),
-    errorElement: document.getElementById(prefix + "-error"),
-    moreButton: document.getElementById(prefix + "-more"),
-    pageSize: PAGE_SIZE.artworks,
-    fetchPage: async ({ from, limit, signal }) => {
-      const result = await getPublishedArtworks({ artistId, inStockOnly, from, limit, signal });
-      return { items: result.artworks, hasMore: result.hasMore, error: result.error, aborted: result.aborted };
-    },
-    renderItem: createArtworkCard,
-    emptyText: inStockOnly ? "Nothing is available right now. See the Gallery for past work." : "This artist has not published any artworks yet.",
-    countText: (shown, hasMore) => "Showing " + shown + " artwork" + (shown === 1 ? "" : "s") + (hasMore ? ". Use \"Show more\" to see more." : "."),
+const dialog = $("story-dialog");
+
+function openStory(story, name) {
+  $("story-dialog-title").textContent = story.title;
+  $("story-dialog-by").textContent = "A story by " + name;
+  $("story-dialog-text").textContent = story.text;
+  if (typeof dialog.showModal === "function") dialog.showModal();
+  else dialog.setAttribute("open", "");
+}
+
+function createStoryCard(story, name) {
+  const item = el("li");
+  const card = el("article", "ap-story");
+  card.appendChild(el("div", "ap-story-banner"));
+  card.lastChild.setAttribute("aria-hidden", "true");
+
+  const body = el("div", "ap-story-body");
+  body.append(el("h3", "", story.title), el("p", "ap-story-by", "A story by " + name));
+
+  const foot = el("div", "ap-story-foot");
+  const entries = story.text.split(/\n+/).filter((line) => line.trim()).length;
+  foot.appendChild(el("span", "ap-story-count", entries + (entries === 1 ? " entry" : " entries")));
+  const read = el("button", "ap-story-read", "Read story");
+  read.type = "button";
+  read.setAttribute("aria-label", "Read story: " + story.title);
+  read.addEventListener("click", () => openStory(story, name));
+  foot.appendChild(read);
+
+  body.appendChild(foot);
+  card.appendChild(body);
+  item.appendChild(card);
+  return item;
+}
+
+// "2008 - Started weaving" becomes a year + text; lines without a year are shown as plain text.
+function parseMilestones(artist) {
+  const lines = [artist.journey, artist.achievements]
+    .filter(Boolean)
+    .flatMap((text) => text.split(/\n+/))
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+  const items = lines.length > 1 ? lines : lines.flatMap((line) => line.split(/(?<=[.!?])\s+/)).filter(Boolean);
+  return items.slice(0, 6).map((line) => {
+    const match = line.match(/^((?:19|20)\d{2})\s*[-–—:.)]?\s*(.+)$/);
+    return match ? { year: match[1], text: match[2] } : { year: "", text: line };
   });
 }
 
+function showStories(artist) {
+  const name = artist.full_name || "the artist";
+  const milestones = parseMilestones(artist);
+
+  const stories = [
+    { title: "The threads we carry", text: artist.journey },
+    { title: "What inspires me", text: artist.inspirations },
+    { title: "Exhibits and awards", text: artist.achievements },
+    {
+      title: "Work made for you",
+      text: artist.open_for_commission
+        ? [
+            "Open for custom commissions.",
+            artist.commission_note,
+            artist.commission_starting_price !== null && artist.commission_starting_price !== undefined
+              ? "Starting from " + formatPrice(artist.commission_starting_price) + "." : "",
+            artist.commission_turnaround_days ? "Usually takes about " + artist.commission_turnaround_days + " days." : "",
+          ].filter(Boolean).join(" ")
+        : "",
+    },
+  ].filter((story) => story.text && story.text.trim());
+
+  if (milestones.length === 0 && stories.length === 0) return;
+
+  // How I started
+  $("started").hidden = false;
+  if (milestones.length > 0) {
+    $("milestone-list").replaceChildren(
+      ...milestones.map((m) => {
+        const item = el("li");
+        if (m.year) item.appendChild(el("span", "ap-year", m.year));
+        item.appendChild(el("span", "", m.text));
+        return item;
+      })
+    );
+    $("milestones-card").hidden = false;
+  }
+
+  // Featured story (the first one) next to the milestones, the rest in "More stories"
+  const [featured, ...rest] = stories;
+  if (featured) {
+    $("explore-title").textContent = "Explore " + name + "'s stories and works";
+    $("featured-story").replaceChildren(createStoryCard(featured, name));
+    $("story-explore").hidden = false;
+  }
+  if (rest.length > 0) {
+    $("story-list").replaceChildren(...rest.map((story) => createStoryCard(story, name)));
+    $("more-stories").hidden = false;
+  }
+}
+
+// ---------- Reviews ----------
+
 function makeReviewPager() {
   return createPager({
-    listElement: document.getElementById("review-list"),
-    statusElement: document.getElementById("reviews-status"),
-    errorElement: document.getElementById("reviews-error"),
-    moreButton: document.getElementById("reviews-more"),
+    listElement: $("review-list"),
+    statusElement: $("reviews-status"),
+    errorElement: $("reviews-error"),
+    moreButton: $("reviews-more"),
     pageSize: PAGE_SIZE.reviews,
     fetchPage: async ({ from, limit }) => {
-      const result = await getArtistReviews({ artistId, from, limit });
+      const result = await getArtistReviews({ artistId: artistData.id, from, limit });
       return { items: result.reviews, hasMore: result.hasMore, error: result.error };
     },
     renderItem: (review) => createReviewItem(review, { showArtwork: true }),
     emptyText: "No reviews yet. Reviews appear here after customers receive their orders.",
-    countText: (shown, hasMore) => "Showing " + shown + " review" + (shown === 1 ? "" : "s") + (hasMore ? "." : "."),
+    countText: (shown) => "Showing " + shown + " review" + (shown === 1 ? "" : "s") + ".",
   });
-}
-
-function loadTab(name) {
-  if (loadedTabs.has(name)) return;
-  loadedTabs.add(name);
-
-  if (name === "shop") {
-    pagers.shop = makeArtworkPager("shop", true);
-    pagers.shop.reset();
-  } else if (name === "gallery") {
-    pagers.gallery = makeArtworkPager("gallery", false);
-    pagers.gallery.reset();
-  } else if (name === "story") {
-    showStory(artistData);
-  } else if (name === "reviews") {
-    const summary = document.getElementById("reviews-summary");
-    const rating = createRating(artistData.rating_avg, artistData.review_count, { showEmpty: true });
-    summary.replaceChildren(rating);
-    pagers.reviews = makeReviewPager();
-    pagers.reviews.reset();
-  }
 }
 
 // ---------- Tabs ----------
 
-function selectTab(name, moveFocus = false) {
-  TABS.forEach((tabName) => {
-    const tab = document.getElementById("tab-" + tabName);
-    const panel = document.getElementById("panel-" + tabName);
-    const selected = tabName === name;
-    tab.setAttribute("aria-selected", String(selected));
-    tab.tabIndex = selected ? 0 : -1;
-    panel.hidden = !selected;
-  });
-  if (moveFocus) document.getElementById("tab-" + name).focus();
-  loadTab(name);
+const TABS = ["portfolio", "products", "collection", "commissions"];
+// Older links used these anchors
+const LEGACY_TABS = { about: "portfolio", reviews: "portfolio", works: "products", commission: "commissions" };
+let activeTab = null;
+
+function tabFromAddress() {
+  const hash = window.location.hash.replace("#", "").toLowerCase();
+  const query = (new URLSearchParams(window.location.search).get("tab") || "").toLowerCase();
+  const wanted = hash || query;
+  if (TABS.includes(wanted)) return wanted;
+  return LEGACY_TABS[wanted] || "portfolio";
 }
 
-// Tabs work with the mouse and with the arrow keys (Left/Right, Home, End).
+function loadTab(name) {
+  if (loaded.has(name)) return;
+  loaded.add(name);
+  if (name === "portfolio") {
+    $("reviews-summary").replaceChildren(createRating(artistData.rating_avg, artistData.review_count, { showEmpty: true }));
+    makeReviewPager().reset();
+  } else if (name === "products") {
+    productsApi = initProducts({ artist: artistData, profile: viewer });
+  } else if (name === "collection") {
+    initCollection({ artist: artistData });
+  } else if (name === "commissions") {
+    initCommission({ artist: artistData, profile: viewer, goToTab: showTab });
+  }
+}
+
+// Open a tab. options: { push: add a history entry (so Back works), scroll: bring the content into view, focusTab }
+function showTab(name, { push = false, scroll = false, focusTab = false } = {}) {
+  if (!TABS.includes(name)) name = "portfolio";
+  const changed = name !== activeTab;
+  activeTab = name;
+
+  for (const tab of TABS) {
+    const button = $("tab-" + tab);
+    const selected = tab === name;
+    button.setAttribute("aria-selected", String(selected));
+    button.tabIndex = selected ? 0 : -1;
+    $("panel-" + tab).hidden = !selected;
+  }
+  if (focusTab) $("tab-" + name).focus();
+
+  // The "Interested in their work?" band is replaced by the form itself on the Commissions tab
+  $("commission").hidden = name === "commissions";
+  if (productsApi && name !== "products") productsApi.closeDrawer();
+
+  loadTab(name);
+
+  if (changed) {
+    const url = window.location.pathname + window.location.search + "#" + name;
+    if (push) window.history.pushState({ tab: name }, "", url);
+    else window.history.replaceState({ tab: name }, "", url);
+  }
+
+  if (scroll) {
+    // only scroll when the tab bar has been scrolled past, so the new content starts at the top
+    const bar = document.querySelector(".ap-pills");
+    const top = bar.getBoundingClientRect().top;
+    if (top < 0 || top > window.innerHeight * 0.6) {
+      const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top: window.scrollY + top, behavior: calm ? "auto" : "smooth" });
+    }
+  }
+}
+
 function setupTabs() {
-  TABS.forEach((name, index) => {
-    const tab = document.getElementById("tab-" + name);
-    tab.addEventListener("click", () => selectTab(name));
-    tab.addEventListener("keydown", (event) => {
-      let target = null;
-      if (event.key === "ArrowRight") target = TABS[(index + 1) % TABS.length];
-      else if (event.key === "ArrowLeft") target = TABS[(index - 1 + TABS.length) % TABS.length];
-      else if (event.key === "Home") target = TABS[0];
-      else if (event.key === "End") target = TABS[TABS.length - 1];
-      if (!target) return;
+  const buttons = TABS.map((name) => $("tab-" + name));
+
+  buttons.forEach((button) => {
+    button.addEventListener("click", () => showTab(button.dataset.tab, { push: true, scroll: true }));
+    // Arrow keys move between tabs (Home and End jump to the first and last)
+    button.addEventListener("keydown", (event) => {
+      const index = buttons.indexOf(button);
+      let next = null;
+      if (event.key === "ArrowRight") next = buttons[(index + 1) % buttons.length];
+      else if (event.key === "ArrowLeft") next = buttons[(index - 1 + buttons.length) % buttons.length];
+      else if (event.key === "Home") next = buttons[0];
+      else if (event.key === "End") next = buttons[buttons.length - 1];
+      if (!next) return;
       event.preventDefault();
-      selectTab(target, true);
+      showTab(next.dataset.tab, { push: true, focusTab: true });
     });
   });
+
+  // Any link marked data-tab-link switches tab instead of leaving the page
+  document.addEventListener("click", (event) => {
+    const link = event.target.closest("[data-tab-link]");
+    if (!link || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey) return;
+    event.preventDefault();
+    showTab(link.dataset.tabLink, { push: true, scroll: true });
+  });
+
+  // Back / Forward buttons
+  const sync = () => showTab(tabFromAddress());
+  window.addEventListener("popstate", sync);
+  window.addEventListener("hashchange", sync);
 }
 
 async function init() {
   // Highlight "Artists" in the menu while viewing a portfolio
   const profile = await setupPublicPage(ROUTES.artists);
 
-  document.getElementById("back-link").href = ROUTES.artists;
+  $("back-link").href = ROUTES.artists;
+  $("story-dialog-close").addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
 
-  const status = document.getElementById("artist-status");
-  const errorMessage = document.getElementById("artist-error");
+  const status = $("artist-status");
+  const errorMessage = $("artist-error");
 
   const id = new URLSearchParams(window.location.search).get("id");
   if (!isValidUuid(id)) {
@@ -256,24 +406,20 @@ async function init() {
   const { artist, error } = await getPublicArtistProfile(id);
   status.textContent = "";
 
-  if (error) {
-    errorMessage.textContent = error;
-    return;
-  }
-  if (!artist) {
-    errorMessage.textContent = "This artist could not be found.";
-    return;
-  }
+  if (error) { errorMessage.textContent = error; return; }
+  if (!artist) { errorMessage.textContent = "This artist could not be found."; return; }
 
-  artistId = artist.id;
   artistData = artist;
 
+  viewer = profile;
   showHeader(artist, profile);
-  document.getElementById("artist-profile").hidden = false;
+  showAbout(artist);
+  showStories(artist);
+  $("artist-profile").hidden = false;
+  document.querySelector(".ap-state").hidden = true; // the breadcrumb in the hero replaces the back link
 
   setupTabs();
-  const requestedTab = new URLSearchParams(window.location.search).get("tab");
-  selectTab(TABS.includes(requestedTab) ? requestedTab : "shop"); // open requested tab or default to shop
+  showTab(tabFromAddress());
 }
 
 init();

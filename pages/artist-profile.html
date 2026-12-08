@@ -8,7 +8,10 @@
   <link rel="stylesheet" href="../css/base.css" />
   <link rel="stylesheet" href="../css/components/forms.css" />
   <link rel="stylesheet" href="../css/components/navbar.css" />
+  <link rel="stylesheet" href="../css/components/footer.css" />
   <link rel="stylesheet" href="../css/pages/shop.css" />
+  <link rel="stylesheet" href="../css/pages/artist-profile.css" />
+  <link rel="stylesheet" href="../css/pages/artist-tabs.css" />
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -16,96 +19,438 @@
   <header id="site-header" class="site-header"></header>
 
   <!-- Hidden until the page script has checked who is logged in -->
-  <main id="main" class="container" hidden>
-    <p><a id="back-link" href="#">Back to Artists</a></p>
-
-    <p id="artist-status" role="status">Loading artist...</p>
-    <p id="artist-error" class="form-message form-message--error" role="alert"></p>
+  <main id="main" class="ap" hidden>
+    <div class="ap-wrap ap-state">
+      <p><a id="back-link" href="#">&larr; Back to Artists</a></p>
+      <p id="artist-status" role="status">Loading artist...</p>
+      <p id="artist-error" class="form-message form-message--error" role="alert"></p>
+    </div>
 
     <article id="artist-profile" hidden>
-      <header class="artist-hero">
-        <img id="artist-avatar" class="artist-avatar" alt="" hidden />
-        <div class="artist-hero-text">
-          <h1 id="artist-name"></h1>
-          <p id="artist-tagline" class="artist-tagline" hidden></p>
-          <p id="artist-rating" hidden></p>
-          <p id="artist-specialty" hidden></p>
-          <p id="artist-location" class="muted" hidden></p>
-          <ul id="artist-stats" class="stat-list" aria-label="About this artist"></ul>
-          <p id="artist-commission" class="tag"></p>
-          <p id="commission-row" hidden><a id="commission-link" class="btn btn-accent" href="#">Request a commission</a></p>
-          <p id="message-row" hidden><a id="message-link" class="btn btn-primary" href="#">Message this artist</a></p>
+
+      <!-- ===== Hero (stays in place while the tabs change) ===== -->
+      <header class="ap-hero">
+        <div class="ap-wrap">
+          <nav class="ap-crumbs" aria-label="Breadcrumb">
+            <a id="crumb-artists" href="#">Artists</a>
+            <span aria-hidden="true">&rsaquo;</span>
+            <span id="crumb-name" aria-current="page"></span>
+          </nav>
+
+          <div class="ap-hero-inner">
+            <div class="ap-avatar-frame">
+              <img id="artist-avatar" class="ap-avatar" alt="" hidden />
+              <svg id="artist-avatar-fallback" class="ap-avatar-fallback" viewBox="0 0 120 120" aria-hidden="true">
+                <circle cx="60" cy="44" r="24" fill="#ffc21a" />
+                <path d="M12 118c0-28 22-46 48-46s48 18 48 46z" fill="#ffc21a" />
+              </svg>
+            </div>
+
+            <div class="ap-hero-text">
+              <h1 id="artist-name"></h1>
+              <p id="artist-specialty" class="ap-role" hidden></p>
+              <p id="artist-rating" class="ap-rating" hidden></p>
+              <p id="artist-location" class="ap-hero-meta" hidden></p>
+              <p id="artist-tagline" class="ap-intro" hidden></p>
+              <p id="artist-commission" class="visually-hidden"></p>
+            </div>
+
+            <div class="ap-hero-actions">
+              <button type="button" id="follow-btn" class="ap-btn ap-btn--light" aria-pressed="false">Follow</button>
+              <span id="message-row" hidden><a id="message-link" class="ap-btn ap-btn--dark" href="#">Message</a></span>
+              <span id="commission-row" hidden><a id="commission-link" class="ap-btn ap-btn--light" href="#commissions" data-tab-link="commissions">Commission</a></span>
+            </div>
+          </div>
         </div>
       </header>
 
-      <div class="tabs" role="tablist" aria-label="Artist sections">
-        <button type="button" role="tab" id="tab-shop" class="tab" aria-selected="true" aria-controls="panel-shop">Shop</button>
-        <button type="button" role="tab" id="tab-gallery" class="tab" aria-selected="false" aria-controls="panel-gallery" tabindex="-1">Gallery</button>
-        <button type="button" role="tab" id="tab-story" class="tab" aria-selected="false" aria-controls="panel-story" tabindex="-1">Story</button>
-        <button type="button" role="tab" id="tab-reviews" class="tab" aria-selected="false" aria-controls="panel-reviews" tabindex="-1">Reviews</button>
+      <!-- ===== Section tabs ===== -->
+      <div class="ap-pills">
+        <div class="ap-wrap">
+          <div class="ap-tablist" role="tablist" aria-label="Portfolio sections">
+            <button type="button" role="tab" id="tab-portfolio" class="ap-pill" data-tab="portfolio" aria-controls="panel-portfolio" aria-selected="true">Portfolio</button>
+            <button type="button" role="tab" id="tab-products" class="ap-pill" data-tab="products" aria-controls="panel-products" aria-selected="false" tabindex="-1">Products</button>
+            <button type="button" role="tab" id="tab-collection" class="ap-pill" data-tab="collection" aria-controls="panel-collection" aria-selected="false" tabindex="-1">Collection</button>
+            <button type="button" role="tab" id="tab-commissions" class="ap-pill" data-tab="commissions" aria-controls="panel-commissions" aria-selected="false" tabindex="-1">Commissions</button>
+          </div>
+        </div>
       </div>
 
-      <!-- Shop: what can be bought right now -->
-      <section id="panel-shop" role="tabpanel" aria-labelledby="tab-shop">
-        <p id="shop-status" role="status"></p>
-        <p id="shop-error" class="form-message form-message--error" role="alert"></p>
-        <ul id="shop-list" class="artwork-grid"></ul>
-        <p class="more-row"><button type="button" id="shop-more" class="btn btn-secondary" hidden>Show more</button></p>
+      <!-- ================= PORTFOLIO ================= -->
+      <section id="panel-portfolio" class="ap-panel" role="tabpanel" aria-labelledby="tab-portfolio" tabindex="-1">
+        <div id="about" class="ap-wrap ap-about">
+          <div class="ap-about-copy">
+            <p class="ap-eyebrow">About artist</p>
+            <h2 id="about-title">About the artist</h2>
+            <div id="story-about-text" class="ap-prose"></div>
+            <p id="story-empty" class="muted" hidden>This artist has not shared their story yet.</p>
+          </div>
+
+          <aside class="ap-facts" aria-label="Artist details">
+            <dl id="artist-facts"></dl>
+            <ul id="story-links-list" class="ap-links" aria-label="Find this artist online"></ul>
+          </aside>
+        </div>
+
+        <!-- How I started -->
+        <section id="started" class="ap-started" aria-labelledby="started-title" hidden>
+          <div class="ap-wrap">
+            <h2 id="started-title">How I started</h2>
+            <div class="ap-started-grid">
+              <div class="ap-milestones" id="milestones-card" hidden>
+                <h3>Milestones</h3>
+                <ol id="milestone-list"></ol>
+              </div>
+              <div class="ap-story-explore" id="story-explore" hidden>
+                <h3 id="explore-title"></h3>
+                <ul id="featured-story" class="ap-story-list"></ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- More stories -->
+        <section id="more-stories" class="ap-wrap ap-more" aria-labelledby="more-title" hidden>
+          <h2 id="more-title">More stories</h2>
+          <ul id="story-list" class="ap-story-list ap-story-list--three"></ul>
+        </section>
+
+        <!-- Reviews -->
+        <section id="reviews" class="ap-wrap ap-reviews" aria-labelledby="reviews-title">
+          <h2 id="reviews-title">What collectors say</h2>
+          <p id="reviews-summary"></p>
+          <p id="reviews-status" role="status" class="muted"></p>
+          <p id="reviews-error" class="form-message form-message--error" role="alert"></p>
+          <ul id="review-list" class="review-list"></ul>
+          <p class="more-row"><button type="button" id="reviews-more" class="ap-btn ap-btn--dark" hidden>Show more reviews</button></p>
+        </section>
       </section>
 
-      <!-- Gallery: every published work, including pieces that are sold out -->
-      <section id="panel-gallery" role="tabpanel" aria-labelledby="tab-gallery" hidden>
-        <p class="muted">All of this artist's published work, including pieces that are sold out.</p>
-        <p id="gallery-status" role="status"></p>
-        <p id="gallery-error" class="form-message form-message--error" role="alert"></p>
-        <ul id="gallery-list" class="artwork-grid"></ul>
-        <p class="more-row"><button type="button" id="gallery-more" class="btn btn-secondary" hidden>Show more</button></p>
+      <!-- ================= PRODUCTS ================= -->
+      <section id="panel-products" class="ap-panel" role="tabpanel" aria-labelledby="tab-products" tabindex="-1" hidden>
+        <div class="ap-wrap">
+          <div id="pr-layout" class="pr-layout">
+            <div class="pr-title">
+              <h2 class="ap-title">Available products</h2>
+              <p id="pr-sub" class="ap-sub">Pieces ready to ship from this artist.</p>
+            </div>
+
+            <div class="toolbar pr-toolbar">
+              <div class="search-pill" role="search">
+                <button type="button" id="pr-open-filters" class="search-pill-menu" aria-label="Open filters" aria-controls="pr-filters-panel" aria-expanded="false">
+                  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+                  <span class="filter-dot" id="pr-filter-dot" hidden></span>
+                </button>
+                <label class="visually-hidden" for="pr-search">Search this artist's products</label>
+                <input type="search" id="pr-search" name="search" placeholder="Search this artist's products" autocomplete="off" />
+                <button type="button" id="pr-clear-search" class="search-pill-clear" aria-label="Clear search" hidden>
+                  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+                <span class="search-pill-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
+                </span>
+              </div>
+
+              <div class="sort" id="pr-sort-wrap">
+                <label class="visually-hidden" for="pr-sort">Sort by</label>
+                <select id="pr-sort" name="sort" class="sort-native"></select>
+                <button type="button" id="pr-sort-button" class="sort-button" aria-haspopup="listbox" aria-expanded="false" aria-controls="pr-sort-menu">
+                  <span id="pr-sort-label">Sort by</span>
+                  <svg aria-hidden="true" class="sort-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+                <ul id="pr-sort-menu" class="sort-menu" role="listbox" aria-label="Sort by" tabindex="-1" hidden></ul>
+              </div>
+            </div>
+
+            <div class="drawer-backdrop" id="pr-drawer-backdrop" hidden></div>
+
+            <aside class="filters-panel pr-filters" id="pr-filters-panel" aria-labelledby="pr-filters-heading">
+              <form id="pr-filters-form" class="filters" novalidate>
+                <div class="filters-head">
+                  <h2 id="pr-filters-heading">Filters</h2>
+                  <button type="button" id="pr-clear-all" class="link-button" disabled>Clear all</button>
+                  <button type="button" id="pr-close-drawer" class="drawer-close" aria-label="Close filters">
+                    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                  </button>
+                </div>
+
+                <fieldset class="filter-group">
+                  <legend>Category</legend>
+                  <div id="pr-category-options" class="radio-list"></div>
+                </fieldset>
+
+                <fieldset class="filter-group">
+                  <legend>Price range</legend>
+                  <div class="price-range">
+                    <label class="price-field" for="pr-price-min">
+                      <span class="visually-hidden">Lowest price in pesos</span>
+                      <span class="price-prefix" aria-hidden="true">₱</span>
+                      <input type="number" id="pr-price-min" min="0" step="1" inputmode="numeric" placeholder="Min" />
+                    </label>
+                    <span class="price-dash" aria-hidden="true"></span>
+                    <label class="price-field" for="pr-price-max">
+                      <span class="visually-hidden">Highest price in pesos</span>
+                      <span class="price-prefix" aria-hidden="true">₱</span>
+                      <input type="number" id="pr-price-max" min="0" step="1" inputmode="numeric" placeholder="Max" />
+                    </label>
+                  </div>
+                  <p id="pr-price-hint" class="field-hint" role="status"></p>
+                </fieldset>
+
+                <fieldset class="filter-group">
+                  <legend>Availability</legend>
+                  <label class="switch" for="pr-sold">
+                    <input type="checkbox" id="pr-sold" role="switch" />
+                    <span class="switch-track" aria-hidden="true"></span>
+                    <span class="switch-text">Include sold out</span>
+                  </label>
+                </fieldset>
+
+                <button type="button" id="pr-show-results" class="btn btn-accent btn-block drawer-apply">Show results</button>
+              </form>
+            </aside>
+
+            <section id="pr-results" class="results pr-results" aria-labelledby="pr-results-heading" tabindex="-1">
+              <div id="pr-chips" class="chips" aria-label="Active filters" hidden></div>
+
+              <div class="results-head">
+                <h3 id="pr-results-heading" class="pr-results-title">All products</h3>
+                <p id="pr-status" class="results-count" role="status">Loading products...</p>
+              </div>
+
+              <p id="pr-error" class="form-message form-message--error" role="alert"></p>
+
+              <ul id="pr-list" class="discover-grid"></ul>
+              <ul id="pr-skeletons" class="discover-grid" aria-hidden="true"></ul>
+
+              <div id="pr-empty" class="empty-state" hidden>
+                <div class="empty-art" aria-hidden="true"><span></span><span></span><span></span></div>
+                <h3 id="pr-empty-title">No products match yet</h3>
+                <p id="pr-empty-text">Try a different word, widen the price range, or start fresh.</p>
+                <button type="button" id="pr-empty-reset" class="btn btn-accent">Clear all filters</button>
+                <a id="pr-empty-collection" class="btn btn-secondary" href="#collection" data-tab-link="collection" hidden>See the collection</a>
+              </div>
+
+              <p class="more-row"><button type="button" id="pr-more" class="btn btn-secondary" hidden>Show more</button></p>
+            </section>
+          </div>
+        </div>
       </section>
 
-      <!-- Story: biography, journey, inspirations, achievements, links and commission details -->
-      <section id="panel-story" role="tabpanel" aria-labelledby="tab-story" hidden>
-        <p id="story-empty" hidden>This artist has not shared their story yet.</p>
+      <!-- ================= COLLECTION ================= -->
+      <section id="panel-collection" class="ap-panel" role="tabpanel" aria-labelledby="tab-collection" tabindex="-1" hidden>
+        <div class="ap-wrap co">
+          <div class="co-head">
+            <h2 class="ap-title">Featured works</h2>
+            <a id="co-viewall" class="co-viewall" href="#products" data-tab-link="products">View <span id="co-viewall-name">this artist</span>'s works and collection <span aria-hidden="true">&rarr;</span></a>
+          </div>
+          <p class="ap-sub" id="co-sub">Every published piece, including work that has already found a home. Select a piece to look closer.</p>
 
-        <section id="story-about" class="story-block" aria-labelledby="story-about-heading" hidden>
-          <h2 id="story-about-heading">About</h2>
-          <p id="story-about-text" class="story-text"></p>
-        </section>
-        <section id="story-journey" class="story-block" aria-labelledby="story-journey-heading" hidden>
-          <h2 id="story-journey-heading">Creative journey</h2>
-          <p id="story-journey-text" class="story-text"></p>
-        </section>
-        <section id="story-inspirations" class="story-block" aria-labelledby="story-inspirations-heading" hidden>
-          <h2 id="story-inspirations-heading">Inspirations</h2>
-          <p id="story-inspirations-text" class="story-text"></p>
-        </section>
-        <section id="story-achievements" class="story-block" aria-labelledby="story-achievements-heading" hidden>
-          <h2 id="story-achievements-heading">Exhibits, awards and features</h2>
-          <p id="story-achievements-text" class="story-text"></p>
-        </section>
-        <section id="story-commissions" class="story-block" aria-labelledby="story-commissions-heading" hidden>
-          <h2 id="story-commissions-heading">Commissions</h2>
-          <p id="story-commissions-text" class="story-text"></p>
-        </section>
-        <section id="story-links" class="story-block" aria-labelledby="story-links-heading" hidden>
-          <h2 id="story-links-heading">Find this artist online</h2>
-          <ul id="story-links-list" class="link-list"></ul>
-        </section>
-        <section id="story-shipping" class="story-block" aria-labelledby="story-shipping-heading">
-          <h2 id="story-shipping-heading">Shipping</h2>
-          <p id="story-shipping-text"></p>
-        </section>
+          <p id="co-status" role="status" class="muted"></p>
+          <p id="co-error" class="form-message form-message--error" role="alert"></p>
+
+          <ul id="co-mosaic" class="mosaic"></ul>
+          <ul id="co-skeletons" class="mosaic mosaic--skeleton" aria-hidden="true"></ul>
+
+          <p class="more-row"><button type="button" id="co-more" class="btn btn-secondary" hidden>Show more works</button></p>
+        </div>
       </section>
 
-      <!-- Reviews of this artist's work -->
-      <section id="panel-reviews" role="tabpanel" aria-labelledby="tab-reviews" hidden>
-        <p id="reviews-summary"></p>
-        <p id="reviews-status" role="status"></p>
-        <p id="reviews-error" class="form-message form-message--error" role="alert"></p>
-        <ul id="review-list" class="review-list"></ul>
-        <p class="more-row"><button type="button" id="reviews-more" class="btn btn-secondary" hidden>Show more reviews</button></p>
+      <!-- ================= COMMISSIONS ================= -->
+      <section id="panel-commissions" class="ap-panel" role="tabpanel" aria-labelledby="tab-commissions" tabindex="-1" hidden>
+        <div class="ap-wrap cm">
+          <h2 class="ap-title">Request a commission</h2>
+          <p class="ap-sub" id="cm-sub">Write your idea and share what you have in mind.</p>
+
+          <div class="cm-layout">
+            <div class="cm-main">
+              <div id="cm-closed" class="cm-notice" hidden>
+                <h3>Not taking commissions right now</h3>
+                <p id="cm-closed-text"></p>
+                <p><a class="ap-btn ap-btn--dark" href="#products" data-tab-link="products">Browse ready-made products</a></p>
+              </div>
+
+              <div id="cm-role-note" class="cm-notice" hidden>
+                <h3>Buyer accounts only</h3>
+                <p>Artist and admin accounts cannot send commission requests. Log in with a buyer account to commission this artist.</p>
+              </div>
+
+              <form id="cm-form" class="cm-card" novalidate hidden>
+                <div class="cm-field">
+                  <label for="cm-title">Commission title</label>
+                  <input type="text" id="cm-title" maxlength="120" placeholder="e.g. Woven hat with our family home" aria-describedby="cm-title-error" autocomplete="off" />
+                  <p id="cm-title-error" class="field-error" role="alert"></p>
+                </div>
+
+                <div class="cm-row">
+                  <div class="cm-field">
+                    <label for="cm-budget">Budget</label>
+                    <div class="cm-input-prefix">
+                      <span aria-hidden="true">₱</span>
+                      <input type="number" id="cm-budget" min="1" max="1000000" step="0.01" inputmode="decimal" placeholder="e.g. 5000" aria-describedby="cm-budget-hint cm-budget-error" />
+                    </div>
+                    <p id="cm-budget-hint" class="cm-hint"></p>
+                    <p id="cm-budget-error" class="field-error" role="alert"></p>
+                  </div>
+                  <div class="cm-field">
+                    <label for="cm-deadline">Target deadline <span class="cm-optional">(optional)</span></label>
+                    <input type="date" id="cm-deadline" aria-describedby="cm-deadline-hint cm-deadline-error" />
+                    <p id="cm-deadline-hint" class="cm-hint"></p>
+                    <p id="cm-deadline-error" class="field-error" role="alert"></p>
+                  </div>
+                </div>
+
+                <div class="cm-row">
+                  <div class="cm-field">
+                    <label for="cm-category">Preferred style</label>
+                    <select id="cm-category" aria-describedby="cm-category-error">
+                      <option value="">Choose a type of artwork</option>
+                    </select>
+                    <p id="cm-category-error" class="field-error" role="alert"></p>
+                  </div>
+                  <div class="cm-field">
+                    <label for="cm-size">Size <span class="cm-optional">(optional)</span></label>
+                    <input type="text" id="cm-size" maxlength="200" placeholder="e.g. 30 x 40 cm" aria-describedby="cm-size-error" autocomplete="off" />
+                    <p id="cm-size-error" class="field-error" role="alert"></p>
+                  </div>
+                </div>
+
+                <div class="cm-field">
+                  <label for="cm-description">Describe your idea</label>
+                  <textarea id="cm-description" rows="5" maxlength="2000" placeholder="What should it look like? Colors, materials, who it is for, anything that matters to you..." aria-describedby="cm-description-count cm-description-error"></textarea>
+                  <div class="cm-meta">
+                    <p id="cm-description-error" class="field-error" role="alert"></p>
+                    <p id="cm-description-count" class="cm-count" aria-live="off">0 / 2000</p>
+                  </div>
+                </div>
+
+                <div class="cm-field">
+                  <span class="cm-label" id="cm-images-label">Reference images <span class="cm-optional">(optional, up to 5)</span></span>
+                  <label for="cm-images" class="cm-drop" id="cm-drop">
+                    <input type="file" id="cm-images" accept="image/jpeg,image/png,image/webp" multiple aria-describedby="cm-images-error" />
+                    <svg class="cm-drop-icon" aria-hidden="true" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+                    <span class="cm-drop-title">Drag and drop images here, or <u>browse</u></span>
+                    <span class="cm-drop-help">JPG, PNG or WebP, up to 5 MB each</span>
+                  </label>
+                  <p id="cm-images-error" class="field-error" role="alert"></p>
+                  <ul id="cm-thumbs" class="cm-thumbs" aria-label="Chosen reference images"></ul>
+                </div>
+
+                <details class="cm-more">
+                  <summary>Delivery and extra notes <span class="cm-optional">(optional)</span></summary>
+                  <div class="cm-field">
+                    <label for="cm-delivery">Delivery location</label>
+                    <input type="text" id="cm-delivery" maxlength="100" placeholder="e.g. Quezon City, Metro Manila" aria-describedby="cm-delivery-error" autocomplete="off" />
+                    <p id="cm-delivery-error" class="field-error" role="alert"></p>
+                  </div>
+                  <div class="cm-field">
+                    <label for="cm-notes">Anything else the artist should know?</label>
+                    <textarea id="cm-notes" rows="3" maxlength="1000" aria-describedby="cm-notes-error"></textarea>
+                    <p id="cm-notes-error" class="field-error" role="alert"></p>
+                  </div>
+                </details>
+
+                <p id="cm-message" class="form-message form-message--error" role="alert"></p>
+
+                <div class="cm-foot">
+                  <p id="cm-foot-note" class="cm-foot-note">Your request goes to the artist for review. Nothing is charged until you both agree.</p>
+                  <button type="submit" id="cm-submit" class="cm-submit">Submit request</button>
+                </div>
+              </form>
+
+              <div id="cm-success" class="cm-success" role="status" hidden>
+                <svg class="cm-success-mark" aria-hidden="true" viewBox="0 0 52 52" width="64" height="64"><circle cx="26" cy="26" r="24" fill="none" stroke="currentColor" stroke-width="3"/><path d="M15 27l8 8 15-17" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <h3 id="cm-success-title">Request sent</h3>
+                <p id="cm-success-text"></p>
+                <p class="cm-success-actions">
+                  <a id="cm-success-requests" class="ap-btn ap-btn--dark" href="#">View my requests</a>
+                  <a class="ap-btn ap-btn--light" href="#products" data-tab-link="products">Keep browsing</a>
+                </p>
+              </div>
+            </div>
+
+            <aside class="cm-side">
+              <section class="cm-how" aria-labelledby="cm-how-title">
+                <h3 id="cm-how-title">How it works</h3>
+                <ol class="cm-steps">
+                  <li><strong>Send your request.</strong> Add details, reference images and a budget.</li>
+                  <li><strong>Artist replies.</strong> They confirm availability and a timeline.</li>
+                  <li><strong>Agree on the price.</strong> Chat in Messages to settle the details.</li>
+                  <li><strong>Artist creates your piece.</strong> You get updates along the way.</li>
+                  <li><strong>Track delivery.</strong> Follow progress until it arrives.</li>
+                </ol>
+                <dl id="cm-terms" class="cm-terms" hidden></dl>
+              </section>
+
+              <section id="cm-others" class="cm-others" aria-labelledby="cm-others-title" hidden>
+                <h3 id="cm-others-title">Other artists open for commissions</h3>
+                <ul id="cm-others-list"></ul>
+              </section>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Call to action (shown on every tab except Commissions) ===== -->
+      <section id="commission" class="ap-cta" aria-labelledby="cta-title">
+        <div class="ap-wrap ap-cta-inner">
+          <div>
+            <h2 id="cta-title">Interested in their work?</h2>
+            <p id="cta-text"></p>
+            <p id="story-shipping-text" class="ap-cta-note"></p>
+          </div>
+          <div class="ap-cta-actions">
+            <span id="cta-message-row" hidden><a id="cta-message" class="ap-btn ap-btn--dark" href="#">Send a message</a></span>
+            <span id="cta-commission-row" hidden><a id="cta-commission" class="ap-btn ap-btn--light" href="#commissions" data-tab-link="commissions">Request a commission</a></span>
+          </div>
+        </div>
       </section>
     </article>
   </main>
+
+  <!-- Full text of a story -->
+  <dialog id="story-dialog" class="ap-dialog" aria-labelledby="story-dialog-title">
+    <div class="ap-dialog-head">
+      <h2 id="story-dialog-title"></h2>
+      <button type="button" id="story-dialog-close" class="ap-dialog-close" aria-label="Close story">&times;</button>
+    </div>
+    <p id="story-dialog-by" class="muted"></p>
+    <div id="story-dialog-text" class="ap-prose"></div>
+  </dialog>
+
+  <!-- Look closer at one collection piece -->
+  <dialog id="co-lightbox" class="lb" aria-labelledby="lb-title">
+    <div class="lb-inner">
+      <button type="button" class="lb-close" id="lb-close" aria-label="Close">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <div class="lb-stage">
+        <figure class="lb-figure" id="lb-figure">
+          <img id="lb-image" alt="" />
+        </figure>
+        <button type="button" class="lb-nav lb-nav--prev" id="lb-prev" aria-label="Previous piece">
+          <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <button type="button" class="lb-nav lb-nav--next" id="lb-next" aria-label="Next piece">
+          <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg>
+        </button>
+      </div>
+
+      <div class="lb-info">
+        <p class="lb-count" id="lb-count" aria-live="polite"></p>
+        <p class="ap-eyebrow" id="lb-tag"></p>
+        <h2 id="lb-title"></h2>
+        <p id="lb-desc" class="lb-desc"></p>
+        <p class="lb-price" id="lb-price"></p>
+        <p class="lb-stock" id="lb-stock"></p>
+        <div class="lb-actions">
+          <a id="lb-view" class="ap-btn ap-btn--dark" href="#">View product</a>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
   <script type="module" src="../js/pages/artistProfile.js"></script>
 </body>
