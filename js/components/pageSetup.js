@@ -12,7 +12,7 @@
 import "../utils/preferences.js"; // applies the saved text size
 import { requireRole, getOptionalProfile } from "../auth/authGuard.js";
 import { renderSiteHeader, renderSiteFooter } from "./siteHeader.js";
-import { setupLogoutButton } from "./logoutbutton.js";
+import { setupLogoutButton } from "./logoutButton.js";
 
 function showPage(profile, currentHref) {
   renderSiteHeader(profile, currentHref);

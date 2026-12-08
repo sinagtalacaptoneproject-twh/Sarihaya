@@ -8,7 +8,9 @@
   <link rel="stylesheet" href="../css/base.css" />
   <link rel="stylesheet" href="../css/components/forms.css" />
   <link rel="stylesheet" href="../css/components/navbar.css" />
+  <link rel="stylesheet" href="../css/components/footer.css" />
   <link rel="stylesheet" href="../css/pages/shop.css" />
+  <link rel="stylesheet" href="../css/pages/artist-profile.css" />
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -16,96 +18,154 @@
   <header id="site-header" class="site-header"></header>
 
   <!-- Hidden until the page script has checked who is logged in -->
-  <main id="main" class="container" hidden>
-    <p><a id="back-link" href="#">Back to Artists</a></p>
-
-    <p id="artist-status" role="status">Loading artist...</p>
-    <p id="artist-error" class="form-message form-message--error" role="alert"></p>
+  <main id="main" class="ap" hidden>
+    <div class="ap-wrap ap-state">
+      <p><a id="back-link" href="#">&larr; Back to Artists</a></p>
+      <p id="artist-status" role="status">Loading artist...</p>
+      <p id="artist-error" class="form-message form-message--error" role="alert"></p>
+    </div>
 
     <article id="artist-profile" hidden>
-      <header class="artist-hero">
-        <img id="artist-avatar" class="artist-avatar" alt="" hidden />
-        <div class="artist-hero-text">
-          <h1 id="artist-name"></h1>
-          <p id="artist-tagline" class="artist-tagline" hidden></p>
-          <p id="artist-rating" hidden></p>
-          <p id="artist-specialty" hidden></p>
-          <p id="artist-location" class="muted" hidden></p>
-          <ul id="artist-stats" class="stat-list" aria-label="About this artist"></ul>
-          <p id="artist-commission" class="tag"></p>
-          <p id="commission-row" hidden><a id="commission-link" class="btn btn-accent" href="#">Request a commission</a></p>
-          <p id="message-row" hidden><a id="message-link" class="btn btn-primary" href="#">Message this artist</a></p>
+
+      <!-- ===== Hero ===== -->
+      <header class="ap-hero">
+        <div class="ap-wrap ap-hero-inner">
+          <div class="ap-avatar-frame">
+            <img id="artist-avatar" class="ap-avatar" alt="" hidden />
+            <svg id="artist-avatar-fallback" class="ap-avatar-fallback" viewBox="0 0 120 120" aria-hidden="true">
+              <circle cx="60" cy="44" r="24" fill="#ffc21a" />
+              <path d="M12 118c0-28 22-46 48-46s48 18 48 46z" fill="#ffc21a" />
+            </svg>
+          </div>
+
+          <div class="ap-hero-text">
+            <h1 id="artist-name"></h1>
+            <p id="artist-specialty" class="ap-role" hidden></p>
+            <p id="artist-tagline" class="ap-intro" hidden></p>
+            <p id="artist-rating" class="ap-rating" hidden></p>
+            <p id="artist-location" class="ap-hero-meta" hidden></p>
+            <p id="artist-commission" class="visually-hidden"></p>
+          </div>
+
+          <div class="ap-hero-actions">
+            <button type="button" id="follow-btn" class="ap-btn ap-btn--light" aria-pressed="false">Follow</button>
+            <span id="message-row" hidden><a id="message-link" class="ap-btn ap-btn--dark" href="#">Message</a></span>
+            <span id="commission-row" hidden><a id="commission-link" class="ap-btn ap-btn--light" href="#">Commission</a></span>
+          </div>
         </div>
       </header>
 
-      <div class="tabs" role="tablist" aria-label="Artist sections">
-        <button type="button" role="tab" id="tab-shop" class="tab" aria-selected="true" aria-controls="panel-shop">Shop</button>
-        <button type="button" role="tab" id="tab-gallery" class="tab" aria-selected="false" aria-controls="panel-gallery" tabindex="-1">Gallery</button>
-        <button type="button" role="tab" id="tab-story" class="tab" aria-selected="false" aria-controls="panel-story" tabindex="-1">Story</button>
-        <button type="button" role="tab" id="tab-reviews" class="tab" aria-selected="false" aria-controls="panel-reviews" tabindex="-1">Reviews</button>
-      </div>
+      <!-- ===== Section pills ===== -->
+      <nav class="ap-pills" aria-label="Portfolio sections">
+        <ul class="ap-wrap">
+          <li><a href="#about" class="ap-pill" aria-current="true">Portfolio</a></li>
+          <li><a href="#works" class="ap-pill">Products</a></li>
+          <li><a href="#collection" class="ap-pill">Collection</a></li>
+          <li><a href="#commission" class="ap-pill">Commission</a></li>
+        </ul>
+      </nav>
 
-      <!-- Shop: what can be bought right now -->
-      <section id="panel-shop" role="tabpanel" aria-labelledby="tab-shop">
-        <p id="shop-status" role="status"></p>
+      <!-- ===== About ===== -->
+      <section id="about" class="ap-wrap ap-about" aria-labelledby="about-title">
+        <div class="ap-about-copy">
+          <p class="ap-eyebrow">About artist</p>
+          <h2 id="about-title">About the artist</h2>
+          <div id="story-about-text" class="ap-prose"></div>
+          <p id="story-empty" class="muted" hidden>This artist has not shared their story yet.</p>
+        </div>
+
+        <aside class="ap-facts" aria-label="Artist details">
+          <dl id="artist-facts"></dl>
+          <ul id="story-links-list" class="ap-links" aria-label="Find this artist online"></ul>
+        </aside>
+      </section>
+
+      <!-- ===== Selected works ===== -->
+      <section id="works" class="ap-wrap ap-works" aria-labelledby="works-title">
+        <div class="ap-works-head">
+          <h2 id="works-title">Selected works</h2>
+          <div id="work-filters" class="ap-chips" role="group" aria-label="Filter works by category" hidden></div>
+        </div>
+
+        <p id="shop-status" role="status" class="muted"></p>
         <p id="shop-error" class="form-message form-message--error" role="alert"></p>
-        <ul id="shop-list" class="artwork-grid"></ul>
-        <p class="more-row"><button type="button" id="shop-more" class="btn btn-secondary" hidden>Show more</button></p>
+
+        <div class="ap-works-layout">
+          <ul id="shop-list" class="ap-grid"></ul>
+          <aside id="featured" class="ap-featured" aria-label="Featured work" hidden></aside>
+        </div>
+        <p class="more-row"><button type="button" id="shop-more" class="ap-btn ap-btn--dark" hidden>Show more</button></p>
       </section>
 
-      <!-- Gallery: every published work, including pieces that are sold out -->
-      <section id="panel-gallery" role="tabpanel" aria-labelledby="tab-gallery" hidden>
-        <p class="muted">All of this artist's published work, including pieces that are sold out.</p>
-        <p id="gallery-status" role="status"></p>
+      <!-- ===== Full collection (every published work, including sold out) ===== -->
+      <section id="collection" class="ap-wrap ap-collection" aria-labelledby="collection-title">
+        <h2 id="collection-title">Full collection</h2>
+        <p class="muted">Every published piece, including work that has already sold out.</p>
+        <p id="gallery-status" role="status" class="muted"></p>
         <p id="gallery-error" class="form-message form-message--error" role="alert"></p>
-        <ul id="gallery-list" class="artwork-grid"></ul>
-        <p class="more-row"><button type="button" id="gallery-more" class="btn btn-secondary" hidden>Show more</button></p>
+        <ul id="gallery-list" class="ap-grid ap-grid--wide"></ul>
+        <p class="more-row"><button type="button" id="gallery-more" class="ap-btn ap-btn--dark" hidden>Show more</button></p>
       </section>
 
-      <!-- Story: biography, journey, inspirations, achievements, links and commission details -->
-      <section id="panel-story" role="tabpanel" aria-labelledby="tab-story" hidden>
-        <p id="story-empty" hidden>This artist has not shared their story yet.</p>
-
-        <section id="story-about" class="story-block" aria-labelledby="story-about-heading" hidden>
-          <h2 id="story-about-heading">About</h2>
-          <p id="story-about-text" class="story-text"></p>
-        </section>
-        <section id="story-journey" class="story-block" aria-labelledby="story-journey-heading" hidden>
-          <h2 id="story-journey-heading">Creative journey</h2>
-          <p id="story-journey-text" class="story-text"></p>
-        </section>
-        <section id="story-inspirations" class="story-block" aria-labelledby="story-inspirations-heading" hidden>
-          <h2 id="story-inspirations-heading">Inspirations</h2>
-          <p id="story-inspirations-text" class="story-text"></p>
-        </section>
-        <section id="story-achievements" class="story-block" aria-labelledby="story-achievements-heading" hidden>
-          <h2 id="story-achievements-heading">Exhibits, awards and features</h2>
-          <p id="story-achievements-text" class="story-text"></p>
-        </section>
-        <section id="story-commissions" class="story-block" aria-labelledby="story-commissions-heading" hidden>
-          <h2 id="story-commissions-heading">Commissions</h2>
-          <p id="story-commissions-text" class="story-text"></p>
-        </section>
-        <section id="story-links" class="story-block" aria-labelledby="story-links-heading" hidden>
-          <h2 id="story-links-heading">Find this artist online</h2>
-          <ul id="story-links-list" class="link-list"></ul>
-        </section>
-        <section id="story-shipping" class="story-block" aria-labelledby="story-shipping-heading">
-          <h2 id="story-shipping-heading">Shipping</h2>
-          <p id="story-shipping-text"></p>
-        </section>
+      <!-- ===== How I started ===== -->
+      <section id="started" class="ap-started" aria-labelledby="started-title" hidden>
+        <div class="ap-wrap">
+          <h2 id="started-title">How I started</h2>
+          <div class="ap-started-grid">
+            <div class="ap-milestones" id="milestones-card" hidden>
+              <h3>Milestones</h3>
+              <ol id="milestone-list"></ol>
+            </div>
+            <div class="ap-story-explore" id="story-explore" hidden>
+              <h3 id="explore-title"></h3>
+              <ul id="featured-story" class="ap-story-list"></ul>
+            </div>
+          </div>
+        </div>
       </section>
 
-      <!-- Reviews of this artist's work -->
-      <section id="panel-reviews" role="tabpanel" aria-labelledby="tab-reviews" hidden>
+      <!-- ===== More stories ===== -->
+      <section id="more-stories" class="ap-wrap ap-more" aria-labelledby="more-title" hidden>
+        <h2 id="more-title">More stories</h2>
+        <ul id="story-list" class="ap-story-list ap-story-list--three"></ul>
+      </section>
+
+      <!-- ===== Reviews ===== -->
+      <section id="reviews" class="ap-wrap ap-reviews" aria-labelledby="reviews-title">
+        <h2 id="reviews-title">What collectors say</h2>
         <p id="reviews-summary"></p>
-        <p id="reviews-status" role="status"></p>
+        <p id="reviews-status" role="status" class="muted"></p>
         <p id="reviews-error" class="form-message form-message--error" role="alert"></p>
         <ul id="review-list" class="review-list"></ul>
-        <p class="more-row"><button type="button" id="reviews-more" class="btn btn-secondary" hidden>Show more reviews</button></p>
+        <p class="more-row"><button type="button" id="reviews-more" class="ap-btn ap-btn--dark" hidden>Show more reviews</button></p>
+      </section>
+
+      <!-- ===== Call to action ===== -->
+      <section id="commission" class="ap-cta" aria-labelledby="cta-title">
+        <div class="ap-wrap ap-cta-inner">
+          <div>
+            <h2 id="cta-title">Interested in their work?</h2>
+            <p id="cta-text"></p>
+            <p id="story-shipping-text" class="ap-cta-note"></p>
+          </div>
+          <div class="ap-cta-actions">
+            <span id="cta-message-row" hidden><a id="cta-message" class="ap-btn ap-btn--dark" href="#">Send a message</a></span>
+            <span id="cta-commission-row" hidden><a id="cta-commission" class="ap-btn ap-btn--light" href="#">Ask about a commission</a></span>
+          </div>
+        </div>
       </section>
     </article>
   </main>
+
+  <!-- Full text of a story -->
+  <dialog id="story-dialog" class="ap-dialog" aria-labelledby="story-dialog-title">
+    <div class="ap-dialog-head">
+      <h2 id="story-dialog-title"></h2>
+      <button type="button" id="story-dialog-close" class="ap-dialog-close" aria-label="Close story">&times;</button>
+    </div>
+    <p id="story-dialog-by" class="muted"></p>
+    <div id="story-dialog-text" class="ap-prose"></div>
+  </dialog>
 
   <script type="module" src="../js/pages/artistProfile.js"></script>
 </body>
