@@ -530,6 +530,8 @@ body.filters-collapsed .discover-grid { grid-template-columns: repeat(4, minmax(
   transition: opacity 0.25s ease, transform 0.35s var(--d-ease);
 }
 .toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
+.toast .toast-action { margin-left: 0.4rem; padding: 0.15rem 0.6rem; font: inherit; font-weight: 700; color: #f2b61e; background: none; border: 1.5px solid #f2b61e; border-radius: 999px; cursor: pointer; }
+.toast .toast-action:hover { color: #1b1410; background: #f2b61e; }
 .toast a { margin-left: 0.3rem; font-weight: 700; color: var(--d-gold); }
 
 /* ---------- Tablet and mobile ---------- */
