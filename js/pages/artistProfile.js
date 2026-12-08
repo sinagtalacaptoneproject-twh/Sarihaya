@@ -1,26 +1,33 @@
 // ============================================================
 // Artist portfolio page (PUBLIC to view): artist-profile.html?id=<artist id>
-// One scrolling page: hero, About, Selected works (in stock), Full collection (everything
-// published, including sold out), How I started, More stories, Reviews and a call to action.
-// Long lists load a batch at a time, and the collection and reviews load only when scrolled near.
-// Messaging the artist and requesting a commission need a login.
+// One hero, four tabs that swap the content below it (#portfolio, #products, #collection, #commissions):
+//   Portfolio   - about, how they started, stories and reviews (this file)
+//   Products    - what can be bought now, with filters / search / sort   (artistProducts.js)
+//   Collection  - a gallery mosaic of every published piece              (artistCollection.js)
+//   Commissions - the request form                                       (artistCommission.js)
+// A tab loads only the first time it is opened, so the page opens fast.
+// Messaging the artist needs a login; so does sending a commission request.
 // ============================================================
 import { setupPublicPage } from "../components/pageSetup.js";
-import { createArtworkCard, isSafeImageUrl } from "../components/artworkCard.js";
+import { isSafeImageUrl } from "../components/artworkCard.js";
 import { createPager } from "../components/pager.js";
 import { createRating } from "../components/rating.js";
 import { createReviewItem } from "../components/reviewParts.js";
 import { getPublicArtistProfile } from "../services/artistProfileService.js";
-import { getPublishedArtworks, getArtworkThumbUrl } from "../services/artworkService.js";
 import { getArtistReviews } from "../services/reviewService.js";
 import { buildLoginUrl } from "../auth/authGuard.js";
 import { formatPrice } from "../utils/formatters.js";
 import { isValidUuid } from "../utils/validators.js";
-import { ROLES, ROUTES, PAGE_SIZE, getCategoryLabel } from "../config/constants.js";
+import { ROLES, ROUTES, PAGE_SIZE } from "../config/constants.js";
+import { initProducts } from "./artistProducts.js";
+import { initCollection } from "./artistCollection.js";
+import { initCommission } from "./artistCommission.js";
 
 let artistData = null;
 let canContact = false; // visitors and buyers can message / commission; artists and admins cannot
+let viewer = null;      // the logged-in profile, or null for a visitor
 const loaded = new Set();
+let productsApi = null;
 
 const $ = (id) => document.getElementById(id);
 
@@ -44,6 +51,8 @@ function showHeader(artist, profile) {
   const name = artist.full_name || "Unnamed artist";
   document.title = name + " | " + document.title.split("|").pop().trim();
   $("artist-name").textContent = name;
+  $("crumb-name").textContent = name;
+  $("crumb-artists").href = ROUTES.artists;
   setText("artist-specialty", artist.specialty ? artist.specialty : "Artist and shop owner");
   setText("artist-location", artist.location ? "Based in " + artist.location : "");
 
@@ -77,15 +86,10 @@ function showHeader(artist, profile) {
     }
   }
 
-  // Commission: only for artists open for commissions
+  // Commission: opens the Commissions tab (the form is built into this page). Only for artists open for commissions;
+  // visitors can write their request and are asked to log in when they send it.
   if (artist.open_for_commission && canContact) {
-    const requestUrl = ROUTES.commissionRequest + "?artist=" + encodeURIComponent(artist.id);
-    const href = profile ? requestUrl : buildLoginUrl(requestUrl);
-    for (const [linkId, rowId] of [["commission-link", "commission-row"], ["cta-commission", "cta-commission-row"]]) {
-      $(linkId).href = href;
-      $(rowId).hidden = false;
-    }
-    if (!profile) $("commission-link").textContent = "Log in to commission";
+    for (const rowId of ["commission-row", "cta-commission-row"]) $(rowId).hidden = false;
   }
 
   $("cta-text").textContent = "Message " + name + (artist.open_for_commission ? ", follow the studio or request something made just for you." : " or follow the studio.");
@@ -261,120 +265,7 @@ function showStories(artist) {
   }
 }
 
-// ---------- Selected works (in stock) ----------
-
-const shopItems = [];
-let activeCategory = "all";
-
-function applyFilter() {
-  for (const { element, category } of shopItems) {
-    element.dataset.filtered = activeCategory === "all" || category === activeCategory ? "show" : "hide";
-    element.style.display = element.dataset.filtered === "hide" ? "none" : "";
-  }
-}
-
-function buildChips() {
-  const categories = [...new Set(shopItems.map((item) => item.category).filter(Boolean))];
-  const box = $("work-filters");
-  if (categories.length < 2) { box.hidden = true; return; }
-
-  const options = [["all", "All"], ...categories.map((value) => [value, getCategoryLabel(value) || value])];
-  box.replaceChildren(
-    ...options.map(([value, label]) => {
-      const chip = el("button", "ap-chip", label);
-      chip.type = "button";
-      chip.setAttribute("aria-pressed", String(value === activeCategory));
-      chip.addEventListener("click", () => {
-        activeCategory = value;
-        box.querySelectorAll(".ap-chip").forEach((other) => other.setAttribute("aria-pressed", String(other === chip)));
-        applyFilter();
-      });
-      return chip;
-    })
-  );
-  box.hidden = false;
-}
-
-function showFeatured(artwork) {
-  const detailUrl = ROUTES.productDetail + "?id=" + encodeURIComponent(artwork.id);
-  const box = $("featured");
-
-  const media = el("a", "ap-featured-media");
-  media.href = detailUrl;
-  media.tabIndex = -1;
-  media.setAttribute("aria-hidden", "true");
-  const imageUrl = getArtworkThumbUrl(artwork);
-  if (isSafeImageUrl(imageUrl)) {
-    const image = document.createElement("img");
-    image.src = imageUrl;
-    image.alt = "";
-    media.appendChild(image);
-  }
-
-  const heading = el("h3", "", artwork.title);
-  const actions = el("div", "ap-featured-actions");
-  const view = el("a", "ap-btn ap-btn--dark", "View product");
-  view.href = detailUrl;
-  actions.appendChild(view);
-  if (artistData.open_for_commission && canContact) {
-    const similar = el("a", "ap-btn ap-btn--light", "Commission something similar");
-    similar.href = $("commission-link").href;
-    actions.appendChild(similar);
-  }
-
-  box.replaceChildren(
-    media,
-    el("p", "ap-eyebrow", getCategoryLabel(artwork.category) || "Featured work"),
-    heading,
-    ...(artwork.description ? [el("p", "", String(artwork.description).slice(0, 180))] : []),
-    el("p", "price", formatPrice(artwork.price)),
-    actions
-  );
-  box.hidden = false;
-}
-
-function makeShopPager() {
-  let first = true;
-  return createPager({
-    listElement: $("shop-list"),
-    statusElement: $("shop-status"),
-    errorElement: $("shop-error"),
-    moreButton: $("shop-more"),
-    pageSize: PAGE_SIZE.artworks,
-    fetchPage: async ({ from, limit, signal }) => {
-      const result = await getPublishedArtworks({ artistId: artistData.id, inStockOnly: true, from, limit, signal });
-      return { items: result.artworks, hasMore: result.hasMore, error: result.error, aborted: result.aborted };
-    },
-    renderItem: (artwork) => {
-      const item = createArtworkCard(artwork);
-      shopItems.push({ element: item, category: artwork.category });
-      if (first) { first = false; showFeatured(artwork); item.hidden = true; } // the newest piece is shown large, so it is left out of the grid
-      queueMicrotask(() => { buildChips(); applyFilter(); });
-      return item;
-    },
-    emptyText: "Nothing is available right now. See the Full collection for past work.",
-    countText: (shown, hasMore) => "Showing " + shown + " artwork" + (shown === 1 ? "" : "s") + (hasMore ? ". Use \"Show more\" to see more." : "."),
-  });
-}
-
-// ---------- Full collection and reviews ----------
-
-function makeGalleryPager() {
-  return createPager({
-    listElement: $("gallery-list"),
-    statusElement: $("gallery-status"),
-    errorElement: $("gallery-error"),
-    moreButton: $("gallery-more"),
-    pageSize: PAGE_SIZE.artworks,
-    fetchPage: async ({ from, limit, signal }) => {
-      const result = await getPublishedArtworks({ artistId: artistData.id, inStockOnly: false, from, limit, signal });
-      return { items: result.artworks, hasMore: result.hasMore, error: result.error, aborted: result.aborted };
-    },
-    renderItem: createArtworkCard,
-    emptyText: "This artist has not published any artworks yet.",
-    countText: (shown, hasMore) => "Showing " + shown + " artwork" + (shown === 1 ? "" : "s") + (hasMore ? ". Use \"Show more\" to see more." : "."),
-  });
-}
+// ---------- Reviews ----------
 
 function makeReviewPager() {
   return createPager({
@@ -393,44 +284,105 @@ function makeReviewPager() {
   });
 }
 
-function loadSection(name) {
+// ---------- Tabs ----------
+
+const TABS = ["portfolio", "products", "collection", "commissions"];
+// Older links used these anchors
+const LEGACY_TABS = { about: "portfolio", reviews: "portfolio", works: "products", commission: "commissions" };
+let activeTab = null;
+
+function tabFromAddress() {
+  const hash = window.location.hash.replace("#", "").toLowerCase();
+  const query = (new URLSearchParams(window.location.search).get("tab") || "").toLowerCase();
+  const wanted = hash || query;
+  if (TABS.includes(wanted)) return wanted;
+  return LEGACY_TABS[wanted] || "portfolio";
+}
+
+function loadTab(name) {
   if (loaded.has(name)) return;
   loaded.add(name);
-  if (name === "shop") makeShopPager().reset();
-  else if (name === "collection") makeGalleryPager().reset();
-  else if (name === "reviews") {
+  if (name === "portfolio") {
     $("reviews-summary").replaceChildren(createRating(artistData.rating_avg, artistData.review_count, { showEmpty: true }));
     makeReviewPager().reset();
+  } else if (name === "products") {
+    productsApi = initProducts({ artist: artistData, profile: viewer });
+  } else if (name === "collection") {
+    initCollection({ artist: artistData });
+  } else if (name === "commissions") {
+    initCommission({ artist: artistData, profile: viewer, goToTab: showTab });
   }
 }
 
-// Load the lower sections only when the visitor scrolls near them (so the page opens fast).
-function loadWhenNear(sectionId) {
-  const section = $(sectionId);
-  if (!("IntersectionObserver" in window)) { loadSection(sectionId); return; }
-  const observer = new IntersectionObserver((entries) => {
-    if (entries.some((entry) => entry.isIntersecting)) {
-      observer.disconnect();
-      loadSection(sectionId);
+// Open a tab. options: { push: add a history entry (so Back works), scroll: bring the content into view, focusTab }
+function showTab(name, { push = false, scroll = false, focusTab = false } = {}) {
+  if (!TABS.includes(name)) name = "portfolio";
+  const changed = name !== activeTab;
+  activeTab = name;
+
+  for (const tab of TABS) {
+    const button = $("tab-" + tab);
+    const selected = tab === name;
+    button.setAttribute("aria-selected", String(selected));
+    button.tabIndex = selected ? 0 : -1;
+    $("panel-" + tab).hidden = !selected;
+  }
+  if (focusTab) $("tab-" + name).focus();
+
+  // The "Interested in their work?" band is replaced by the form itself on the Commissions tab
+  $("commission").hidden = name === "commissions";
+  if (productsApi && name !== "products") productsApi.closeDrawer();
+
+  loadTab(name);
+
+  if (changed) {
+    const url = window.location.pathname + window.location.search + "#" + name;
+    if (push) window.history.pushState({ tab: name }, "", url);
+    else window.history.replaceState({ tab: name }, "", url);
+  }
+
+  if (scroll) {
+    // only scroll when the tab bar has been scrolled past, so the new content starts at the top
+    const bar = document.querySelector(".ap-pills");
+    const top = bar.getBoundingClientRect().top;
+    if (top < 0 || top > window.innerHeight * 0.6) {
+      const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top: window.scrollY + top, behavior: calm ? "auto" : "smooth" });
     }
-  }, { rootMargin: "400px 0px" });
-  observer.observe(section);
+  }
 }
 
-// Highlight the pill of the section being viewed.
-function setupPills() {
-  const pills = [...document.querySelectorAll(".ap-pill")];
-  const mark = (target) => pills.forEach((pill) => {
-    if (pill === target) pill.setAttribute("aria-current", "true");
-    else pill.removeAttribute("aria-current");
+function setupTabs() {
+  const buttons = TABS.map((name) => $("tab-" + name));
+
+  buttons.forEach((button) => {
+    button.addEventListener("click", () => showTab(button.dataset.tab, { push: true, scroll: true }));
+    // Arrow keys move between tabs (Home and End jump to the first and last)
+    button.addEventListener("keydown", (event) => {
+      const index = buttons.indexOf(button);
+      let next = null;
+      if (event.key === "ArrowRight") next = buttons[(index + 1) % buttons.length];
+      else if (event.key === "ArrowLeft") next = buttons[(index - 1 + buttons.length) % buttons.length];
+      else if (event.key === "Home") next = buttons[0];
+      else if (event.key === "End") next = buttons[buttons.length - 1];
+      if (!next) return;
+      event.preventDefault();
+      showTab(next.dataset.tab, { push: true, focusTab: true });
+    });
   });
-  pills.forEach((pill) => pill.addEventListener("click", () => {
-    mark(pill);
-    // make sure a lazy section is loaded before scrolling to it
-    const id = pill.getAttribute("href").slice(1);
-    if (id === "collection") loadSection("collection");
-  }));
-  mark(pills[0]);
+
+  // Any link marked data-tab-link switches tab instead of leaving the page
+  document.addEventListener("click", (event) => {
+    const link = event.target.closest("[data-tab-link]");
+    if (!link || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey) return;
+    event.preventDefault();
+    showTab(link.dataset.tabLink, { push: true, scroll: true });
+  });
+
+  // Back / Forward buttons
+  const sync = () => showTab(tabFromAddress());
+  window.addEventListener("popstate", sync);
+  window.addEventListener("hashchange", sync);
 }
 
 async function init() {
@@ -459,15 +411,15 @@ async function init() {
 
   artistData = artist;
 
+  viewer = profile;
   showHeader(artist, profile);
   showAbout(artist);
   showStories(artist);
   $("artist-profile").hidden = false;
+  document.querySelector(".ap-state").hidden = true; // the breadcrumb in the hero replaces the back link
 
-  setupPills();
-  loadSection("shop");
-  loadWhenNear("collection");
-  loadWhenNear("reviews");
+  setupTabs();
+  showTab(tabFromAddress());
 }
 
 init();
