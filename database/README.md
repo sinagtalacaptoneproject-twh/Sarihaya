@@ -14,7 +14,8 @@ Run these files in the Supabase SQL Editor, in this order. Every file is safe to
 10. items.sql        (picture gallery, previews and upload safety rules)
 11. orders.sql       (checkout and orders)
 12. reviews.sql      (reviews and ratings)
-13. catalog.sql      (search, speed indexes and the public views: always run this LAST)
+13. newsletter.sql (footer email signup)
+14. catalog.sql      (search, speed indexes and the public views: always run this LAST)
 
 Optional: seed.sql adds three sample artworks. verify_rls.sql checks that users only see their own data.
 
