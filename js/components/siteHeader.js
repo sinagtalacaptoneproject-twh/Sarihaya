@@ -337,13 +337,16 @@ export function renderSiteFooter(profile = null) {
 
   // Brand + short promise (+ "Become a Seller" for visitors and buyers)
   const about = el("div", { class: "footer-about" });
-  about.appendChild(el("img", {
+  // Light version of the header logo. If it cannot load, the name is shown instead so there is never a blank spot.
+  const footerLogo = el("img", {
     class: "footer-logo",
-    src: new URL("../../assets/images/logo-light.svg", import.meta.url).pathname,
+    src: new URL("../../assets/images/logo2-light.svg", import.meta.url).pathname,
     alt: SITE_NAME,
-    width: "140",
-    height: "128",
-  }));
+    width: "180",
+    height: "73",
+  });
+  footerLogo.addEventListener("error", () => footerLogo.replaceWith(el("span", { class: "footer-logo-text" }, SITE_NAME)));
+  about.appendChild(footerLogo);
   about.appendChild(el("p", { class: "footer-tagline" }, "Celebrating the artistry, stories, and strength of Filipino creators with disabilities."));
   if (!profile || profile.role === ROLES.BUYER) {
     about.appendChild(el("a", { class: "footer-cta", href: ROUTES.sellerApply }, "Become a Seller"));

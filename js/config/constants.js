@@ -173,3 +173,21 @@ export const DISCOVER_GROUPS = [
   { value: "art", label: "Art & Prints", categories: ["painting", "drawing", "digital"] },
   { value: "woodwork", label: "Woodwork & More", categories: ["woodwork", "other"] },
 ];
+
+// ---------- The buyer's journey ----------
+// Checkout -> Pending (the artist is getting it ready) -> To receive (it is on its way) -> To review (it arrived).
+// "statuses" are the order statuses (database) that belong to each tab on My Orders.
+export const ORDER_TABS = [
+  { value: "all", label: "All", statuses: null },
+  { value: "pending", label: "Pending", statuses: ["placed", "confirmed", "preparing"] },
+  { value: "to-receive", label: "To receive", statuses: ["shipped"] },
+  { value: "to-review", label: "To review", statuses: ["delivered"] },
+  { value: "cancelled", label: "Cancelled", statuses: ["cancelled"] },
+];
+
+export const JOURNEY_STEPS = [
+  { value: "checkout", label: "Checkout" },
+  { value: "pending", label: "Pending" },
+  { value: "to-receive", label: "To receive" },
+  { value: "to-review", label: "To review" },
+];

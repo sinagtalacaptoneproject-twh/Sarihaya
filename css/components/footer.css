@@ -29,6 +29,16 @@
   margin: 0 0 var(--space-2);
 }
 
+
+.footer-logo-text { 
+  display: block; 
+  margin: 0 0 var(--space-2); 
+  font-family: var(--font-heading); 
+  font-size: 1.6rem; 
+  letter-spacing: 0.08em; 
+  color: #fff; 
+}
+
 .footer-tagline {
   max-width: 29em;
   /* was 32ch */
