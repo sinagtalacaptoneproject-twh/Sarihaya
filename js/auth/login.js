@@ -6,7 +6,7 @@ import "../utils/branding.js";    // puts the site name on the page
 import { loginUser, loginWithGoogle, logoutUser, getSession } from "./authService.js";
 import { validateEmail, validatePassword } from "../utils/validators.js";
 import { getSafeNext } from "./authGuard.js";
-import { ROUTES } from "../config/constants.js";
+import { ROUTES, getRoleHome } from "../config/constants.js";
 import { getMyProfile } from "../services/profileService.js";
 import { renderSiteHeader } from "../components/siteHeader.js";
 
@@ -45,10 +45,11 @@ function resetButton() {
   submitButton.textContent = "Log In";
 }
 
-// Where to go after logging in: back to the page that asked for a login (if any), otherwise Home.
-function getDestination() {
+// Where to go after logging in: back to the page that asked for a login (if any), otherwise the
+// role's own start page (Home for customers, the Artist Dashboard for artists).
+function getDestination(role) {
   const next = new URLSearchParams(window.location.search).get("next");
-  return getSafeNext(next) || ROUTES.home;
+  return getSafeNext(next) || getRoleHome(role);
 }
 
 // Checks the user has a profile, then goes to the destination.
@@ -63,7 +64,7 @@ async function redirectByRole() {
     formMessage.textContent = NO_PROFILE_MESSAGE;
     return false;
   }
-  window.location.replace(getDestination());
+  window.location.replace(getDestination(profile.role));
   return true;
 }
 

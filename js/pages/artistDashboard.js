@@ -113,6 +113,7 @@ async function init() {
   document.getElementById("user-name").textContent = profile.full_name || profile.email;
   document.getElementById("add-link").href = ROUTES.addArtwork;
   document.getElementById("my-artworks-link").href = ROUTES.myArtworks;
+  document.getElementById("messages-link").href = ROUTES.inbox;
   document.getElementById("edit-profile-link").href = ROUTES.artistEditProfile;
   document.getElementById("task-orders").href = ROUTES.artistOrders;
   document.getElementById("task-reviews").href = ROUTES.artistReviews;
