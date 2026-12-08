@@ -62,16 +62,20 @@ export async function placeOrder(details) {
 
 // ---------- Reading orders ----------
 
-// One page of the logged-in user's own purchases, newest first. options: { from, limit }.
+// One page of the logged-in user's own purchases, newest first.
+// options: { statuses (for example ["placed", "confirmed"]; leave out for every order), from, limit }.
 // Returns { orders, hasMore, error }.
-export async function getMyOrders({ from = 0, limit = 10 } = {}) {
+export async function getMyOrders({ statuses, from = 0, limit = 10 } = {}) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { orders: [], hasMore: false, error: "You are not logged in." };
 
-  const { data, error } = await supabase
+  let query = supabase
     .from("my_orders")
     .select(ORDER_COLUMNS)
-    .eq("buyer_id", user.id)
+    .eq("buyer_id", user.id);
+  if (Array.isArray(statuses) && statuses.length > 0) query = query.in("status", statuses);
+
+  const { data, error } = await query
     .order("placed_at", { ascending: false })
     .order("id", { ascending: true })
     .range(from, from + limit);
@@ -81,6 +85,24 @@ export async function getMyOrders({ from = 0, limit = 10 } = {}) {
     return { orders: [], hasMore: false, error: "Could not load your orders. Please try again later." };
   }
   return { orders: data.slice(0, limit), hasMore: data.length > limit, error: null };
+}
+
+// How many of the logged-in user's purchases are in each stage (for the numbers on the tabs).
+// groups: { pending: ["placed", ...], toReceive: ["shipped"] }. Returns { counts: { pending: 2, ... } }.
+export async function getMyOrderCounts(groups) {
+  const { data: { user } } = await supabase.auth.getUser();
+  const counts = {};
+  if (!user) return { counts };
+
+  await Promise.all(Object.entries(groups).map(async ([name, statuses]) => {
+    const { count, error } = await supabase
+      .from("my_orders")
+      .select("id", { count: "exact", head: true })
+      .eq("buyer_id", user.id)
+      .in("status", statuses);
+    counts[name] = error ? 0 : count || 0;
+  }));
+  return { counts };
 }
 
 // One page of the orders the logged-in artist has received, newest first.

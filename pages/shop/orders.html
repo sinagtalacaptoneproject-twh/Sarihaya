@@ -16,17 +16,29 @@
   <header id="site-header" class="site-header"></header>
 
   <!-- Hidden until the page script has checked who is logged in -->
-  <main id="main" class="container" hidden>
-    <h1>My orders</h1>
-    <p>Everything you bought. Open an order to follow its progress.</p>
+  <main id="main" class="ord" hidden>
+    <section class="ord-hero" aria-labelledby="ord-title">
+      <div class="ord-hero-inner">
+        <div>
+          <h1 id="ord-title">My orders</h1>
+          <p>Follow every piece from checkout to review.</p>
+        </div>
+      </div>
+    </section>
 
-    <p id="list-status" role="status">Loading your orders...</p>
-    <p id="list-error" class="form-message form-message--error" role="alert"></p>
+    <div class="ord-wrap">
+      <div class="mo-tabs" id="mo-tabs" role="tablist" aria-label="Order stages"></div>
 
-    <ul id="order-list" class="order-list"></ul>
-    <p class="more-row"><button type="button" id="more-button" class="btn btn-secondary" hidden>Show more</button></p>
+      <p id="list-status" role="status" class="mo-status">Loading your orders...</p>
+      <p id="list-error" class="form-message form-message--error" role="alert"></p>
 
-    <p><a id="shop-link" href="#">Continue shopping</a></p>
+      <ul id="order-list" class="mo-list" role="tabpanel" aria-live="polite"></ul>
+      <p class="more-row"><button type="button" id="more-button" class="ord-btn ord-btn--outline" hidden>Show more</button></p>
+
+      <p class="mo-shop"><a id="shop-link" href="#">Continue shopping</a></p>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
   </main>
 
   <script type="module" src="../../js/pages/myOrders.js"></script>

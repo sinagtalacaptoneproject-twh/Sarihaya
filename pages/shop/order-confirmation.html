@@ -16,22 +16,32 @@
   <header id="site-header" class="site-header"></header>
 
   <!-- Hidden until the page script has checked who is logged in -->
-  <main id="main" class="container" hidden>
-    <section class="confirmation" aria-labelledby="confirmation-heading">
-      <h1 id="confirmation-heading">Order placed!</h1>
+  <main id="main" class="ord" hidden>
+    <section class="ord-hero ord-hero--green" aria-labelledby="confirmation-heading">
+      <div class="ord-hero-inner">
+        <div>
+          <h1 id="confirmation-heading">Order placed!</h1>
+          <p>Thank you for buying handmade.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="ord-wrap">
+      <div id="journey-slot" class="journey-slot"></div>
+
       <p id="confirmation-status" role="status">Loading your order...</p>
       <p id="confirmation-error" class="form-message form-message--error" role="alert"></p>
 
-      <p id="confirmation-intro" hidden>Thank you! Your order was sent to the artist. They will confirm it soon, and you can follow it from
+      <p id="confirmation-intro" class="oc-intro" hidden>Your order was sent to the artist. They will confirm it soon, and you can follow it from
          <strong>My Orders</strong>. Each artist ships their own items, so you may see more than one order below.</p>
 
-      <ul id="confirmation-list" class="order-list"></ul>
+      <ul id="confirmation-list" class="mo-list"></ul>
 
-      <p>
-        <a id="orders-link" class="btn btn-primary" href="#">Track my orders</a>
-        <a id="shop-link" class="btn btn-secondary" href="#">Continue shopping</a>
+      <p class="oc-actions">
+        <a id="orders-link" class="ord-btn ord-btn--solid" href="#">Track my orders</a>
+        <a id="shop-link" class="ord-btn ord-btn--outline" href="#">Continue shopping</a>
       </p>
-    </section>
+    </div>
   </main>
 
   <script type="module" src="../../js/pages/orderConfirmation.js"></script>

@@ -16,7 +16,8 @@
   grid-template-columns: 1.3fr 1fr 1fr 1.3fr;
   gap: clamp(1.5rem, 4vw, 3rem);
 }
-.footer-logo { display: block; width: 120px; height: auto; margin: 0 0 var(--space-2); }
+.footer-logo { display: block; width: 180px; max-width: 100%; height: auto; margin: 0 0 var(--space-2); }
+.footer-logo-text { display: block; margin: 0 0 var(--space-2); font-family: var(--font-heading); font-size: 1.6rem; letter-spacing: 0.08em; color: #fff; }
 .footer-tagline { max-width: 32ch; margin: 0 0 var(--space-2); line-height: 1.6; color: #b6c2d3; }
 .site-footer .footer-cta {
   display: inline-flex;
