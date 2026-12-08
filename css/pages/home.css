@@ -321,22 +321,6 @@
   letter-spacing: 0.06em;
 }
 
-/* Label on the white strip, on top of everything */
-.category-card-label {
-  position: absolute;
-  left: 0.75rem;
-  right: 0.75rem;
-  bottom: 14px;
-  z-index: 3;
-  text-align: center;
-  font-family: var(--font-body);
-  font-size: 0.95rem;
-  font-weight: 700;
-  line-height: 1.25;
-  color: #181512;
-  letter-spacing: 0.06em;
-}
-
 /* ---------- Featured Crafts cards ---------- */
 .feature-grid {
   list-style: none;
