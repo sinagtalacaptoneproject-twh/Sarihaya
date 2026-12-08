@@ -5,8 +5,10 @@
   --about-gold: #fabb00;
   --about-blue: #3b82f6;
   --about-cream: #f4e7d1;
-  --about-link: #8a5a00;          /* 6:1 on white */
-  overflow-x: clip;               /* the full-width shapes never cause sideways scrolling */
+  --about-link: #8a5a00;
+  /* 6:1 on white */
+  overflow-x: clip;
+  /* the full-width shapes never cause sideways scrolling */
   font-family: var(--font-body);
   color: #000;
 }
@@ -121,8 +123,14 @@
   font-weight: 500;
 }
 
-.about-mission p { max-width: 36ch; }
-.about-vision p { max-width: 38ch; margin-left: auto; }
+.about-mission p {
+  max-width: 36ch;
+}
+
+.about-vision p {
+  max-width: 38ch;
+  margin-left: auto;
+}
 
 /* ---------- What we stand for ---------- */
 .about-values {
@@ -153,11 +161,21 @@
 }
 
 .about-pillar--left,
-.about-pillar--right { background: var(--about-gold); }
-.about-pillar--mid { background: var(--about-blue); }
+.about-pillar--right {
+  background: var(--about-gold);
+}
 
-.about-pillar--left { border-top-left-radius: clamp(60px, 14vw, 180px); }
-.about-pillar--right { border-top-right-radius: clamp(60px, 14vw, 180px); }
+.about-pillar--mid {
+  background: var(--about-blue);
+}
+
+.about-pillar--left {
+  border-top-left-radius: clamp(60px, 14vw, 180px);
+}
+
+.about-pillar--right {
+  border-top-right-radius: clamp(60px, 14vw, 180px);
+}
 
 .about-pillar h3 {
   margin: 0 0 0.6rem;
@@ -226,7 +244,10 @@
   color: #000;
 }
 
-.about-makers-all:hover { background: #000; color: #fff; }
+.about-makers-all:hover {
+  background: #000;
+  color: #fff;
+}
 
 .about-makers-status {
   margin: 0 0 var(--space-3);
@@ -242,7 +263,9 @@
   gap: clamp(1rem, 2vw, 2rem);
 }
 
-.about-makers-grid:empty { display: none; }
+.about-makers-grid:empty {
+  display: none;
+}
 
 .maker-card {
   position: relative;
@@ -329,8 +352,14 @@
   inset: 0;
 }
 
-.maker-link:hover { text-decoration: underline; color: var(--about-link); }
-.maker-link:focus-visible { outline: none; }
+.maker-link:hover {
+  text-decoration: underline;
+  color: var(--about-link);
+}
+
+.maker-link:focus-visible {
+  outline: none;
+}
 
 .about-makers-join {
   margin: var(--space-4) 0 0;
@@ -338,18 +367,27 @@
   font-size: 0.95rem;
 }
 
-.about-makers-join a { color: #000; font-weight: 600; }
+.about-makers-join a {
+  color: #000;
+  font-weight: 600;
+}
+
+#site-footer {
+  margin-top: 0;
+}
 
 /* ---------- Tablet and phone ---------- */
 @media (max-width: 960px) {
-  .about-makers-grid { grid-template-columns: repeat(2, 1fr); }
+  .about-makers-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
 @media (max-width: 720px) {
   .about-purpose {
-    display: flex;           
+    display: flex;
     flex-direction: column;
-    gap: 1rem;               
+    gap: 1rem;
   }
 
   .about-mission {
@@ -369,12 +407,25 @@
 }
 
 @media (max-width: 480px) {
-  .about-makers-grid { gap: 0.75rem; }
-  .maker-body { padding: 0.7rem 0.75rem 0.9rem; }
-  .maker-name { font-size: 0.85rem; }
+  .about-makers-grid {
+    gap: 0.75rem;
+  }
+
+  .maker-body {
+    padding: 0.7rem 0.75rem 0.9rem;
+  }
+
+  .maker-name {
+    font-size: 0.85rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .maker-card { transition: none; }
-  .maker-card:hover { transform: none; }
+  .maker-card {
+    transition: none;
+  }
+
+  .maker-card:hover {
+    transform: none;
+  }
 }

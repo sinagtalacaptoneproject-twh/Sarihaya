@@ -12,6 +12,8 @@ import { getCartCount } from "../services/cartService.js";
 import { getPendingCommissionCount } from "../services/commissionService.js";
 import { getNewOrderCount } from "../services/orderService.js";
 import { getUnansweredReviewCount } from "../services/reviewService.js";
+import { validateEmail } from "../utils/validators.js";
+import { subscribeToNewsletter } from "../services/newsletterService.js";
 
 const FONTS_URL =
   "https://fonts.googleapis.com/css2?family=Archivo+Black&family=Poppins:wght@400;500;600;700;800&display=swap";
@@ -171,7 +173,6 @@ export function renderSiteHeader(profile, currentHref = window.location.pathname
   }
   accountWrap.append(accountToggle, accountMenu);
   if (!options.hideAccount) actions.appendChild(accountWrap);
-  actions.appendChild(accountWrap);
 
   controls.append(search, actions);
   top.append(brand, nav, controls);
@@ -253,7 +254,7 @@ export function renderSiteHeader(profile, currentHref = window.location.pathname
 
 // Load the footer styles once, so every page gets them without editing its <head>.
 function ensureFooterStyles() {
-  if (document.getElementById("site-footer-css")) return;
+  if (document.getElementById("site-footer-css") || document.querySelector('link[href$="footer.css"]')) return;
   const link = document.createElement("link");
   link.id = "site-footer-css";
   link.rel = "stylesheet";
@@ -273,6 +274,57 @@ function footerColumn(title, links) {
   });
   column.appendChild(list);
   return column;
+}
+
+// Email signup for the footer. It checks the address and thanks the person.
+function createNewsletterForm() {
+  const form = el("form", { class: "footer-newsletter-form", novalidate: "" });
+  const label = el("label", { class: "visually-hidden", for: "footer-email" }, "Your email address");
+
+  const field = el("div", { class: "footer-newsletter" });
+  const input = el("input", {
+    type: "email",
+    id: "footer-email",
+    name: "email",
+    autocomplete: "email",
+    placeholder: "Your email address",
+    "aria-describedby": "footer-email-message",
+  });
+  const submit = el("button", { type: "submit", "aria-label": "Subscribe to notes from our community" });
+  submit.appendChild(el("span", { "aria-hidden": "true" }, "→"));
+  field.append(input, submit);
+
+  const message = el("p", { id: "footer-email-message", class: "footer-newsletter-message", role: "status" });
+
+  form.append(label, field, message);
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    message.classList.remove("is-error");
+    input.removeAttribute("aria-invalid");
+
+    const email = input.value.trim();
+    const problem = validateEmail(email);
+    if (problem) {
+      message.textContent = problem;
+      message.classList.add("is-error");
+      input.setAttribute("aria-invalid", "true");
+      return;
+    }
+
+    submit.disabled = true;
+    message.textContent = "Signing you up...";
+    const { error } = await subscribeToNewsletter(email);
+    submit.disabled = false;
+
+    if (error) {
+      message.textContent = error;
+      message.classList.add("is-error");
+      return;
+    }
+    message.textContent = "Thank you! We will be in touch.";
+    form.reset();
+  });
+  return form;
 }
 
 // Add the footer at the end of the page (once). profile is null for visitors.
@@ -304,21 +356,29 @@ export function renderSiteFooter(profile = null) {
     ["Shop all", ROUTES.shop],
     ["Meet the artists", ROUTES.artists],
     ["Our story", ROUTES.about],
-    ["Home", ROUTES.home],
+    ["Commissions", ROUTES.artists],
+    ["About us", ROUTES.about],
   ]);
-  const account = footerColumn("Your account", [
-    ["My orders", ROUTES.myOrders],
-    ["Messages", ROUTES.inbox],
-    ["Commission requests", ROUTES.myCommissions],
-    ["Profile", ROUTES.profile],
+  const help = footerColumn("Help", [
+    ["Shipping & returns", ROUTES.about],
+    ["Care guide", ROUTES.about],
+    ["FAQs", ROUTES.about],
+    ["Contact us", ROUTES.about],
   ]);
 
   const note = el("div", { class: "footer-note" });
   note.appendChild(el("h2", { class: "footer-heading" }, "Notes from our community"));
-  note.appendChild(el("p", {}, "Every purchase supports a Filipino artist with a disability. Thank you for buying handmade."));
+  const noteText = el("p");
+  noteText.append("Stories, new work, and quiet ", el("span", { class: "footer-nowrap" }, "inspiration—sent"), " with care.");
+  note.append(noteText, createNewsletterForm());
 
-  inner.append(about, explore, account, note);
-  footer.append(inner, el("p", { class: "footer-copy" }, "© " + new Date().getFullYear() + " " + SITE_NAME));
+  inner.append(about, explore, help, note);
+  const legal = el("div", { class: "footer-copy" });
+  legal.append(
+    el("span", {}, "© " + new Date().getFullYear() + " " + SITE_NAME + ". Made for Tahanang Walang Hagdanan, Inc."),
+    el("span", {}, "Privacy · Terms · Accessibility")
+  );
+  footer.append(inner, legal);
   document.body.appendChild(footer);
 }
 
