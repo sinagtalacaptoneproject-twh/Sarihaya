@@ -52,6 +52,25 @@ export async function getArtistReviews({ artistId, onlyUnanswered = false, from 
   return { reviews: data.slice(0, limit), hasMore: data.length > limit, error: null };
 }
 
+// Average rating and number of reviews across all of an artist's artworks (for the dashboard).
+// Returns { average, count, error }. Reads the 1000 newest ratings, which is plenty for one artist.
+export async function getArtistRatingSummary(artistId) {
+  const { data, error } = await supabase
+    .from("public_reviews")
+    .select("rating")
+    .eq("artist_id", artistId)
+    .order("created_at", { ascending: false })
+    .limit(1000);
+
+  if (error) {
+    console.error("Could not load rating summary:", error.message);
+    return { average: 0, count: 0, error: "Could not load your reviews. Please try again later." };
+  }
+  const count = data.length;
+  const average = count === 0 ? 0 : data.reduce((sum, row) => sum + row.rating, 0) / count;
+  return { average, count, error: null };
+}
+
 // The reviews the logged-in customer already wrote for some purchased items,
 // as an object: { orderItemId: review }. Returns { reviewsByItem, error }.
 export async function getMyReviewsForItems(orderItemIds) {

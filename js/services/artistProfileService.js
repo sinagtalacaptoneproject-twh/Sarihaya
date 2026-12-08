@@ -26,6 +26,27 @@ export async function getMyArtistProfile() {
   return { profile: data, error: null };
 }
 
+// Turn "open for commissions" on or off without touching the rest of the profile
+// (used by the switch on the dashboard). Creates the profile row if the artist has none yet.
+// Returns { error }.
+export async function setOpenForCommission(open) {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { error: "You are not logged in." };
+
+  const { error } = await supabase
+    .from("artist_profiles")
+    .upsert(
+      { artist_id: user.id, open_for_commission: Boolean(open), updated_at: new Date().toISOString() },
+      { onConflict: "artist_id" }
+    );
+
+  if (error) {
+    console.error("Could not change commission availability:", error.message);
+    return { error: "Could not save this change. Please try again." };
+  }
+  return { error: null };
+}
+
 // Save the artist's public profile. Uploads a new photo first if one was chosen.
 // Returns { error }.
 export async function saveMyArtistProfile({
