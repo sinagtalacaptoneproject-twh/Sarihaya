@@ -272,7 +272,8 @@ async function init() {
   document.getElementById("artist-profile").hidden = false;
 
   setupTabs();
-  selectTab("shop"); // the first tab loads straight away; the others load when opened
+  const requestedTab = new URLSearchParams(window.location.search).get("tab");
+  selectTab(TABS.includes(requestedTab) ? requestedTab : "shop"); // open requested tab or default to shop
 }
 
 init();

@@ -6,8 +6,7 @@ import { setupPublicPage } from "../components/pageSetup.js";
 import { createArtworkCard } from "../components/artworkCard.js";
 import { createArtistCard } from "../components/artistCard.js";
 import { getPublishedArtworks, getArtists } from "../services/artworkService.js";
-import { ROLES, ROUTES } from "../config/constants.js";
-import { validateEmail } from "../utils/validators.js";
+import { ROUTES } from "../config/constants.js";
 
 const FEATURED_ARTWORKS = 8;
 const FEATURED_ARTISTS = 4;
@@ -536,7 +535,6 @@ async function init() {
   showFeatured();
   showMakers();
   showCommission();
-  showFooter(profile);
 }
 
 init();
