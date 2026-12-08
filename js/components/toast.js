@@ -5,7 +5,8 @@
 let timer = null;
 
 // showToast("Saved.") or showToast("Added.", { href: "cart.html", linkText: "View cart" })
-export function showToast(message, { href, linkText } = {}) {
+// or with a button: showToast("Removed.", { actionText: "Undo", onAction: () => ... })
+export function showToast(message, { href, linkText, actionText, onAction } = {}) {
   let toast = document.getElementById("toast");
   if (!toast) {
     toast = document.createElement("div");
@@ -23,6 +24,19 @@ export function showToast(message, { href, linkText } = {}) {
     link.href = href;
     link.textContent = linkText;
     toast.append(" ", link);
+  }
+
+  if (actionText && onAction) {
+    const action = document.createElement("button");
+    action.type = "button";
+    action.className = "toast-action";
+    action.textContent = actionText;
+    action.addEventListener("click", () => {
+      toast.classList.remove("is-visible");
+      toast.hidden = true;
+      onAction();
+    });
+    toast.append(" ", action);
   }
 
   toast.hidden = false;
