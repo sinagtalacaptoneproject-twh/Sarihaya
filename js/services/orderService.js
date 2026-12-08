@@ -200,6 +200,27 @@ export async function getNewOrderCount() {
   return count || 0;
 }
 
+// The artist's most recent orders (1000 at most), with only the columns the dashboard needs:
+// used for the sales overview, the orders waiting to be confirmed and the payments to record.
+// Returns { orders, error }.
+export async function getArtistOrderOverview() {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { orders: [], error: "You are not logged in." };
+
+  const { data, error } = await supabase
+    .from("my_orders")
+    .select("id, order_number, buyer_name, status, payment_method, payment_status, total, placed_at")
+    .eq("artist_id", user.id)
+    .order("placed_at", { ascending: false })
+    .limit(1000);
+
+  if (error) {
+    console.error("Could not load order overview:", error.message);
+    return { orders: [], error: "Could not load your sales. Please try again later." };
+  }
+  return { orders: data, error: null };
+}
+
 // ---------- Changing orders (each runs a database function that checks who may do it) ----------
 
 async function runOrderAction(functionName, parameters, fallbackMessage) {

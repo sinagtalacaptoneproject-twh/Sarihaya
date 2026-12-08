@@ -30,11 +30,17 @@
       <a id="add-link" class="btn btn-accent dash-welcome-cta" href="#">Upload New Artwork</a>
     </section>
 
-    <p id="stats-message" class="dash-status" role="status">Loading your artworks...</p>
+    <!-- Shop setup: first artwork and profile details. Hidden once everything is done. -->
+    <section id="setup-section" class="dash-section dash-setup" aria-labelledby="setup-heading" hidden>
+      <h2 id="setup-heading">Finish Setting Up Your Shop</h2>
+      <p id="setup-progress" class="dash-status"></p>
+      <ul id="setup-list" class="dash-setup-list"></ul>
+    </section>
 
     <!-- Artwork totals -->
     <section class="dash-section" aria-labelledby="stats-heading">
       <h2 id="stats-heading">Your Artworks</h2>
+      <p id="stats-message" class="dash-status" role="status">Loading your artworks...</p>
       <ul class="dash-stats">
         <li class="dash-stat">
           <span class="dash-stat-number" id="stat-total">0</span>
@@ -47,6 +53,7 @@
         <li class="dash-stat">
           <span class="dash-stat-number" id="stat-drafts">0</span>
           <span class="dash-stat-label">Drafts <span class="dash-stat-hint">(hidden)</span></span>
+          <a id="drafts-link" class="dash-stat-link" href="#" hidden>Publish a draft</a>
         </li>
       </ul>
     </section>
@@ -65,6 +72,15 @@
           </a>
         </li>
         <li>
+          <a id="task-commissions" class="dash-task" href="#">
+            <span class="dash-task-count" id="task-commissions-count">0</span>
+            <span class="dash-task-body">
+              <span class="dash-task-title">Commission requests</span>
+              <span class="dash-task-note" id="task-commissions-note">Checking...</span>
+            </span>
+          </a>
+        </li>
+        <li>
           <a id="task-reviews" class="dash-task" href="#">
             <span class="dash-task-count" id="task-reviews-count">0</span>
             <span class="dash-task-body">
@@ -74,33 +90,112 @@
           </a>
         </li>
         <li>
-          <a id="task-commissions" class="dash-task" href="#">
-            <span class="dash-task-count" id="task-commissions-count">0</span>
+          <a id="task-messages" class="dash-task" href="#">
+            <span class="dash-task-count" id="task-messages-count">0</span>
             <span class="dash-task-body">
-              <span class="dash-task-title">Commission requests</span>
-              <span class="dash-task-note" id="task-commissions-note">Checking...</span>
+              <span class="dash-task-title">Unread messages</span>
+              <span class="dash-task-note" id="task-messages-note">Checking...</span>
             </span>
           </a>
         </li>
       </ul>
     </section>
 
-    <div class="dash-columns">
-      <!-- Stock alerts -->
-      <section class="dash-section dash-alerts" aria-labelledby="alerts-heading">
-        <h2 id="alerts-heading">Stock Alerts</h2>
-        <p id="alerts-message" class="dash-status" role="status">Checking your stock...</p>
-        <ul id="alerts-list" class="dash-alert-list"></ul>
-      </section>
-
-      <!-- Shortcuts -->
-      <aside class="dash-section dash-shortcuts" aria-labelledby="shortcuts-heading">
-        <h2 id="shortcuts-heading">Shortcuts</h2>
-        <ul class="dash-shortcut-list">
-          <li><a id="my-artworks-link" class="dash-shortcut" href="#">Manage My Artworks</a></li>
-          <li><a id="messages-link" class="dash-shortcut" href="#">Messages</a></li>
-          <li><a id="edit-profile-link" class="dash-shortcut" href="#">Edit My Public Profile</a></li>
+    <!-- Sales overview -->
+    <section class="dash-section" aria-labelledby="sales-heading">
+      <h2 id="sales-heading">Sales Overview</h2>
+      <p id="sales-message" class="dash-status" role="status">Loading your sales...</p>
+      <div id="sales-body" hidden>
+        <ul class="dash-stats">
+          <li class="dash-stat">
+            <span class="dash-stat-number dash-money" id="sales-month">₱0.00</span>
+            <span class="dash-stat-label">Sales this month <span class="dash-stat-hint"
+                id="sales-month-orders"></span></span>
+          </li>
+          <li class="dash-stat">
+            <span class="dash-stat-number dash-money" id="sales-earned">₱0.00</span>
+            <span class="dash-stat-label">Payments received <span class="dash-stat-hint">(marked as paid)</span></span>
+          </li>
+          <li class="dash-stat">
+            <span class="dash-stat-number dash-money" id="sales-awaiting">₱0.00</span>
+            <span class="dash-stat-label">Waiting for payment <span class="dash-stat-hint">(not yet marked as
+                paid)</span></span>
+          </li>
         </ul>
+
+        <h3 id="chart-heading" class="dash-subheading">Sales in the last 6 months</h3>
+        <ol id="sales-chart" class="dash-chart" aria-labelledby="chart-heading"></ol>
+        <p class="dash-footnote">Totals include shipping fees. Cancelled orders are not counted.</p>
+      </div>
+    </section>
+
+    <div class="dash-columns">
+      <!-- Main column: things to do -->
+      <div class="dash-main">
+        <p id="action-message" class="dash-status dash-action-message" role="status"></p>
+
+        <section class="dash-section" aria-labelledby="confirm-heading">
+          <h2 id="confirm-heading">Orders to Confirm</h2>
+          <p id="confirm-message" class="dash-status" role="status">Checking your orders...</p>
+          <ul id="confirm-list" class="dash-row-list"></ul>
+        </section>
+
+        <section class="dash-section" aria-labelledby="record-heading">
+          <h2 id="record-heading">Payments to Record</h2>
+          <p id="record-message" class="dash-status" role="status">Checking your payments...</p>
+          <ul id="record-list" class="dash-row-list"></ul>
+        </section>
+
+        <!-- Stock alerts -->
+        <section class="dash-section dash-alerts" aria-labelledby="alerts-heading">
+          <h2 id="alerts-heading">Stock Alerts</h2>
+          <p id="alerts-message" class="dash-status" role="status">Checking your stock...</p>
+          <ul id="alerts-list" class="dash-alert-list"></ul>
+        </section>
+      </div>
+
+      <!-- Side column: reputation and shortcuts -->
+      <aside class="dash-side" aria-label="Commissions, reviews and shortcuts">
+        <section class="dash-section" aria-labelledby="commission-heading">
+          <h2 id="commission-heading">Commissions</h2>
+          <div class="dash-card">
+            <label class="dash-switch" for="commission-switch">
+              <input type="checkbox" id="commission-switch" role="switch" disabled />
+              <span class="dash-switch-track" aria-hidden="true"></span>
+              <span class="dash-switch-text">Open for commissions</span>
+            </label>
+            <p id="commission-note" class="dash-card-note">Loading...</p>
+          </div>
+        </section>
+
+        <section class="dash-section" aria-labelledby="reviews-heading">
+          <h2 id="reviews-heading">Your Reviews</h2>
+          <div class="dash-card">
+            <p id="reviews-message" class="dash-status" role="status">Loading your reviews...</p>
+            <div id="reviews-body" hidden>
+              <p class="dash-rating">
+                <span class="dash-rating-number" id="rating-number">0.0</span>
+                <span class="dash-rating-stars" id="rating-stars" aria-hidden="true"></span>
+              </p>
+              <p class="dash-card-note" id="rating-count"></p>
+              <div id="latest-review" class="dash-latest-review" hidden>
+                <p class="dash-latest-title">Latest review waiting for your reply</p>
+                <p class="dash-latest-text" id="latest-review-text"></p>
+                <p class="dash-latest-meta" id="latest-review-meta"></p>
+                <a id="latest-review-link" class="btn btn-secondary dash-small-btn" href="#">Reply</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="dash-section" aria-labelledby="shortcuts-heading">
+          <h2 id="shortcuts-heading">Shortcuts</h2>
+          <ul class="dash-shortcut-list">
+            <li><a id="my-artworks-link" class="dash-shortcut" href="#">Manage My Artworks</a></li>
+            <li><a id="orders-link" class="dash-shortcut" href="#">All Orders</a></li>
+            <li><a id="edit-profile-link" class="dash-shortcut" href="#">Edit My Public Profile</a></li>
+          </ul>
+        </section>
       </aside>
     </div>
   </main>
