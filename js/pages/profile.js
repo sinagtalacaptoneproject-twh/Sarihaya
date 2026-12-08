@@ -1,12 +1,17 @@
 // ============================================================
-// Profile page: the logged-in user customizes their OWN profile
-// (photo, name, about me, location, phone, interests) and display settings.
+// Profile page: a phone-style account hub.
+// The user sees their photo and name, a purchases summary and a menu. Personal details, text size and privacy
+// open as sheets. The form logic (validation, saving, photo upload) is the same as before.
 // ============================================================
 import { setupPage } from "../components/pageSetup.js";
 import { isSafeImageUrl } from "../components/artworkCard.js";
 import { updateMyName } from "../services/profileService.js";
 import { getMyUserProfile, saveMyUserProfile } from "../services/userProfileService.js";
 import { getMyLatestApplication } from "../services/sellerApplicationService.js";
+import { getMyOrderCounts } from "../services/orderService.js";
+import { setupLogoutButton } from "../components/logoutButton.js";
+import { showToast } from "../components/toast.js";
+import { savedCount } from "../utils/wishlist.js";
 import {
   validateFullName,
   validateLocation,
@@ -16,7 +21,7 @@ import {
   validateOptionalImageFile,
 } from "../utils/validators.js";
 import { TEXT_SIZES, getTextSize, saveTextSize } from "../utils/preferences.js";
-import { ROLES, ROUTES } from "../config/constants.js";
+import { ROLES, ROUTES, SITE_NAME, ORDER_TABS } from "../config/constants.js";
 
 const form = document.getElementById("profile-form");
 const saveButton = document.getElementById("save-button");
@@ -48,15 +53,34 @@ function showFieldError(field, message) {
   if (message) field.input.setAttribute("aria-invalid", "true");
 }
 
-// Show the current photo (or the "no photo" text).
+// Show the current photo (or the gold silhouette) in the sheet AND in the page header.
 function showAvatar(url) {
-  const image = document.getElementById("current-avatar");
   const hasPhoto = isSafeImageUrl(url);
-  if (hasPhoto) image.src = url;
-  image.hidden = !hasPhoto;
-  document.getElementById("no-avatar").hidden = hasPhoto;
+  [["current-avatar", "no-avatar"], ["hero-avatar", "hero-silhouette"]].forEach(([imageId, emptyId]) => {
+    const image = document.getElementById(imageId);
+    if (hasPhoto) image.src = url;
+    image.hidden = !hasPhoto;
+    document.getElementById(emptyId).style.display = hasPhoto ? "none" : "";
+  });
   document.getElementById("remove-avatar-row").hidden = !hasPhoto;
   removeAvatarInput.checked = false;
+}
+
+// Small "Quezon City" and favorite-style tags under the name (only the user sees them).
+function showMeta(details) {
+  const list = document.getElementById("hero-meta");
+  list.replaceChildren();
+  const add = (text, className) => {
+    const item = document.createElement("li");
+    item.textContent = text;
+    if (className) item.className = className;
+    list.appendChild(item);
+  };
+  if (details && details.location) add(details.location, "is-place");
+  if (details && details.interests) {
+    details.interests.split(",").map((text) => text.trim()).filter(Boolean).slice(0, 4).forEach((text) => add(text));
+  }
+  list.hidden = list.children.length === 0;
 }
 
 // Fill the form with the saved personal details.
@@ -68,6 +92,7 @@ async function loadDetails() {
   }
   if (!details) {
     showAvatar(null);
+    showMeta(null);
     return;
   }
   fields.location.input.value = details.location || "";
@@ -75,6 +100,7 @@ async function loadDetails() {
   fields.interests.input.value = details.interests || "";
   fields.bio.input.value = details.bio || "";
   showAvatar(details.avatar_url);
+  showMeta(details);
 }
 
 async function handleSave(event) {
@@ -125,82 +151,226 @@ async function handleSave(event) {
   }
 
   fields.avatar.input.value = ""; // clear the file chooser
-  formSuccess.textContent = "Your profile was updated.";
+  document.getElementById("profile-name").textContent = values.fullName;
   await loadDetails(); // refresh so a new photo shows
+  closeDialog(document.getElementById("personal-dialog"));
+  showToast("Your profile was updated.");
 }
 
-// Fill the text size dropdown and save changes on this device.
+// ---------- Sheets (dialogs) ----------
+function openDialog(dialog) {
+  if (typeof dialog.showModal === "function") dialog.showModal();
+  else dialog.setAttribute("open", "");
+}
+
+function closeDialog(dialog) {
+  if (typeof dialog.close === "function") dialog.close();
+  else dialog.removeAttribute("open");
+}
+
+function setupDialogs() {
+  document.querySelectorAll("[data-open]").forEach((button) => {
+    button.addEventListener("click", () => openDialog(document.getElementById(button.dataset.open)));
+  });
+  document.querySelectorAll("dialog.pf-sheet").forEach((dialog) => {
+    dialog.querySelectorAll("[data-close]").forEach((button) => {
+      button.addEventListener("click", () => closeDialog(dialog));
+    });
+    // Tapping the dark area outside the sheet closes it
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) closeDialog(dialog);
+    });
+  });
+}
+
+// Phone app bar: back button and the small quick-links menu.
+function setupAppBar() {
+  document.getElementById("back-button").addEventListener("click", () => {
+    if (window.history.length > 1) window.history.back();
+    else window.location.href = ROUTES.home;
+  });
+
+  const toggle = document.getElementById("app-menu-toggle");
+  const menu = document.getElementById("app-menu");
+  function setOpen(open) {
+    menu.hidden = !open;
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+  }
+  toggle.addEventListener("click", () => setOpen(menu.hidden));
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !menu.hidden) {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+}
+
+// Show the chosen photo right away in the sheet (it is only saved when the user taps Save Changes).
+function setupAvatarPreview() {
+  const input = fields.avatar.input;
+  let previewUrl = null;
+  input.addEventListener("change", () => {
+    const file = input.files[0];
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = null;
+    if (!file || !file.type.startsWith("image/")) return;
+    previewUrl = URL.createObjectURL(file);
+    const image = document.getElementById("current-avatar");
+    image.src = previewUrl;
+    image.hidden = false;
+    document.getElementById("no-avatar").style.display = "none";
+    removeAvatarInput.checked = false;
+  });
+}
+
+// ---------- Text size (saved on this device) ----------
+const SIZE_SAMPLES = { normal: "1.05rem", large: "1.4rem", xlarge: "1.8rem" };
+
 function setupTextSize() {
-  const select = document.getElementById("text-size");
-  TEXT_SIZES.forEach((size) => {
-    const option = document.createElement("option");
-    option.value = size.value;
-    option.textContent = size.label;
-    select.appendChild(option);
-  });
-  select.value = getTextSize();
+  const group = document.getElementById("text-size-options");
+  const note = document.getElementById("text-size-note");
+  const current = document.getElementById("text-size-current");
+  const saved = getTextSize();
 
-  select.addEventListener("change", () => {
-    saveTextSize(select.value);
-    document.getElementById("text-size-note").textContent = "Text size saved on this device.";
+  const showCurrent = (value) => {
+    const match = TEXT_SIZES.find((size) => size.value === value);
+    current.textContent = match ? match.label : "Normal";
+  };
+
+  TEXT_SIZES.forEach((size) => {
+    const label = document.createElement("label");
+    label.className = "pf-size";
+
+    const input = document.createElement("input");
+    input.type = "radio";
+    input.name = "text-size";
+    input.value = size.value;
+    input.checked = size.value === saved;
+
+    const sample = document.createElement("span");
+    sample.className = "pf-size-sample";
+    sample.setAttribute("aria-hidden", "true");
+    sample.style.fontSize = SIZE_SAMPLES[size.value] || "1.05rem";
+    sample.textContent = "Aa";
+
+    const name = document.createElement("span");
+    name.className = "pf-size-name";
+    name.textContent = size.label;
+
+    const percent = document.createElement("span");
+    percent.className = "pf-size-pct";
+    percent.textContent = size.percent;
+
+    const tick = document.createElement("span");
+    tick.className = "pf-size-tick";
+    tick.setAttribute("aria-hidden", "true");
+    tick.textContent = "✓";
+
+    label.append(input, sample, name, percent, tick);
+    group.appendChild(label);
+
+    input.addEventListener("change", () => {
+      saveTextSize(size.value);
+      showCurrent(size.value);
+      note.textContent = "Text size saved on this device.";
+    });
+  });
+  showCurrent(saved);
+}
+
+// ---------- Role-based menu ----------
+const ROLE_LABELS = {
+  [ROLES.BUYER]: "Customer account",
+  [ROLES.ARTIST]: "Artist account",
+  [ROLES.ADMIN]: "Admin account",
+};
+
+// Every element with data-roles="buyer artist" is shown only to those roles.
+function applyRoles(role) {
+  document.querySelectorAll("[data-roles]").forEach((element) => {
+    element.hidden = !element.dataset.roles.split(" ").includes(role);
   });
 }
 
-// Show the "Become a Seller" option, or the status of the user's application.
-async function showSellerSection(profile) {
-  if (profile.role === ROLES.ADMIN) return; // admins review applications, they do not sell
+// The "Become a Seller" row changes with the user's application status.
+async function showSellerRow(profile) {
+  if (profile.role !== ROLES.BUYER) return; // artists use My Studio, admins review applications
 
-  const section = document.getElementById("seller-section");
+  const title = document.getElementById("seller-title");
   const text = document.getElementById("seller-text");
   const link = document.getElementById("seller-link");
-  section.hidden = false;
+  const pill = document.getElementById("seller-pill");
+  link.href = ROUTES.sellerApply;
 
-  // Approved sellers
-  if (profile.role === ROLES.ARTIST) {
-    text.textContent = "You are an approved seller.";
-    link.href = ROUTES.artistDashboard;
-    link.textContent = "Go to Artist Dashboard";
-    link.hidden = false;
-    document.getElementById("portfolio-link").href = ROUTES.artistEditProfile;
-    document.getElementById("portfolio-row").hidden = false;
-    return;
-  }
-
-  // Regular accounts: check for an application
   const { application, error } = await getMyLatestApplication();
-  if (error) {
-    text.textContent = error;
-    return;
-  }
+  if (error) return; // keep the default "Become a Seller" text
 
   if (application && application.status === "pending") {
-    text.textContent = "Your seller application is being reviewed by an administrator.";
-    link.href = ROUTES.sellerApply;
-    link.textContent = "View application status";
+    title.textContent = "Seller Application";
+    text.textContent = "An administrator is reviewing your application.";
+    pill.textContent = "In review";
+    pill.dataset.tone = "wait";
+    pill.hidden = false;
   } else if (application && application.status === "rejected") {
-    text.textContent = "Your last seller application was not approved. Reason: " + (application.review_note || "none given") + ".";
-    link.href = ROUTES.sellerApply;
-    link.textContent = "Apply again";
-  } else {
-    text.textContent = "Are you a Filipino artist with a disability? Apply to sell your artworks on Sarihaya. We verify every seller, and an administrator reviews each application.";
-    link.href = ROUTES.sellerApply;
-    link.textContent = "Become a Seller";
+    title.textContent = "Seller Application";
+    text.textContent = "Not approved. Reason: " + (application.review_note || "none given") + ". You can apply again.";
+    pill.textContent = "Not approved";
+    pill.dataset.tone = "no";
+    pill.hidden = false;
   }
-  link.hidden = false;
+}
+
+// The three numbers in the black "My Purchases" card.
+async function showPurchaseCounts() {
+  const groups = {};
+  ORDER_TABS.forEach((tab) => {
+    if (tab.value === "pending") groups.pending = tab.statuses;
+    if (tab.value === "to-receive") groups.toReceive = tab.statuses;
+    if (tab.value === "to-review") groups.toReview = tab.statuses;
+  });
+  const { counts } = await getMyOrderCounts(groups);
+
+  [
+    ["pending", "count-pending", "Pending"],
+    ["toReceive", "count-to-receive", "To receive"],
+    ["toReview", "count-to-review", "To review"],
+  ].forEach(([key, id, label]) => {
+    const count = counts[key] || 0;
+    document.getElementById(id).textContent = String(count).padStart(2, "0");
+    document.getElementById(id + "-sr").textContent = ": " + count;
+    document.getElementById(id.replace("count-", "tile-")).setAttribute("aria-label", label + ": " + count);
+  });
 }
 
 async function init() {
   const profile = await setupPage([ROLES.BUYER, ROLES.ARTIST, ROLES.ADMIN]);
   if (!profile) return;
 
+  // Page header
+  document.getElementById("profile-name").textContent = profile.full_name || profile.email;
+  document.getElementById("profile-role").textContent = ROLE_LABELS[profile.role] || "Account";
   document.getElementById("profile-email").textContent = profile.email;
-  document.getElementById("profile-role").textContent = profile.role;
+  document.querySelectorAll(".pf-site-name").forEach((element) => { element.textContent = SITE_NAME; });
   fields.fullName.input.value = profile.full_name || "";
 
+  const saved = savedCount();
+  if (saved > 0) document.getElementById("favorites-sub").textContent = saved + " saved on this device";
+
+  applyRoles(profile.role);
+  setupDialogs();
+  setupAppBar();
+  setupAvatarPreview();
   setupTextSize();
+  setupLogoutButton("profile-logout");
   form.addEventListener("submit", handleSave);
-  await loadDetails();
-  await showSellerSection(profile);
+
+  // These can load after the page is already showing
+  await Promise.all([
+    loadDetails(),
+    showSellerRow(profile),
+    profile.role === ROLES.ADMIN ? Promise.resolve() : showPurchaseCounts(),
+  ]);
 }
 
 init();

@@ -2,44 +2,347 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>My Profile | Sarihaya</title>
   <link rel="stylesheet" href="../css/variable.css" />
   <link rel="stylesheet" href="../css/base.css" />
   <link rel="stylesheet" href="../css/components/forms.css" />
   <link rel="stylesheet" href="../css/components/navbar.css" />
-  <link rel="stylesheet" href="../css/pages/shop.css" />
+  <link rel="stylesheet" href="../css/pages/profile.css" />
 </head>
-<body>
+<body class="pf-page">
+  <!-- Icon set (stroke icons, same style as the header icons) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+      <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0z" fill="currentColor"/></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 2.5a6.5 6.5 0 0 0-6.5 6.5c0 4.6 6.5 12.5 6.5 12.5S18.5 13.6 18.5 9A6.5 6.5 0 0 0 12 2.5z" fill="currentColor"/><circle cx="12" cy="9" r="2.4" fill="#ffc21a"/></symbol>
+      <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6.5 3h11a1 1 0 0 1 1 1v17l-6.5-4.2L5.5 21V4a1 1 0 0 1 1-1z" fill="currentColor"/></symbol>
+      <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20l1-4.5L16.8 3.7a1.6 1.6 0 0 1 2.3 0l1.2 1.2a1.6 1.6 0 0 1 0 2.3L8.5 19z" fill="currentColor"/></symbol>
+      <symbol id="i-review" viewBox="0 0 24 24"><path d="M6 3h9l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" fill="currentColor"/><path d="M8.5 11h7M8.5 14.5h7M8.5 18h4" stroke="#ffc21a" stroke-width="1.6" stroke-linecap="round"/></symbol>
+      <symbol id="i-store" viewBox="0 0 24 24"><path d="M3.5 9.5L5 4h14l1.5 5.5z" fill="currentColor"/><path d="M4.5 11h15v9.5h-15z" fill="currentColor"/><path d="M10 20.5V15h4v5.5" fill="#ffc21a"/></symbol>
+      <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 4.5h16a1 1 0 0 1 1 1V16a1 1 0 0 1-1 1H10l-4.5 3.5V17H4a1 1 0 0 1-1-1V5.5a1 1 0 0 1 1-1z" fill="currentColor"/></symbol>
+      <symbol id="i-bell" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3.5h16L18 13V9a6 6 0 0 0-6-6z" fill="currentColor"/><path d="M9.8 19a2.4 2.4 0 0 0 4.4 0z" fill="currentColor"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10.5" rx="2" fill="currentColor"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="15.7" r="1.5" fill="#ffc21a"/></symbol>
+      <symbol id="i-access" viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="2.3" fill="currentColor"/><path d="M5 8.5h14v2.4l-5 .9v3l2 5.4-2.3.9L12 16.6l-1.7 4.5-2.3-.9 2-5.4v-3l-5-.9z" fill="currentColor"/></symbol>
+      <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="currentColor"/><path d="M9.4 9.4a2.7 2.7 0 1 1 3.8 2.5c-.8.4-1.2.9-1.2 1.8" fill="none" stroke="#ffc21a" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17" r="1.2" fill="#ffc21a"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="currentColor"/><circle cx="12" cy="7.6" r="1.3" fill="#ffc21a"/><path d="M12 11v6" stroke="#ffc21a" stroke-width="2.2" stroke-linecap="round"/></symbol>
+      <symbol id="i-dash" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7.5" height="9" rx="1.5" fill="currentColor"/><rect x="13" y="3.5" width="7.5" height="5" rx="1.5" fill="currentColor"/><rect x="13" y="10.5" width="7.5" height="10" rx="1.5" fill="currentColor"/><rect x="3.5" y="14.5" width="7.5" height="6" rx="1.5" fill="currentColor"/></symbol>
+      <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.4-2.1-.6-1.1 0-2.4 1.3-2.4H17a4 4 0 0 0 4-4C21 6.8 17 3 12 3z" fill="currentColor"/><circle cx="7.5" cy="11" r="1.4" fill="#fff"/><circle cx="10.5" cy="7.2" r="1.4" fill="#fff"/><circle cx="15.2" cy="7.8" r="1.4" fill="#fff"/></symbol>
+      <symbol id="i-home" viewBox="0 0 24 24"><path d="M12 3.2l8.5 7.3V20a1 1 0 0 1-1 1h-5v-6h-5v6h-5a1 1 0 0 1-1-1v-9.5z" fill="currentColor"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+      <symbol id="i-cart" viewBox="0 0 24 24"><path d="M2.5 3.5h2.7l2.2 11.2a1.5 1.5 0 0 0 1.5 1.2h9.3a1.5 1.5 0 0 0 1.4-1.1l1.7-6.8H6.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="20" r="1.5" fill="currentColor"/><circle cx="18" cy="20" r="1.5" fill="currentColor"/></symbol>
+      <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3H6.5a.5.5 0 0 0 0 1H20a1 1 0 0 1 1 1v8a2 2 0 0 1-2 2H6.5A2.5 2.5 0 0 1 4 17.5z" fill="currentColor"/><circle cx="16.5" cy="14" r="1.4" fill="#111827"/></symbol>
+      <symbol id="i-truck" viewBox="0 0 24 24"><path d="M2 6.5A1.5 1.5 0 0 1 3.5 5H14v10H2z" fill="currentColor"/><path d="M15.5 8.5H19l3 3.5v3h-6.5z" fill="currentColor"/><circle cx="7" cy="17.5" r="2.2" fill="currentColor" stroke="#111827" stroke-width="1.5"/><circle cx="18" cy="17.5" r="2.2" fill="currentColor" stroke="#111827" stroke-width="1.5"/></symbol>
+      <symbol id="i-box" viewBox="0 0 24 24"><path d="M12 2.5l8.5 4.2v10.6L12 21.5l-8.5-4.2V6.7z" fill="currentColor"/><path d="M3.8 6.9L12 11l8.2-4.1M12 11v10.2" fill="none" stroke="#111827" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 4.6l8.2 4.2" stroke="#111827" stroke-width="1.5"/></symbol>
+      <symbol id="i-people" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+      <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l1.6-2.5h6.8L17 8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" fill="currentColor"/><circle cx="12" cy="13.5" r="3.4" fill="#111827" stroke="#fff" stroke-width="1.4"/></symbol>
+    </defs>
+  </svg>
+
   <a class="skip-link" href="#main">Skip to main content</a>
 
+  <!-- Desktop header (drawn by the site script). Phones use the app bar and tab bar below instead. -->
   <header id="site-header" class="site-header"></header>
 
+  <!-- ============ Phone app bar ============ -->
+  <div class="pf-appbar">
+    <div class="pf-appbar-row">
+      <button type="button" class="pf-icon-btn" id="back-button" aria-label="Go back">
+        <svg width="26" height="26" aria-hidden="true"><use href="#i-back"/></svg>
+      </button>
+      <a class="pf-appbar-logo" href="home.html" aria-label="Sarihaya home">
+        <img src="../assets/images/logo2.svg" alt="" />
+      </a>
+      <button type="button" class="pf-icon-btn" id="app-menu-toggle" aria-expanded="false" aria-controls="app-menu" aria-label="Open menu">
+        <svg width="26" height="26" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+    <nav id="app-menu" class="pf-appmenu" aria-label="Quick links" hidden>
+      <a href="home.html">Home</a>
+      <a href="shop/products.html">Discover</a>
+      <a href="artists.html">Artists</a>
+      <a href="messages/inbox.html">Messages</a>
+      <a href="shop/cart.html">Cart</a>
+      <a href="about.html">About</a>
+    </nav>
+  </div>
+
   <!-- Hidden until the login/role check passes -->
-  <main id="main" class="container" hidden>
-    <h1>My Profile</h1>
-    <p>Email: <strong id="profile-email"></strong></p>
-    <p>Account type: <strong id="profile-role"></strong></p>
+  <main id="main" class="pf" hidden>
+    <h1 class="visually-hidden">My Profile</h1>
 
-    <section aria-labelledby="customize-heading">
-      <h2 id="customize-heading">Customize your profile</h2>
-      <p>Only you can see your about me, location, phone number and favorite art styles.
-         People you message can see your name and profile photo.</p>
+    <div class="pf-layout">
+      <div class="pf-side">
+        <!-- ============ Hero: weave, rays, photo, name ============ -->
+        <section class="pf-hero" aria-label="Your account">
+          <div class="pf-avatar-wrap">
+            <span class="pf-rays" aria-hidden="true"></span>
+            <div class="pf-avatar">
+              <img id="hero-avatar" class="pf-avatar-img" alt="Your profile photo" hidden />
+              <svg id="hero-silhouette" class="pf-silhouette" viewBox="0 0 100 100" role="img" aria-label="No profile photo yet">
+                <defs>
+                  <linearGradient id="gold-fill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#ffd24d"/><stop offset="1" stop-color="#f2a900"/>
+                  </linearGradient>
+                </defs>
+                <circle cx="50" cy="34" r="17" fill="url(#gold-fill)"/>
+                <path d="M16 92c0-19 14-31 34-31s34 12 34 31z" fill="url(#gold-fill)"/>
+              </svg>
+            </div>
+            <button type="button" class="pf-avatar-edit" data-open="personal-dialog" aria-label="Change profile photo">
+              <svg width="20" height="20" aria-hidden="true"><use href="#i-camera"/></svg>
+            </button>
+          </div>
 
-      <form id="profile-form" novalidate>
-        <div class="field">
-          <p>Current profile photo:</p>
-          <img id="current-avatar" class="profile-avatar" alt="Your current profile photo" hidden />
-          <p id="no-avatar">No profile photo yet.</p>
-          <label for="avatar">Choose a new photo (JPG, PNG or WebP, up to 5 MB)</label>
-          <input type="file" id="avatar" name="avatar" accept="image/jpeg,image/png,image/webp" aria-describedby="avatar-error" />
+          <p class="pf-name" id="profile-name"></p>
+          <p class="pf-role" id="profile-role"></p>
+          <p class="pf-email" id="profile-email"></p>
+
+          <ul class="pf-meta" id="hero-meta" hidden></ul>
+        </section>
+
+        <!-- ============ My purchases ============ -->
+        <section class="pf-purchases" id="purchases" data-roles="buyer artist" aria-labelledby="purchases-heading">
+          <div class="pf-purchases-head">
+            <h2 id="purchases-heading">My Purchases</h2>
+            <a class="pf-viewall" href="shop/orders.html">View all <span aria-hidden="true">&rarr;</span></a>
+          </div>
+          <ul class="pf-tiles">
+            <li>
+              <a class="pf-tile" href="shop/orders.html?tab=pending" id="tile-pending">
+                <svg width="40" height="40" aria-hidden="true"><use href="#i-wallet"/></svg>
+                <span class="pf-tile-count" id="count-pending" aria-hidden="true">&ndash;</span>
+                <span class="pf-tile-label">Pending</span>
+                <span class="visually-hidden" id="count-pending-sr"></span>
+              </a>
+            </li>
+            <li>
+              <a class="pf-tile" href="shop/orders.html?tab=to-receive" id="tile-to-receive">
+                <svg width="40" height="40" aria-hidden="true"><use href="#i-truck"/></svg>
+                <span class="pf-tile-count" id="count-to-receive" aria-hidden="true">&ndash;</span>
+                <span class="pf-tile-label">To receive</span>
+                <span class="visually-hidden" id="count-to-receive-sr"></span>
+              </a>
+            </li>
+            <li>
+              <a class="pf-tile" href="shop/orders.html?tab=to-review" id="tile-to-review">
+                <svg width="40" height="40" aria-hidden="true"><use href="#i-box"/></svg>
+                <span class="pf-tile-count" id="count-to-review" aria-hidden="true">&ndash;</span>
+                <span class="pf-tile-label">To review</span>
+                <span class="visually-hidden" id="count-to-review-sr"></span>
+              </a>
+            </li>
+          </ul>
+        </section>
+      </div>
+
+      <div class="pf-menus">
+        <!-- ============ My account ============ -->
+        <section class="pf-group" data-roles="buyer artist" aria-labelledby="account-heading">
+          <h2 class="pf-group-title" id="account-heading">My Account</h2>
+          <ul class="pf-list">
+            <li>
+              <button type="button" class="pf-row" data-open="personal-dialog">
+                <span class="pf-chip"><svg width="22" height="22" aria-hidden="true"><use href="#i-user"/></svg></span>
+                <span class="pf-row-text"><span class="pf-row-title">Personal Information</span><span class="pf-row-sub">Manage your name and contact details</span></span>
+                <svg class="pf-chev" width="22" height="22" aria-hidden="true"><use href="#i-chev"/></svg>
+              </button>
+            </li>
+            <li>
+              <div class="pf-row is-soon">
+                <span class="pf-chip"><svg width="22" height="22" aria-hidden="true"><use href="#i-pin"/></svg></span>
+                <span class="pf-row-text"><span class="pf-row-title">My Addresses</span><span class="pf-row-sub">Manage shipping and delivery addresses</span></span>
+                <span class="pf-pill">Coming soon</span>
+              </div>
+            </li>
+            <li>
+              <div class="pf-row is-soon">
+                <span class="pf-chip"><svg width="22" height="22" aria-hidden="true"><use href="#i-bookmark"/></svg></span>
+                <span class="pf-row-text"><span class="pf-row-title">My Favorites</span><span class="pf-row-sub" id="favorites-sub">View your saved creations</span></span>
+                <span class="pf-pill">Coming soon</span>
+              </div>
+            </li>
+            <li>
+              <a class="pf-row" href="messages/inbox.html">
+                <span class="pf-chip"><svg width="22" height="22" aria-hidden="true"><use href="#i-chat"/></svg></span>
+                <span class="pf-row-text"><span class="pf-row-title">Messages</span><span class="pf-row-sub">Chat with artists about your orders</span></span>
+                <svg class="pf-chev" width="22" height="22" aria-hidden="true"><use href="#i-chev"/></svg>
+              </a>
+            </li>
+            <li>
+              <a class="pf-row" href="commissions/my-requests.html">
+                <span class="pf-chip"><svg width="22" height="22" aria-hidden="true"><use href="#i-pencil"/></svg></span>
+                <span class="pf-row-text"><span class="pf-row-title">My Commission Requests</span><span class="pf-row-sub">Track your custom artwork requests</span></span>
+                <svg class="pf-chev" width="22" height="22" aria-hidden="true"><use href="#i-chev"/></svg>
+              </a>
+            </li>
+            <li>
+              <a class="pf-row" href="shop/orders.html?tab=to-review">
+                <span class="pf-chip"><svg width="22" height="22" aria-hidden="true"><use href="#i-review"/></svg></span>
+                <span class="pf-row-text"><span class="pf-row-title">My Reviews</span><span class="pf-row-sub">Rate and review what you received</span></span>
+                <svg class="pf-chev" width="22" height="22" aria-hidden="true"><use href="#i-chev"/></svg>
+              </a>
+            </li>
+            <!-- Buyers only; the script fills in the text for each application status -->
+            <li id="seller-item" data-roles="buyer">
+              <a class="pf-row" id="seller-link" href="seller/apply.html">
+                <span class="pf-chip"><svg width="22" height="22" aria-hidden="true"><use href="#i-store"/></svg></span>
+                <span class="pf-row-text"><span class="pf-row-title" id="seller-title">Become a Seller</span><span class="pf-row-sub" id="seller-text">Apply to showcase and sell your creations on Sarihaya.</span></span>
+                <span class="pf-pill pf-pill--status" id="seller-pill" hidden></span>
+                <svg class="pf-chev" width="22" height="22" aria-hidden="true"><use href="#i-chev"/></svg>
+              </a>
+            </li>
+          </ul>
+        </section>
+
+        <!-- ============ Artists: studio ============ -->
+        <section class="pf-group" data-roles="artist" aria-labelledby="studio-heading" hidden>
+          <h2 class="pf-group-title" id="studio-heading">My Studio</h2>
+          <ul class="pf-list">
+            <li>
+              <a class="pf-row" href="artist/dashboard.html">
+                <span class="pf-chip"><svg width="22" height="22" aria-hidden="true"><use href="#i-dash"/></svg></span>
+                <span class="pf-row-text"><span class="pf-row-title">Artist Dashboard</span><span class="pf-row-sub">Orders, stock and commission requests</span></span>
+                <svg class="pf-chev" width="22" height="22" aria-hidden="true"><use href="#i-chev"/></svg>
+              </a>
+            </li>
+            <li>
+              <a class="pf-row" href="artist/profile.html" id="portfolio-link">
+                <span class="pf-chip"><svg width="22" height="22" aria-hidden="true"><use href="#i-palette"/></svg></span>
+                <span class="pf-row-text"><span class="pf-row-title">Public Artist Profile</span><span class="pf-row-sub">Edit your portfolio and story</span></span>
+                <svg class="pf-chev" width="22" height="22" aria-hidden="true"><use href="#i-chev"/></svg>
+              </a>
+            </li>
+          </ul>
+        </section>
+
+        <!-- ============ Admins ============ -->
+        <section class="pf-group" data-roles="admin" aria-labelledby="admin-heading" hidden>
+          <h2 class="pf-group-title" id="admin-heading">Administration</h2>
+          <ul class="pf-list">
+            <li>
+              <a class="pf-row" href="admin/dashboard.html">
+                <span class="pf-chip"><svg width="22" height="22" aria-hidden="true"><use href="#i-dash"/></svg></span>
+                <span class="pf-row-text"><span class="pf-row-title">Admin Dashboard</span><span class="pf-row-sub">Users, artworks and activity</span></span>
+                <svg class="pf-chev" width="22" height="22" aria-hidden="true"><use href="#i-chev"/></svg>
+              </a>
+            </li>
+            <li>
+              <a class="pf-row" href="admin/applications.html">
+                <span class="pf-chip"><svg width="22" height="22" aria-hidden="true"><use href="#i-store"/></svg></span>
+                <span class="pf-row-text"><span class="pf-row-title">Seller Applications</span><span class="pf-row-sub">Review artists who want to sell</span></span>
+                <svg class="pf-chev" width="22" height="22" aria-hidden="true"><use href="#i-chev"/></svg>
+              </a>
+            </li>
+            <li>
+              <button type="button" class="pf-row" data-open="personal-dialog">
+                <span class="pf-chip"><svg width="22" height="22" aria-hidden="true"><use href="#i-user"/></svg></span>
+                <span class="pf-row-text"><span class="pf-row-title">Personal Information</span><span class="pf-row-sub">Manage your name and contact details</span></span>
+                <svg class="pf-chev" width="22" height="22" aria-hidden="true"><use href="#i-chev"/></svg>
+              </button>
+            </li>
+          </ul>
+        </section>
+
+        <!-- ============ Settings & support ============ -->
+        <section class="pf-group" aria-labelledby="settings-heading">
+          <h2 class="pf-group-title" id="settings-heading">Settings &amp; Support</h2>
+          <ul class="pf-list">
+            <li>
+              <div class="pf-row is-soon">
+                <span class="pf-chip"><svg width="22" height="22" aria-hidden="true"><use href="#i-bell"/></svg></span>
+                <span class="pf-row-text"><span class="pf-row-title">Notifications</span><span class="pf-row-sub">Choose what we tell you about</span></span>
+                <span class="pf-pill">Coming soon</span>
+              </div>
+            </li>
+            <li>
+              <button type="button" class="pf-row" data-open="privacy-dialog">
+                <span class="pf-chip"><svg width="22" height="22" aria-hidden="true"><use href="#i-lock"/></svg></span>
+                <span class="pf-row-text"><span class="pf-row-title">Privacy &amp; Security</span><span class="pf-row-sub">See what stays private, change your password</span></span>
+                <svg class="pf-chev" width="22" height="22" aria-hidden="true"><use href="#i-chev"/></svg>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="pf-row" data-open="access-dialog">
+                <span class="pf-chip"><svg width="22" height="22" aria-hidden="true"><use href="#i-access"/></svg></span>
+                <span class="pf-row-text"><span class="pf-row-title">Accessibility Settings</span><span class="pf-row-sub">Text size: <span id="text-size-current">Normal</span></span></span>
+                <svg class="pf-chev" width="22" height="22" aria-hidden="true"><use href="#i-chev"/></svg>
+              </button>
+            </li>
+            <li>
+              <div class="pf-row is-soon">
+                <span class="pf-chip"><svg width="22" height="22" aria-hidden="true"><use href="#i-help"/></svg></span>
+                <span class="pf-row-text"><span class="pf-row-title">Help Center</span><span class="pf-row-sub">Answers and ways to reach us</span></span>
+                <span class="pf-pill">Coming soon</span>
+              </div>
+            </li>
+            <li>
+              <a class="pf-row" href="about.html">
+                <span class="pf-chip"><svg width="22" height="22" aria-hidden="true"><use href="#i-info"/></svg></span>
+                <span class="pf-row-text"><span class="pf-row-title">About <span class="pf-site-name">Sarihaya</span></span><span class="pf-row-sub">Our story and mission</span></span>
+                <svg class="pf-chev" width="22" height="22" aria-hidden="true"><use href="#i-chev"/></svg>
+              </a>
+            </li>
+          </ul>
+        </section>
+
+        <div class="pf-logout">
+          <button type="button" id="profile-logout" class="pf-logout-btn">Log Out</button>
+          <p class="pf-version"><span class="pf-site-name">Sarihaya</span> &middot; Version 1.0</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ============ Phone tab bar ============ -->
+  <nav class="pf-tabbar" aria-label="Main">
+    <a href="home.html"><span class="pf-tab-dot"><svg width="22" height="22" aria-hidden="true"><use href="#i-home"/></svg></span><span>Home</span></a>
+    <a href="shop/products.html"><span class="pf-tab-dot"><svg width="22" height="22" aria-hidden="true"><use href="#i-search"/></svg></span><span>Discover</span></a>
+    <a href="artists.html"><span class="pf-tab-dot"><svg width="22" height="22" aria-hidden="true"><use href="#i-palette"/></svg></span><span>Artists</span></a>
+    <a href="shop/cart.html"><span class="pf-tab-dot"><svg width="22" height="22" aria-hidden="true"><use href="#i-cart"/></svg></span><span>Cart</span></a>
+    <a href="profile.html" aria-current="page"><span class="pf-tab-dot"><svg width="22" height="22" aria-hidden="true"><use href="#i-people"/></svg></span><span>Profile</span></a>
+  </nav>
+
+  <!-- ============ Sheet: Personal information ============ -->
+  <dialog id="personal-dialog" class="pf-sheet" aria-labelledby="personal-title">
+    <div class="pf-sheet-head">
+      <h2 id="personal-title">Personal Information</h2>
+      <button type="button" class="pf-icon-btn" data-close aria-label="Close">
+        <svg width="24" height="24" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+
+    <form id="profile-form" class="pf-sheet-form" novalidate>
+      <div class="pf-sheet-body">
+        <p class="pf-note">Only you can see your about me, location, phone number and favorite art styles.
+           People you message can see your name and profile photo.</p>
+
+        <div class="field pf-photo-field">
+          <div class="pf-photo-row">
+            <div class="pf-avatar pf-avatar--small">
+              <img id="current-avatar" class="pf-avatar-img" alt="Your current profile photo" hidden />
+              <svg id="no-avatar" class="pf-silhouette" viewBox="0 0 100 100" role="img" aria-label="No profile photo yet">
+                <circle cx="50" cy="34" r="17" fill="#f2a900"/>
+                <path d="M16 92c0-19 14-31 34-31s34 12 34 31z" fill="#f2a900"/>
+              </svg>
+            </div>
+            <div class="pf-photo-actions">
+              <input type="file" id="avatar" name="avatar" class="pf-file-input" accept="image/jpeg,image/png,image/webp" aria-describedby="avatar-hint avatar-error" />
+              <label for="avatar" class="btn btn-secondary pf-file-btn">Choose a new photo</label>
+              <p id="avatar-hint" class="pf-hint">JPG, PNG or WebP, up to 5 MB.</p>
+              <p id="remove-avatar-row" class="pf-remove" hidden>
+                <label for="remove-avatar">
+                  <input type="checkbox" id="remove-avatar" name="remove-avatar" />
+                  Remove my current photo
+                </label>
+              </p>
+            </div>
+          </div>
           <p id="avatar-error" class="field-error" role="alert"></p>
-          <p id="remove-avatar-row" hidden>
-            <label for="remove-avatar">
-              <input type="checkbox" id="remove-avatar" name="remove-avatar" />
-              Remove my current photo
-            </label>
-          </p>
         </div>
 
         <div class="field">
@@ -49,19 +352,19 @@
         </div>
 
         <div class="field">
-          <label for="location">Location (for example: Quezon City)</label>
+          <label for="location">Location <span class="pf-hint-inline">(for example: Quezon City)</span></label>
           <input type="text" id="location" name="location" autocomplete="address-level2" maxlength="100" aria-describedby="location-error" />
           <p id="location-error" class="field-error" role="alert"></p>
         </div>
 
         <div class="field">
-          <label for="phone">Phone number (private)</label>
+          <label for="phone">Phone number <span class="pf-hint-inline">(private)</span></label>
           <input type="tel" id="phone" name="phone" autocomplete="tel" maxlength="30" aria-describedby="phone-error" />
           <p id="phone-error" class="field-error" role="alert"></p>
         </div>
 
         <div class="field">
-          <label for="interests">Favorite art styles (for example: watercolor, portraits)</label>
+          <label for="interests">Favorite art styles <span class="pf-hint-inline">(for example: watercolor, portraits)</span></label>
           <input type="text" id="interests" name="interests" maxlength="200" aria-describedby="interests-error" />
           <p id="interests-error" class="field-error" role="alert"></p>
         </div>
@@ -74,28 +377,55 @@
 
         <p id="form-message" class="form-message form-message--error" role="alert"></p>
         <p id="form-success" class="form-message form-message--success" role="status"></p>
-
-        <button type="submit" id="save-button" class="btn btn-primary">Save Changes</button>
-      </form>
-    </section>
-
-    <section aria-labelledby="display-heading">
-      <h2 id="display-heading">Display settings</h2>
-      <div class="field">
-        <label for="text-size">Text size</label>
-        <select id="text-size" name="text-size" aria-describedby="text-size-note"></select>
-        <p id="text-size-note" role="status">Saved on this device only.</p>
       </div>
-    </section>
 
-    <!-- Shown to buyers and artists (not admins) -->
-    <section id="seller-section" aria-labelledby="seller-heading" hidden>
-      <h2 id="seller-heading">Selling on Sarihaya</h2>
-      <p id="seller-text"></p>
-      <p><a id="seller-link" class="btn btn-primary" href="#" hidden></a></p>
-      <p id="portfolio-row" hidden><a id="portfolio-link" href="#">Edit my public artist profile (portfolio)</a></p>
-    </section>
-  </main>
+      <div class="pf-sheet-foot">
+        <button type="submit" id="save-button" class="btn btn-primary btn-block">Save Changes</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ============ Sheet: Accessibility ============ -->
+  <dialog id="access-dialog" class="pf-sheet" aria-labelledby="access-title">
+    <div class="pf-sheet-head">
+      <h2 id="access-title">Accessibility</h2>
+      <button type="button" class="pf-icon-btn" data-close aria-label="Close">
+        <svg width="24" height="24" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="pf-sheet-body">
+      <fieldset class="field pf-textsize">
+        <legend>Text size</legend>
+        <div id="text-size-options" class="pf-sizes"></div>
+        <p id="text-size-note" class="pf-hint" role="status">Saved on this device only.</p>
+      </fieldset>
+    </div>
+    <div class="pf-sheet-foot">
+      <button type="button" class="btn btn-primary btn-block" data-close>Done</button>
+    </div>
+  </dialog>
+
+  <!-- ============ Sheet: Privacy & security ============ -->
+  <dialog id="privacy-dialog" class="pf-sheet" aria-labelledby="privacy-title">
+    <div class="pf-sheet-head">
+      <h2 id="privacy-title">Privacy &amp; Security</h2>
+      <button type="button" class="pf-icon-btn" data-close aria-label="Close">
+        <svg width="24" height="24" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="pf-sheet-body">
+      <h3 class="pf-sheet-sub">Only you can see</h3>
+      <p>Your about me, location, phone number and favorite art styles.</p>
+      <h3 class="pf-sheet-sub">People you message can see</h3>
+      <p>Your name and profile photo.</p>
+      <h3 class="pf-sheet-sub">Password</h3>
+      <p>We will email you a link to choose a new password.</p>
+      <p><a class="btn btn-secondary" href="auth/forgot-password.html">Change my password</a></p>
+    </div>
+    <div class="pf-sheet-foot">
+      <button type="button" class="btn btn-primary btn-block" data-close>Done</button>
+    </div>
+  </dialog>
 
   <script type="module" src="../js/pages/profile.js"></script>
 </body>
