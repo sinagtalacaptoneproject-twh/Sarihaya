@@ -13,6 +13,7 @@ import "../utils/preferences.js"; // applies the saved text size
 import { requireRole, getOptionalProfile } from "../auth/authGuard.js";
 import { renderSiteHeader, renderSiteFooter } from "./siteHeader.js";
 import { setupLogoutButton } from "./logoutButton.js";
+import { ROLES, ROUTES } from "../config/constants.js";
 
 function showPage(profile, currentHref) {
   renderSiteHeader(profile, currentHref);
@@ -31,8 +32,14 @@ export async function setupPage(allowedRoles, currentHref) {
 }
 
 // Public pages. Returns the user's profile, or null when the visitor is not logged in.
+// The storefront (Home, Discover, Artists, About, artwork pages) is for customers and visitors:
+// artists are sent to their dashboard instead.
 export async function setupPublicPage(currentHref) {
   const profile = await getOptionalProfile();
+  if (profile && profile.role === ROLES.ARTIST) {
+    window.location.replace(ROUTES.artistDashboard);
+    return new Promise(() => { }); // never finishes, so the page script stops here while the browser redirects
+  }
   showPage(profile, currentHref);
   return profile;
 }

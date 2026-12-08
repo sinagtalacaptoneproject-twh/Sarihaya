@@ -22,6 +22,11 @@
   gap: clamp(1.5rem, 4vw, 3rem);
 }
 
+/* Artist footer has three columns (no newsletter). Placed before the media queries below so they still win. */
+.footer-inner--artist {
+  grid-template-columns: 2.6fr 1fr 1fr;
+}
+
 .footer-logo {
   display: block;
   width: 120px;
@@ -30,13 +35,13 @@
 }
 
 
-.footer-logo-text { 
-  display: block; 
-  margin: 0 0 var(--space-2); 
-  font-family: var(--font-heading); 
-  font-size: 1.6rem; 
-  letter-spacing: 0.08em; 
-  color: #fff; 
+.footer-logo-text {
+  display: block;
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-heading);
+  font-size: 1.6rem;
+  letter-spacing: 0.08em;
+  color: #fff;
 }
 
 .footer-tagline {

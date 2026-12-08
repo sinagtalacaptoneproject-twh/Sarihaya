@@ -52,10 +52,11 @@ export const ROLES = {
   ADMIN: "admin",
 };
 
-// Everyone lands on the Home page after login (artists and admins reach their dashboards from the menu).
+// Customers and admins land on the Home page after login. Artists land on their dashboard
+// (artists never see the storefront pages).
 export const ROLE_HOME = {
   [ROLES.BUYER]: ROUTES.home,
-  [ROLES.ARTIST]: ROUTES.home,
+  [ROLES.ARTIST]: ROUTES.artistDashboard,
   [ROLES.ADMIN]: ROUTES.home,
 };
 
