@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,36 +9,102 @@
   <link rel="stylesheet" href="../../css/base.css" />
   <link rel="stylesheet" href="../../css/components/forms.css" />
   <link rel="stylesheet" href="../../css/components/navbar.css" />
-  <link rel="stylesheet" href="../../css/pages/artist.css" />
+  <link rel="stylesheet" href="../../css/pages/artist-dashboard.css" />
 </head>
+
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
 
   <header id="site-header" class="site-header"></header>
 
   <!-- Hidden until the login/role check passes -->
-  <main id="main" class="container" hidden>
-    <h1>Artist Dashboard</h1>
-    <p>Welcome, <strong id="user-name"></strong>.</p>
+  <main id="main" class="container dash" hidden>
 
-    <p id="stats-message" role="status">Loading your artworks...</p>
-    <ul>
-      <li>Total artworks: <strong id="stat-total">0</strong></li>
-      <li>Published (visible to buyers): <strong id="stat-published">0</strong></li>
-      <li>Drafts (hidden): <strong id="stat-drafts">0</strong></li>
-    </ul>
-
-    <section aria-labelledby="alerts-heading">
-      <h2 id="alerts-heading">Stock Alerts</h2>
-      <p id="alerts-message" role="status">Checking your stock...</p>
-      <ul id="alerts-list"></ul>
+    <!-- Welcome panel -->
+    <section class="dash-welcome" aria-labelledby="dash-title">
+      <div class="dash-welcome-text">
+        <h1 id="dash-title">Artist Dashboard</h1>
+        <p class="dash-welcome-sub">Welcome back, <strong id="user-name"></strong>. Here is what is happening with your
+          shop today.</p>
+      </div>
+      <a id="add-link" class="btn btn-accent dash-welcome-cta" href="#">Upload New Artwork</a>
     </section>
 
-    <p><a id="add-link" class="btn btn-primary" href="#">Upload New Artwork</a></p>
-    <p><a id="my-artworks-link" href="#">Manage My Artworks</a></p>
-    <p><a id="edit-profile-link" href="#">Edit My Public Profile</a></p>
+    <p id="stats-message" class="dash-status" role="status">Loading your artworks...</p>
+
+    <!-- Artwork totals -->
+    <section class="dash-section" aria-labelledby="stats-heading">
+      <h2 id="stats-heading">Your Artworks</h2>
+      <ul class="dash-stats">
+        <li class="dash-stat">
+          <span class="dash-stat-number" id="stat-total">0</span>
+          <span class="dash-stat-label">Total artworks</span>
+        </li>
+        <li class="dash-stat">
+          <span class="dash-stat-number" id="stat-published">0</span>
+          <span class="dash-stat-label">Published <span class="dash-stat-hint">(visible to buyers)</span></span>
+        </li>
+        <li class="dash-stat">
+          <span class="dash-stat-number" id="stat-drafts">0</span>
+          <span class="dash-stat-label">Drafts <span class="dash-stat-hint">(hidden)</span></span>
+        </li>
+      </ul>
+    </section>
+
+    <!-- Things waiting for the artist (numbers are filled in by artistDashboard.js) -->
+    <section class="dash-section" aria-labelledby="tasks-heading">
+      <h2 id="tasks-heading">Waiting for You</h2>
+      <ul class="dash-tasks">
+        <li>
+          <a id="task-orders" class="dash-task" href="#">
+            <span class="dash-task-count" id="task-orders-count">0</span>
+            <span class="dash-task-body">
+              <span class="dash-task-title">New orders</span>
+              <span class="dash-task-note" id="task-orders-note">Checking...</span>
+            </span>
+          </a>
+        </li>
+        <li>
+          <a id="task-reviews" class="dash-task" href="#">
+            <span class="dash-task-count" id="task-reviews-count">0</span>
+            <span class="dash-task-body">
+              <span class="dash-task-title">Reviews to reply to</span>
+              <span class="dash-task-note" id="task-reviews-note">Checking...</span>
+            </span>
+          </a>
+        </li>
+        <li>
+          <a id="task-commissions" class="dash-task" href="#">
+            <span class="dash-task-count" id="task-commissions-count">0</span>
+            <span class="dash-task-body">
+              <span class="dash-task-title">Commission requests</span>
+              <span class="dash-task-note" id="task-commissions-note">Checking...</span>
+            </span>
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    <div class="dash-columns">
+      <!-- Stock alerts -->
+      <section class="dash-section dash-alerts" aria-labelledby="alerts-heading">
+        <h2 id="alerts-heading">Stock Alerts</h2>
+        <p id="alerts-message" class="dash-status" role="status">Checking your stock...</p>
+        <ul id="alerts-list" class="dash-alert-list"></ul>
+      </section>
+
+      <!-- Shortcuts -->
+      <aside class="dash-section dash-shortcuts" aria-labelledby="shortcuts-heading">
+        <h2 id="shortcuts-heading">Shortcuts</h2>
+        <ul class="dash-shortcut-list">
+          <li><a id="my-artworks-link" class="dash-shortcut" href="#">Manage My Artworks</a></li>
+          <li><a id="edit-profile-link" class="dash-shortcut" href="#">Edit My Public Profile</a></li>
+        </ul>
+      </aside>
+    </div>
   </main>
 
   <script type="module" src="../../js/pages/artistDashboard.js"></script>
 </body>
+
 </html>
