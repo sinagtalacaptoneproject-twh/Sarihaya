@@ -171,7 +171,6 @@ export function renderSiteHeader(profile, currentHref = window.location.pathname
   }
   accountWrap.append(accountToggle, accountMenu);
   if (!options.hideAccount) actions.appendChild(accountWrap);
-  actions.appendChild(accountWrap);
 
   controls.append(search, actions);
   top.append(brand, nav, controls);
@@ -253,8 +252,7 @@ export function renderSiteHeader(profile, currentHref = window.location.pathname
 
 // Load the footer styles once, so every page gets them without editing its <head>.
 function ensureFooterStyles() {
-  if (document.getElementById("site-footer-css")) return;
-  const link = document.createElement("link");
+  if (document.getElementById("site-footer-css") || document.querySelector('link[href$="footer.css"]')) return; const link = document.createElement("link");
   link.id = "site-footer-css";
   link.rel = "stylesheet";
   link.href = new URL("../../css/components/footer.css", import.meta.url).pathname;
@@ -303,12 +301,23 @@ export function renderSiteFooter(profile = null) {
     ["Our story", ROUTES.about],
     ["Home", ROUTES.home],
   ]);
-  const account = footerColumn("Your account", [
-    ["My orders", ROUTES.myOrders],
-    ["Messages", ROUTES.inbox],
-    ["Commission requests", ROUTES.myCommissions],
-    ["Profile", ROUTES.profile],
-  ]);
+  const accountLinks = [];
+  const role = profile ? profile.role : null;
+
+  if (role === ROLES.BUYER || role === ROLES.ARTIST) {
+    accountLinks.push(["My orders", ROUTES.myOrders], ["Messages", ROUTES.inbox]);
+  }
+  if (role === ROLES.BUYER) accountLinks.push(["My commissions", ROUTES.myCommissions]);
+  if (role === ROLES.ARTIST) {
+    accountLinks.push(["Artist dashboard", ROUTES.artistDashboard], ["Commission requests", ROUTES.artistCommissions]);
+  }
+  if (role === ROLES.ADMIN) {
+    accountLinks.push(["Admin dashboard", ROUTES.adminDashboard], ["Seller applications", ROUTES.adminApplications]);
+  }
+  if (profile) accountLinks.push(["Profile", ROUTES.profile]);
+  else accountLinks.push(["Log in", ROUTES.login], ["Create account", ROUTES.register]);
+
+  const account = footerColumn(profile ? "Your account" : "Join us", accountLinks);
 
   const note = el("div", { class: "footer-note" });
   note.appendChild(el("h2", { class: "footer-heading" }, "Notes from our community"));
