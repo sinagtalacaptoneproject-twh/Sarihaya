@@ -3,7 +3,7 @@
    Dark navy, four columns, collapses to two and then one.
    ============================================================ */
 .site-footer {
-  --footer-max-width: 1100px;
+  --footer-max-width: 1200px;
   /* change this one value to resize the footer content */
 
   margin-top: var(--space-5);
@@ -17,7 +17,7 @@
   margin: 0 auto;
   padding: clamp(2.2rem, 5vw, 3.5rem) var(--space-3) var(--space-4);
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr 1.6fr;
+  grid-template-columns: 2.6fr 1fr 1fr 1.9fr;
   /* wider first and last columns */
   gap: clamp(1.5rem, 4vw, 3rem);
 }
@@ -30,7 +30,7 @@
 }
 
 .footer-tagline {
-  max-width: 50ch;
+  max-width: 29em;
   /* was 32ch */
   margin: 0 0 var(--space-2);
   font-size: 0.8rem;
@@ -106,21 +106,31 @@
   color: #b6c2d3;
 }
 
+/* Keeps "inspiration—sent" together on one line */
+.footer-nowrap {
+  white-space: nowrap;
+}
+
 /* Email signup (needs the form markup shown below) */
 .footer-newsletter {
   display: flex;
   align-items: center;
   gap: 0.5rem;
   max-width: 320px;
-  border-bottom: 1px solid #475569;
+  border-bottom: 1px solid #8F7C70;
   transition: border-color 0.2s;
 }
 
 .footer-newsletter:focus-within {
   border-color: #fbbf24;
+  box-shadow: 0 1px 0 0 #fbbf24;
 }
 
-.footer-newsletter input {
+.site-footer .footer-newsletter input {
+  width: auto;
+  min-height: 44px;
+  border-radius: 0;
+  box-shadow: none;
   flex: 1;
   min-width: 0;
   padding: 0.6rem 0;
@@ -157,14 +167,29 @@
   border-radius: 2px;
 }
 
+.footer-note .footer-newsletter-message {
+  min-height: 1.25rem;
+  margin: 0.6rem 0 0;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: #fbbf24;
+}
+
+.footer-note .footer-newsletter-message.is-error {
+  color: #ffb4a8;
+}
+
 .footer-copy {
-  max-width: var(--footer-max-width);
-  /* now matches .footer-inner */
+  width: min(var(--footer-max-width) - 2 * var(--space-3), 100% - 2 * var(--space-3));
   margin: 0 auto;
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-2) 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
   font-size: 0.74rem;
-  color: #94a3b8;
-  border-top: 1px solid #243047;
+  color: #8F7C70;
+  border-top: 1px solid #8F7C70;
 }
 
 @media (max-width: 900px) {
@@ -180,6 +205,7 @@
   }
 
   .footer-copy {
-    padding-inline: var(--space-2);
+    width: calc(100% - 2 * var(--space-2));
+    padding-inline: 0;
   }
 }
