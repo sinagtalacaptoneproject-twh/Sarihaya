@@ -42,6 +42,9 @@ function createApplicationItem(app) {
   addLine(item, "Disability type", getDisabilityLabel(app.disability_type));
   addLine(item, "PWD ID number", app.pwd_id_number);
   addLine(item, "Open for commissions", app.open_for_commission ? "Yes" : "No");
+  addLine(item, "Main art category", app.art_category);
+  addLine(item, "Years creating art", app.years_active === null || app.years_active === undefined ? "" : String(app.years_active));
+  addLine(item, "Portfolio link", app.portfolio_url);
   addLine(item, "About their art", app.about);
 
   // Proof document: a temporary link is created only when the admin asks for it
@@ -54,6 +57,32 @@ function createApplicationItem(app) {
   documentButton.addEventListener("click", () => handleLoadDocument(app, documentButton, documentArea));
   documentArea.appendChild(documentButton);
   item.appendChild(documentArea);
+
+  // Sample works (private files): temporary links, created only when the admin asks
+  if (app.sample_paths && app.sample_paths.length > 0) {
+    const sampleArea = document.createElement("p");
+    const sampleButton = document.createElement("button");
+    sampleButton.type = "button";
+    sampleButton.className = "btn btn-secondary";
+    sampleButton.textContent = "Load sample works (" + app.sample_paths.length + ")";
+    sampleButton.addEventListener("click", async () => {
+      sampleButton.disabled = true;
+      sampleArea.querySelectorAll("a").forEach((old) => old.remove());
+      for (let i = 0; i < app.sample_paths.length; i++) {
+        const { url } = await getDocumentUrl(app.sample_paths[i]);
+        if (!url) continue;
+        const link = document.createElement("a");
+        link.href = url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = " Sample " + (i + 1) + " (opens for 2 minutes)";
+        sampleArea.appendChild(link);
+      }
+      sampleButton.disabled = false;
+    });
+    sampleArea.appendChild(sampleButton);
+    item.appendChild(sampleArea);
+  }
 
   if (app.status === "pending") {
     const approveButton = document.createElement("button");

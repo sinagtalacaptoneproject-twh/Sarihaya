@@ -13,9 +13,14 @@ import {
   validateCommissionChoice,
   validateAbout,
   validateConsent,
+  validateCategory,
+  validateYearsActive,
+  validateWebsite,
+  validateSampleFiles,
+  validateAdultConfirmation,
 } from "../utils/validators.js";
 import { formatDateTime } from "../utils/formatters.js";
-import { ROLES, ROUTES, DISABILITY_TYPES } from "../config/constants.js";
+import { ROLES, ROUTES, DISABILITY_TYPES, ARTWORK_CATEGORIES } from "../config/constants.js";
 
 const form = document.getElementById("apply-form");
 const status = document.getElementById("apply-status");
@@ -34,6 +39,11 @@ const fields = {
   commission: { input: document.getElementById("commission"), error: document.getElementById("commission-error") },
   about: { input: document.getElementById("about"), error: document.getElementById("about-error") },
   consent: { input: document.getElementById("consent"), error: document.getElementById("consent-error") },
+  adult: { input: document.getElementById("adult"), error: document.getElementById("adult-error") },
+  artCategory: { input: document.getElementById("art-category"), error: document.getElementById("art-category-error") },
+  yearsActive: { input: document.getElementById("years-active"), error: document.getElementById("years-active-error") },
+  portfolioUrl: { input: document.getElementById("portfolio-url"), error: document.getElementById("portfolio-url-error") },
+  samples: { input: document.getElementById("samples"), error: document.getElementById("samples-error") },
 };
 
 function clearMessages() {
@@ -59,6 +69,33 @@ function fillDisabilityOptions() {
   });
 }
 
+function fillCategoryOptions() {
+  ARTWORK_CATEGORIES.forEach((category) => {
+    const option = document.createElement("option");
+    option.value = category.value;
+    option.textContent = category.label;
+    fields.artCategory.input.appendChild(option);
+  });
+}
+
+// Live character count for the "about" box and the names of the chosen sample photos.
+function setupHelpers() {
+  const about = fields.about.input;
+  const count = document.getElementById("about-count");
+  about.addEventListener("input", () => {
+    count.textContent = about.value.length + " / 1000 characters (at least 20)";
+  });
+
+  const list = document.getElementById("samples-list");
+  fields.samples.input.addEventListener("change", () => {
+    list.replaceChildren(...Array.from(fields.samples.input.files).map((file) => {
+      const item = document.createElement("li");
+      item.textContent = file.name;
+      return item;
+    }));
+  });
+}
+
 // After a successful submit: show the "being reviewed" message instead of the form.
 function showPending(submittedAt) {
   form.hidden = true;
@@ -80,7 +117,12 @@ async function handleSubmit(event) {
     file: fields.document.input.files[0],
     commission: fields.commission.input.value,
     about: fields.about.input.value.trim(),
-    consent: fields.consent.checked,
+    consent: fields.consent.input.checked,
+    adult: fields.adult.input.checked,
+    artCategory: fields.artCategory.input.value,
+    yearsActive: fields.yearsActive.input.value.trim(),
+    portfolioUrl: fields.portfolioUrl.input.value.trim(),
+    samples: Array.from(fields.samples.input.files),
   };
 
   // 1. Validate every field before uploading anything
@@ -94,6 +136,11 @@ async function handleSubmit(event) {
     commission: validateCommissionChoice(values.commission),
     about: validateAbout(values.about),
     consent: validateConsent(values.consent),
+    adult: validateAdultConfirmation(values.adult),
+    artCategory: validateCategory(values.artCategory),
+    yearsActive: validateYearsActive(values.yearsActive),
+    portfolioUrl: validateWebsite(values.portfolioUrl),
+    samples: validateSampleFiles(values.samples),
   };
 
   let hasProblem = false;
@@ -116,6 +163,10 @@ async function handleSubmit(event) {
     openForCommission: values.commission === "yes",
     about: values.about,
     file: values.file,
+    artCategory: values.artCategory,
+    yearsActive: values.yearsActive,
+    portfolioUrl: values.portfolioUrl,
+    sampleFiles: values.samples,
   });
 
   if (error) {
@@ -126,6 +177,7 @@ async function handleSubmit(event) {
   }
 
   form.reset();
+  document.getElementById("samples-list").replaceChildren();
   showPending(new Date().toISOString());
   window.scrollTo(0, 0);
 }
@@ -137,6 +189,8 @@ async function init() {
 
   document.getElementById("back-link").href = ROUTES.profile;
   fillDisabilityOptions();
+  fillCategoryOptions();
+  setupHelpers();
 
   const { application, error } = await getMyLatestApplication();
   status.textContent = "";

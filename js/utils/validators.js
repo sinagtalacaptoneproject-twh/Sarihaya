@@ -504,3 +504,24 @@ export function validateTurnaroundDays(value) {
   if (!Number.isInteger(number) || number < 1 || number > 365) return "Turnaround must be a whole number of days from 1 to 365.";
   return "";
 }
+
+
+// ---------- Seller application: shop details ----------
+export const MAX_SAMPLE_IMAGES = 3;
+const SAMPLE_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+
+// 1 to 3 photos of the applicant's own work (images only, up to 5 MB each).
+export function validateSampleFiles(files) {
+  if (!files || files.length === 0) return "Please add at least one photo of your work.";
+  if (files.length > MAX_SAMPLE_IMAGES) return "You can add up to " + MAX_SAMPLE_IMAGES + " photos.";
+  for (const file of files) {
+    if (!SAMPLE_IMAGE_TYPES.includes(file.type)) return "Sample photos must be JPG, PNG or WebP.";
+    if (file.size > MAX_IMAGE_SIZE_MB * 1024 * 1024) return "Each photo must be " + MAX_IMAGE_SIZE_MB + " MB or smaller.";
+  }
+  return "";
+}
+
+export function validateAdultConfirmation(checked) {
+  if (!checked) return "You must be 18 or older to apply. If you are younger, ask a parent or guardian to apply for you.";
+  return "";
+}
