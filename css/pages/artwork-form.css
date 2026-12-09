@@ -362,6 +362,11 @@
     border-color: var(--color-navy);
 }
 
+.aw-drop:has(input[aria-invalid="true"]) {
+    background: #fff8f8;
+    border-color: var(--color-error);
+}
+
 .aw-drop:focus-within {
     outline: 3px solid var(--color-primary-dark);
     outline-offset: 3px;

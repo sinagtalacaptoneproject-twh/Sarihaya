@@ -149,13 +149,13 @@ declare
   tag text;
   recent_count integer;
 begin
-  -- Tags: at most 8, each 2 to 30 lowercase letters, numbers, spaces or dashes
+  -- Tags: at most 8, each 2 to 30 letters (any language, so "piña" works), numbers, spaces or dashes
   if new.tags is not null then
     if cardinality(new.tags) > 8 then
       raise exception 'SINAG: Use at most 8 tags';
     end if;
     foreach tag in array new.tags loop
-      if char_length(tag) < 2 or char_length(tag) > 30 or tag !~ '^[a-z0-9][a-z0-9 -]*$' then
+      if char_length(tag) < 2 or char_length(tag) > 30 or tag !~ '^[[:alnum:]][[:alnum:] -]*$' then
         raise exception 'SINAG: Tags must be 2 to 30 letters, numbers, spaces or dashes';
       end if;
     end loop;
