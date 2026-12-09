@@ -81,5 +81,23 @@ check("pager appends the next batch", list.items.join("") === "abcd", list.items
 await pager.loadMore();
 check("pager hides the button on the last page", button.hidden === true && list.items.join("") === "abcde");
 
+// 7. Philippine delivery details (checkout)
+const val = await import(base + "utils/validators.js");
+const ph = await import(base + "config/philippines.js");
+check("PH: 82 provinces plus Metro Manila", ph.ALL_PROVINCES.length === 83 && new Set(ph.ALL_PROVINCES).size === 83, String(ph.ALL_PROVINCES.length));
+check("PH phone: mobile in 3 styles", ["0917 123 4567", "+63 917 123 4567", "917-123-4567"].every((n) => val.normalizePhPhone(n) === "09171234567"));
+check("PH phone: landlines with area code", val.normalizePhPhone("(02) 8123-4567") === "0281234567" && val.normalizePhPhone("032 123 4567") === "0321234567");
+check("PH phone: rejects short, foreign and text", ["0917 123", "+1 415 555 2671", "0917abc4567", "12345"].every((n) => val.normalizePhPhone(n) === ""));
+check("PH phone: tidy display format", val.formatPhPhone("+639171234567") === "0917 123 4567" && val.formatPhPhone("0281234567") === "02 8123 4567");
+// the database uses the same pattern (database/orders.sql)
+const dbPhone = /^([+]?63|0)?(9[0-9]{9}|2[0-9]{8}|[3-8][0-9]{8})$/;
+check("PH phone: database pattern agrees with the website", ["0917 123 4567", "+63 917 123 4567", "02 8123 4567", "032 123 4567", "0917 123", "+1 415 555 2671"].every((n) => dbPhone.test(n.replace(/[\s().-]/g, "")) === (val.normalizePhPhone(n) !== "")));
+check("PH province: must be on the list", val.validateProvince("Cebu") === "" && val.validateProvince("Metro Manila") === "" && val.validateProvince("Texas") !== "" && val.validateProvince("") !== "");
+check("PH postal: 4 digits in range 0400-9811", val.validatePostalCode("4027") === "" && val.validatePostalCode("0000") !== "" && val.validatePostalCode("9999") !== "" && val.validatePostalCode("12a4") !== "");
+check("PH postal: Metro Manila fits 1000-1849 only", val.validatePostalCode("1100", "Metro Manila") === "" && val.validatePostalCode("4000", "Metro Manila") !== "" && val.validatePostalCode("1100", "Laguna") !== "");
+check("PH postal: Mindanao 7000+ and others below", val.validatePostalCode("8000", "Davao del Sur") === "" && val.validatePostalCode("6000", "Davao del Sur") !== "" && val.validatePostalCode("6000", "Cebu") === "" && val.validatePostalCode("8000", "Cebu") !== "");
+check("PH street: real address passes, junk fails", val.validateAddressLine("Blk 5 Lot 12 Sampaguita St., Brgy. San Isidro") === "" && ["aaaaaaa", "12345", "Poblacion", "???????"].every((t) => val.validateAddressLine(t) !== ""));
+check("PH city and name: letters only", val.validateCity("Dasmariñas") === "" && val.validateCity("Manila123") !== "" && val.validateRecipientName("Juan dela Cruz Jr.") === "" && val.validateRecipientName("J123") !== "");
+
 console.log(failures === 0 ? "\nALL TESTS PASSED" : "\n" + failures + " TEST(S) FAILED");
 process.exit(failures === 0 ? 0 : 1);

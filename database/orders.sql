@@ -149,10 +149,15 @@ begin
 
   if char_length(p_recipient_name) not between 2 and 100 then raise exception 'SINAG: Please enter the recipient name'; end if;
   if char_length(p_contact_phone) not between 7 and 30 then raise exception 'SINAG: Please enter a valid contact number'; end if;
+  -- Philippine mobile (09XX XXX XXXX) or landline with area code, with or without +63
+  if regexp_replace(p_contact_phone, '[[:space:]().-]', '', 'g') !~ '^([+]?63|0)?(9[0-9]{9}|2[0-9]{8}|[3-8][0-9]{8})$' then
+    raise exception 'SINAG: Please enter a valid Philippine contact number';
+  end if;
   if char_length(p_address_line) not between 5 and 200 then raise exception 'SINAG: Please enter the street address'; end if;
   if char_length(p_city) not between 2 and 100 then raise exception 'SINAG: Please enter the city'; end if;
   if char_length(p_province) not between 2 and 100 then raise exception 'SINAG: Please enter the province'; end if;
   if p_postal_code !~ '^[0-9]{4}$' then raise exception 'SINAG: The postal code must be 4 digits'; end if;
+  if p_postal_code::integer not between 400 and 9811 then raise exception 'SINAG: Please enter a valid Philippine postal code'; end if;
   if v_notes is not null and char_length(v_notes) > 300 then raise exception 'SINAG: Delivery notes must be 300 characters or fewer'; end if;
   if p_payment_method not in ('cod', 'direct_transfer') then raise exception 'SINAG: Please choose a payment method'; end if;
 

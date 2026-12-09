@@ -47,8 +47,8 @@
               </div>
 
               <div class="co-field co-span-3">
-                <label for="contact-phone">Contact number</label>
-                <input type="tel" id="contact-phone" name="contact-phone" autocomplete="tel" maxlength="30" placeholder="0917 000 0000" aria-describedby="contact-phone-error" />
+                <label for="contact-phone">Contact number <span class="co-hint">(mobile or landline)</span></label>
+                <input type="tel" id="contact-phone" name="contact-phone" autocomplete="tel" inputmode="tel" maxlength="30" placeholder="0917 123 4567" aria-describedby="contact-phone-error" />
                 <p id="contact-phone-error" class="field-error" role="alert"></p>
               </div>
 
@@ -59,14 +59,16 @@
               </div>
 
               <div class="co-field co-span-2">
-                <label for="city">City</label>
+                <label for="city">City / municipality</label>
                 <input type="text" id="city" name="city" autocomplete="address-level2" maxlength="100" aria-describedby="city-error" />
                 <p id="city-error" class="field-error" role="alert"></p>
               </div>
 
               <div class="co-field co-span-2">
                 <label for="province">Province</label>
-                <input type="text" id="province" name="province" autocomplete="address-level1" maxlength="100" aria-describedby="province-error" />
+                <select id="province" name="province" autocomplete="address-level1" aria-describedby="province-error">
+                  <option value="">Select province</option>
+                </select>
                 <p id="province-error" class="field-error" role="alert"></p>
               </div>
 
@@ -80,6 +82,14 @@
                 <label for="delivery-notes">Notes for the artist <span class="co-hint">(optional)</span></label>
                 <textarea id="delivery-notes" name="delivery-notes" rows="2" maxlength="300" aria-describedby="delivery-notes-error"></textarea>
                 <p id="delivery-notes-error" class="field-error" role="alert"></p>
+              </div>
+
+              <div class="co-save co-span-6">
+                <label class="co-check" for="save-address">
+                  <input type="checkbox" id="save-address" name="save-address" checked />
+                  <span>Save this address for my next order</span>
+                </label>
+                <p id="saved-note" class="co-note" role="status" hidden></p>
               </div>
             </div>
           </section>

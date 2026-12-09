@@ -37,6 +37,10 @@ Optional: seed.sql adds three sample artworks. verify_rls.sql checks that users 
 
 ## Notes on the newest files
 
+* Saved delivery address and Philippine checks: re-run user_profiles.sql (adds the private delivery_* columns
+  used to fill in checkout next time) and orders.sql (place_order now also checks the Philippine contact number
+  and the postal code range). Both are safe to run again.
+
 * catalog.sql creates the two public views (public_artworks and public_artist_profiles). If you run
   artworks.sql or artist_profiles.sql again later, run catalog.sql again afterwards.
 * Pictures uploaded before small previews existed work as before. New uploads get a preview automatically.

@@ -6,7 +6,13 @@
 import { setupPage } from "../components/pageSetup.js";
 import { getCart } from "../services/cartService.js";
 import { getShippingFees, placeOrder } from "../services/orderService.js";
-import { getMyUserProfile } from "../services/userProfileService.js";
+import {
+  getMyUserProfile,
+  getMyDeliveryAddress,
+  saveMyDeliveryAddress,
+  clearMyDeliveryAddress,
+} from "../services/userProfileService.js";
+import { PROVINCE_GROUPS, ALL_PROVINCES } from "../config/philippines.js";
 import { formatPrice } from "../utils/formatters.js";
 import { isSafeImageUrl } from "../components/artworkCard.js";
 import { getArtworkImageUrl } from "../services/artworkService.js";
@@ -19,6 +25,7 @@ import {
   validatePostalCode,
   validatePaymentMethod,
   validateDeliveryNotes,
+  formatPhPhone,
 } from "../utils/validators.js";
 import { ROLES, ROUTES } from "../config/constants.js";
 
@@ -39,6 +46,49 @@ const fields = {
   deliveryNotes: field("delivery-notes"),
 };
 const paymentError = document.getElementById("payment-error");
+const saveAddressBox = document.getElementById("save-address");
+const savedNote = document.getElementById("saved-note");
+
+// What each field must satisfy. Used when leaving a field and again when placing the order.
+const checks = {
+  recipientName: () => validateRecipientName(fields.recipientName.input.value.trim()),
+  contactPhone: () => validateContactNumber(fields.contactPhone.input.value.trim()),
+  addressLine: () => validateAddressLine(fields.addressLine.input.value.trim()),
+  city: () => validateCity(fields.city.input.value.trim()),
+  province: () => validateProvince(fields.province.input.value),
+  // The postal code is checked against the province too (Metro Manila, Mindanao...)
+  postalCode: () => validatePostalCode(fields.postalCode.input.value.trim(), fields.province.input.value),
+  deliveryNotes: () => validateDeliveryNotes(fields.deliveryNotes.input.value.trim()),
+};
+
+// Fill the province dropdown: Metro Manila, then Luzon, Visayas and Mindanao.
+function fillProvinceOptions() {
+  const select = fields.province.input;
+  PROVINCE_GROUPS.forEach((group) => {
+    const optgroup = document.createElement("optgroup");
+    optgroup.label = group.label;
+    group.options.forEach((option) => {
+      const element = document.createElement("option");
+      element.value = option.value;
+      element.textContent = option.label;
+      optgroup.appendChild(element);
+    });
+    select.appendChild(optgroup);
+  });
+}
+
+// Check one field as soon as the person leaves it (empty fields wait until they press "Place order").
+function validateOnLeave(key) {
+  const { input, error } = fields[key];
+  if (key === "contactPhone" && input.value.trim() && !checks.contactPhone()) {
+    input.value = formatPhPhone(input.value); // tidy it up: 0917 123 4567
+  }
+  const value = input.value.trim();
+  if (!value) return;
+  error.textContent = "";
+  input.removeAttribute("aria-invalid");
+  showFieldError(fields[key], checks[key]());
+}
 
 // Returns a message when the item cannot be bought as it is now, otherwise "".
 function getItemProblem(item) {
@@ -165,15 +215,8 @@ async function handleSubmit(event) {
   };
 
   // 1. Validate before sending (the database checks everything again)
-  const problems = {
-    recipientName: validateRecipientName(values.recipientName),
-    contactPhone: validateContactNumber(values.contactPhone),
-    addressLine: validateAddressLine(values.addressLine),
-    city: validateCity(values.city),
-    province: validateProvince(values.province),
-    postalCode: validatePostalCode(values.postalCode),
-    deliveryNotes: validateDeliveryNotes(values.deliveryNotes),
-  };
+  const problems = {};
+  Object.keys(checks).forEach((key) => { problems[key] = checks[key](); });
   const paymentProblem = validatePaymentMethod(values.paymentMethod);
 
   let hasProblem = false;
@@ -190,6 +233,8 @@ async function handleSubmit(event) {
     return;
   }
 
+  values.contactPhone = formatPhPhone(values.contactPhone); // saved the same way every time
+
   // 2. Place the order (disable the button so it cannot be sent twice)
   placeButton.disabled = true;
   placeButton.textContent = "Placing order...";
@@ -205,7 +250,24 @@ async function handleSubmit(event) {
     return;
   }
 
+  // Remember the address for next time (a problem here must never stop the order going through)
+  if (saveAddressBox.checked) {
+    try { await saveMyDeliveryAddress(values); } catch (problem) { console.error("Saving address failed:", problem); }
+  }
+
   window.location.replace(ROUTES.orderConfirmation + "?ids=" + orderIds.map(encodeURIComponent).join(","));
+}
+
+// "Forget saved address": removes it from the account and empties the address fields.
+async function forgetSavedAddress() {
+  const { error } = await clearMyDeliveryAddress();
+  if (error) {
+    savedNote.textContent = error;
+    return;
+  }
+  ["addressLine", "city", "postalCode"].forEach((key) => { fields[key].input.value = ""; });
+  fields.province.input.value = "";
+  savedNote.textContent = "Your saved address was removed.";
 }
 
 async function init() {
@@ -247,16 +309,44 @@ async function init() {
     return;
   }
 
-  // Start with what we already know about the person (they can change it)
+  // Start with what we already know about the person (they can change it): the saved address first,
+  // otherwise their name and phone number from the profile
+  fillProvinceOptions();
   fields.recipientName.input.value = profile.full_name || "";
-  const { details } = await getMyUserProfile();
-  if (details && details.phone) fields.contactPhone.input.value = details.phone;
+  const [{ details }, { address }] = await Promise.all([getMyUserProfile(), getMyDeliveryAddress()]);
+  if (details && details.phone) fields.contactPhone.input.value = formatPhPhone(details.phone);
+  if (address) {
+    if (address.recipientName) fields.recipientName.input.value = address.recipientName;
+    if (address.contactPhone) fields.contactPhone.input.value = address.contactPhone;
+    fields.addressLine.input.value = address.addressLine;
+    fields.city.input.value = address.city;
+    if (ALL_PROVINCES.includes(address.province)) fields.province.input.value = address.province;
+    fields.postalCode.input.value = address.postalCode;
+    savedNote.textContent = "We filled this in from your saved address. Change anything below and it will be updated.";
+    savedNote.append(" ");
+    const forget = document.createElement("button");
+    forget.type = "button";
+    forget.id = "forget-address";
+    forget.className = "co-link";
+    forget.textContent = "Forget saved address";
+    forget.addEventListener("click", forgetSavedAddress);
+    savedNote.appendChild(forget);
+    savedNote.hidden = false;
+  }
 
   Object.values(fields).forEach(({ input, error }) => {
     input.addEventListener("input", () => {
       error.textContent = "";
       input.removeAttribute("aria-invalid");
     });
+  });
+  // Tell the person about a problem right when they leave the field
+  ["recipientName", "contactPhone", "addressLine", "city", "postalCode"].forEach((key) => {
+    fields[key].input.addEventListener("blur", () => validateOnLeave(key));
+  });
+  fields.province.input.addEventListener("change", () => {
+    validateOnLeave("province");
+    if (fields.postalCode.input.value.trim()) validateOnLeave("postalCode"); // the code must fit the province
   });
   form.querySelectorAll('input[name="payment"]').forEach((radio) => {
     radio.addEventListener("change", () => { paymentError.textContent = ""; });

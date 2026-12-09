@@ -1,4 +1,5 @@
 import { DISABILITY_TYPES, ARTWORK_CATEGORIES } from "../config/constants.js";
+import { ALL_PROVINCES, METRO_MANILA, MINDANAO } from "../config/philippines.js";
 
 // ============================================================
 // Input validation helpers
@@ -153,11 +154,38 @@ export function validateLegalName(name) {
   return "";
 }
 
-// Accepts digits with optional + , spaces, dashes and brackets (for example 0917 123 4567 or +63 917 123 4567).
+// ---------- Philippine phone numbers ----------
+// Accepts a mobile number (0917 123 4567, +63 917 123 4567, 917 123 4567) or a landline with its
+// area code (02 8123 4567 for Metro Manila, 032 123 4567 for the provinces).
+// Returns the number as plain digits starting with 0 (for example 09171234567), or "" if it is not valid.
+export function normalizePhPhone(value) {
+  if (typeof value !== "string") return "";
+  let digits = value.trim().replace(/[\s\-().]/g, "");
+  if (!/^\+?\d+$/.test(digits)) return "";
+  digits = digits.replace(/^\+/, "");
+  if (digits.startsWith("63")) digits = "0" + digits.slice(2);
+  else if (!digits.startsWith("0")) digits = "0" + digits;
+
+  if (/^09\d{9}$/.test(digits)) return digits;      // mobile: 09XX XXX XXXX
+  if (/^02\d{8}$/.test(digits)) return digits;      // Metro Manila landline: 02 XXXX XXXX
+  if (/^0[3-8]\d{8}$/.test(digits)) return digits;  // provincial landline: 0XX XXX XXXX
+  return "";
+}
+
+// 09171234567 -> "0917 123 4567", 0281234567 -> "02 8123 4567", 0321234567 -> "032 123 4567"
+export function formatPhPhone(value) {
+  const digits = normalizePhPhone(value);
+  if (!digits) return typeof value === "string" ? value.trim() : "";
+  if (digits.startsWith("09")) return digits.slice(0, 4) + " " + digits.slice(4, 7) + " " + digits.slice(7);
+  if (digits.startsWith("02")) return "02 " + digits.slice(2, 6) + " " + digits.slice(6);
+  return digits.slice(0, 3) + " " + digits.slice(3, 6) + " " + digits.slice(6);
+}
+
 export function validateContactNumber(value) {
   if (!value) return "Contact number is required.";
-  const digits = value.replace(/[\s\-()]/g, "");
-  if (!/^\+?\d{7,15}$/.test(digits)) return "Please enter a valid contact number.";
+  if (!normalizePhPhone(value)) {
+    return "Please enter a Philippine number, like 0917 123 4567 (mobile) or 02 8123 4567 (landline with area code).";
+  }
   return "";
 }
 
@@ -385,36 +413,61 @@ export function validateShippingFee(value) {
 }
 
 // ---------- Checkout ----------
+const hasRepeatedJunk = (text) => /(.)\1{4,}/u.test(text); // "aaaaa", "-----"
+
 export function validateRecipientName(text) {
   if (!text) return "Please enter the name of the person who will receive the order.";
   if (text.length < 2) return "Name must be at least 2 characters.";
   if (text.length > 100) return "Name must be 100 characters or fewer.";
+  if (!/^\p{L}[\p{L}\s.,'’-]*$/u.test(text)) return "Name can only have letters, spaces, periods, commas, hyphens and apostrophes.";
+  if (hasRepeatedJunk(text)) return "Please enter the real name of the person receiving the order.";
   return "";
 }
 
+// House or lot number, street and barangay. Checks it looks like a real address, not that it exists.
 export function validateAddressLine(text) {
   if (!text) return "Please enter your street address.";
   if (text.length < 5) return "Please enter a more complete street address.";
   if (text.length > 200) return "Street address must be 200 characters or fewer.";
+  if (!/^[\p{L}\p{N}\s.,#/'’()&:–-]+$/u.test(text)) return "Street address has a character we cannot accept. Use letters, numbers and , . # / - only.";
+  if (!/\p{L}/u.test(text)) return "Please include the street or barangay name, not only numbers.";
+  if (hasRepeatedJunk(text)) return "Please enter your real street address.";
+  const words = text.split(/\s+/).filter((word) => /[\p{L}\p{N}]/u.test(word));
+  if (!/\d/.test(text) && words.length < 2) return "Please include your house or lot number, street and barangay.";
   return "";
 }
 
 export function validateCity(text) {
-  if (!text) return "Please enter your city.";
+  if (!text) return "Please enter your city or municipality.";
   if (text.length < 2 || text.length > 100) return "City must be 2 to 100 characters.";
+  if (!/^\p{L}[\p{L}\s.'’()-]*$/u.test(text)) return "City can only have letters, spaces, periods and hyphens (no numbers).";
+  if (hasRepeatedJunk(text)) return "Please enter your real city or municipality.";
   return "";
 }
 
+// Must be one of the Philippine provinces (or Metro Manila) from the list.
 export function validateProvince(text) {
-  if (!text) return "Please enter your province.";
-  if (text.length < 2 || text.length > 100) return "Province must be 2 to 100 characters.";
+  if (!text) return "Please choose your province.";
+  if (!ALL_PROVINCES.includes(text)) return "Please choose your province from the list.";
   return "";
 }
 
-// Philippine postal codes have 4 digits.
-export function validatePostalCode(text) {
+// Philippine postal codes have 4 digits (0400 to 9811). When the province is known, the code must
+// also fit it: Metro Manila codes are 1000 to 1849, and Mindanao codes start at 7000 or higher.
+export function validatePostalCode(text, province = "") {
   if (!text) return "Please enter your postal code.";
   if (!/^[0-9]{4}$/.test(text)) return "Postal code must be 4 digits.";
+  const zip = Number(text);
+  if (zip < 400 || zip > 9811) return "That is not a Philippine postal code (they run from 0400 to 9811).";
+
+  if (ALL_PROVINCES.includes(province)) {
+    const inMetroManilaRange = zip >= 1000 && zip <= 1849;
+    if (province === METRO_MANILA && zip > 1849) return "Metro Manila postal codes are 1000 to 1849. Please check your postal code.";
+    if (province !== METRO_MANILA && inMetroManilaRange) return "That postal code is in Metro Manila. Please check your province or postal code.";
+    const isMindanao = MINDANAO.includes(province);
+    if (isMindanao && zip < 7000) return "That postal code does not match " + province + ". Please check it.";
+    if (!isMindanao && province !== METRO_MANILA && zip >= 7000) return "That postal code is for Mindanao, not " + province + ". Please check it.";
+  }
   return "";
 }
 
