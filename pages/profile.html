@@ -4,12 +4,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Public Profile | Sarihaya</title>
+  <title>Manage Profile | Sarihaya</title>
   <link rel="stylesheet" href="../../css/variable.css" />
   <link rel="stylesheet" href="../../css/base.css" />
   <link rel="stylesheet" href="../../css/components/forms.css" />
   <link rel="stylesheet" href="../../css/components/navbar.css" />
-  <link rel="stylesheet" href="../../css/pages/artist-public-profile.css" />
+  <link rel="stylesheet" href="../../css/pages/artist-publicprofile.css" />
 </head>
 
 <body>
@@ -23,12 +23,12 @@
     <!-- Header panel -->
     <section class="pp-head" aria-labelledby="pp-title">
       <div>
-        <h1 id="pp-title">My public profile</h1>
-        <p>This is your portfolio page. Buyers see it when they open your name. Everything here is optional, and you
-          choose what to share. A complete profile helps buyers trust and remember your work.</p>
+        <h1 id="pp-title">Manage profile</h1>
+        <p>Update the information shown on your public profile. Buyers see it when they open your name. Everything
+          here is optional, and you choose what to share. Changes appear on your public profile after you save.</p>
       </div>
       <a id="view-public-link" class="pp-view" href="#">
-        View my public portfolio
+        View my public profile
         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
           stroke-linejoin="round" aria-hidden="true">
           <path d="M8 5l5 5-5 5" />
@@ -80,6 +80,34 @@
                 <span>Your photo is checked and re-saved before upload. This also removes hidden camera information
                   such as your location.</span>
               </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Account details: display name and contact information -->
+        <section class="pp-card pp-account" aria-labelledby="account-heading">
+          <h2 id="account-heading">Account details</h2>
+          <p class="pp-card-sub">Your name is shown on your public profile. Your email and contact number are private.
+            Buyers cannot see them.</p>
+
+          <div class="field">
+            <label for="full-name">Artist name (display name)</label>
+            <input type="text" id="full-name" name="full-name" maxlength="100" autocomplete="name"
+              aria-describedby="full-name-error" />
+            <p id="full-name-error" class="field-error" role="alert"></p>
+          </div>
+
+          <div class="pp-row">
+            <div class="field">
+              <label for="email">Email</label>
+              <input type="email" id="email" name="email" readonly aria-describedby="email-hint" />
+              <p id="email-hint" class="pp-hint">The email you log in with.</p>
+            </div>
+            <div class="field">
+              <label for="phone">Contact number <span class="pp-opt">Optional</span></label>
+              <input type="tel" id="phone" name="phone" maxlength="30" inputmode="tel" autocomplete="tel"
+                placeholder="e.g. 0917 123 4567" aria-describedby="phone-error" />
+              <p id="phone-error" class="field-error" role="alert"></p>
             </div>
           </div>
         </section>
@@ -174,7 +202,8 @@
         <!-- Find me online -->
         <section class="pp-card pp-online" aria-labelledby="online-heading">
           <h2 id="online-heading">Find me online</h2>
-          <p class="pp-card-sub">Links must start with <strong>https://</strong>. Leave a box empty to hide it.</p>
+          <p class="pp-card-sub">Links must start with <strong>https://</strong> or <strong>http://</strong>. Leave a
+            box empty to hide it.</p>
 
           <div class="field">
             <label for="website">Website</label>
@@ -329,8 +358,10 @@
           <p id="form-message" class="form-message form-message--error" role="alert"></p>
           <p id="form-success" class="form-message form-message--success" role="status"></p>
 
-          <button type="submit" id="save-button" class="btn btn-accent">Save Profile</button>
-          <p class="pp-save-note">Changes appear on your public portfolio right after you save.</p>
+          <button type="submit" id="save-button" class="btn btn-accent">Save Changes</button>
+          <button type="button" id="cancel-button" class="btn btn-secondary">Cancel</button>
+          <p class="pp-save-note">Changes appear on your public profile right after you save.
+            Text size and other settings are in <a id="account-settings-link" href="#">Account settings</a>.</p>
         </section>
       </div>
     </form>
