@@ -4,7 +4,9 @@
 // ============================================================
 import { setupPage } from "../components/pageSetup.js";
 import { createPager } from "../components/pager.js";
-import { createItemList, createLine, formatAddress } from "../components/orderParts.js";
+import { formatAddress } from "../components/orderParts.js";
+import { isSafeImageUrl } from "../components/artworkCard.js";
+import { getArtworkThumbUrl } from "../services/artworkService.js";
 import { getIncomingOrders, getOrderItems, setOrderStatus, markOrderPaid } from "../services/orderService.js";
 import { formatPrice, formatDateTime } from "../utils/formatters.js";
 import { validateCancelReason } from "../utils/validators.js";
@@ -14,7 +16,8 @@ const list = document.getElementById("order-list");
 const status = document.getElementById("list-status");
 const errorMessage = document.getElementById("list-error");
 const actionSuccess = document.getElementById("action-success");
-const filterSelect = document.getElementById("order-filter");
+const filterTabs = document.getElementById("order-filter");
+let currentFilter = "all";
 
 let itemsByOrder = {};
 let pager = null;
@@ -29,52 +32,113 @@ function addButton(parent, label, className, onClick) {
   parent.appendChild(button);
 }
 
+// Small helpers that build the card (textContent only, so names and notes can never inject HTML).
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function pill(className, text) {
+  return el("span", "ao-pill " + className, text);
+}
+
+function createItems(items) {
+  const itemList = el("ul", "ao-items");
+  items.forEach((item) => {
+    const row = el("li", "ao-item");
+
+    const thumb = el("span", "ao-thumb");
+    const imageUrl = getArtworkThumbUrl(item);
+    if (isSafeImageUrl(imageUrl)) {
+      const image = document.createElement("img");
+      image.src = imageUrl;
+      image.alt = "";
+      image.loading = "lazy";
+      thumb.appendChild(image);
+    }
+
+    const text = el("div");
+    text.append(
+      el("p", "ao-item-title", item.title),
+      el("p", "ao-item-qty", item.quantity + " x " + formatPrice(item.unit_price))
+    );
+    row.append(thumb, text, el("p", "ao-item-price", formatPrice(item.quantity * item.unit_price)));
+    itemList.appendChild(row);
+  });
+  return itemList;
+}
+
+function addDetail(list, label, value, className) {
+  const term = el("dt", "", label);
+  const description = el("dd", className || "", value);
+  const group = el("div");
+  group.append(term, description);
+  list.appendChild(group);
+}
+
 function createOrderCard(order) {
-  const card = document.createElement("li");
-  card.className = "order-card";
+  const card = el("li", "ao-card" + (order.status === "placed" ? " ao-card--new" : "") + (order.status === "cancelled" ? " ao-card--cancelled" : ""));
 
-  const title = document.createElement("h2");
-  title.textContent = "Order " + order.order_number;
-  card.appendChild(title);
-
-  card.append(
-    createLine("Status", ORDER_STATUS_LABELS[order.status] || order.status),
-    createLine("Customer", order.buyer_name || "A customer"),
-    createLine("Placed", formatDateTime(order.placed_at)),
-    createLine("Deliver to", formatAddress(order)),
-    createLine("Payment", (PAYMENT_METHOD_LABELS[order.payment_method] || order.payment_method) + " (" + (order.payment_status === "paid" ? "paid" : "not paid yet") + ")")
+  // Header: order number, date, status and payment badges
+  const head = el("div", "ao-card-head");
+  const heading = el("h2", "ao-order-no", "Order " + order.order_number);
+  heading.appendChild(el("span", "ao-placed", "Placed " + formatDateTime(order.placed_at)));
+  const badges = el("div", "ao-badges");
+  badges.append(
+    pill("ao-pill--" + order.status, ORDER_STATUS_LABELS[order.status] || order.status),
+    order.payment_status === "paid" ? pill("ao-pill--paid", "Paid") : pill("ao-pill--unpaid", "Not paid yet")
   );
-  if (order.delivery_notes) card.appendChild(createLine("Delivery notes", order.delivery_notes));
-  if (order.status === "cancelled") card.appendChild(createLine("Cancelled", order.cancel_reason || "no reason given"));
+  head.append(heading, badges);
 
-  card.appendChild(createItemList(itemsByOrder[order.id] || []));
-  card.appendChild(createLine("Total", formatPrice(order.total) + " (shipping " + (order.shipping_fee > 0 ? formatPrice(order.shipping_fee) : "free") + ")"));
+  // Body: items | customer details
+  const body = el("div", "ao-card-body");
+  const itemsSection = el("section", "ao-section");
+  itemsSection.setAttribute("aria-label", "Items in order " + order.order_number);
+  itemsSection.append(el("h3", "ao-section-title", "Items"), createItems(itemsByOrder[order.id] || []));
 
-  // Buttons that fit the order's status
-  const actions = document.createElement("p");
+  const detailsSection = el("section", "ao-section");
+  detailsSection.setAttribute("aria-label", "Customer and delivery details");
+  const details = el("dl", "ao-details");
+  addDetail(details, "Customer", order.buyer_name || "A customer");
+  addDetail(details, "Deliver to", formatAddress(order));
+  addDetail(details, "Payment", (PAYMENT_METHOD_LABELS[order.payment_method] || order.payment_method) + " (" + (order.payment_status === "paid" ? "paid" : "not paid yet") + ")");
+  if (order.delivery_notes) addDetail(details, "Delivery notes", order.delivery_notes, "ao-note");
+  if (order.status === "cancelled") addDetail(details, "Cancelled because", order.cancel_reason || "No reason given", "ao-cancel-reason");
+  detailsSection.append(el("h3", "ao-section-title", "Customer and delivery"), details);
+  body.append(itemsSection, detailsSection);
+
+  // Footer: total and the buttons that fit the order's status
+  const foot = el("div", "ao-card-foot");
+  const total = el("p", "ao-total");
+  total.append(
+    el("span", "", "Total (shipping " + (order.shipping_fee > 0 ? formatPrice(order.shipping_fee) : "free") + ")"),
+    el("strong", "", formatPrice(order.total))
+  );
+
+  const actions = el("div", "ao-actions");
   if (order.status === "placed") addButton(actions, "Confirm order", "btn-primary", (b) => handleStatus(order, "confirmed", b));
   if (order.status === "confirmed") addButton(actions, "Start preparing", "btn-primary", (b) => handleStatus(order, "preparing", b));
   if (order.status === "preparing") addButton(actions, "Mark as shipped", "btn-primary", (b) => handleStatus(order, "shipped", b));
   if (["confirmed", "preparing", "shipped", "delivered"].includes(order.status) && order.payment_status === "unpaid") {
-    addButton(actions, "Mark as paid", "btn-secondary", (b) => handlePaid(order, b));
+    addButton(actions, "Mark as paid", "btn-accent", (b) => handlePaid(order, b));
   }
-  if (["placed", "confirmed", "preparing"].includes(order.status)) {
-    addButton(actions, "Cancel order", "btn-secondary", (b) => handleCancel(order, b));
-  }
-
-  const message = document.createElement("a");
-  message.className = "btn btn-secondary";
+  const message = el("a", "btn btn-secondary", "Message the customer");
   message.href = ROUTES.chat + "?buyer=" + encodeURIComponent(order.buyer_id);
-  message.textContent = "Message the customer";
   actions.appendChild(message);
+  if (["placed", "confirmed", "preparing"].includes(order.status)) {
+    addButton(actions, "Cancel order", "btn-secondary btn-cancel", (b) => handleCancel(order, b));
+  }
 
-  card.appendChild(actions);
+  foot.append(total, actions);
+  card.append(head, body, foot);
   return card;
 }
 
 // The pager asks for one batch of orders (filtered by the database), then their items.
 async function fetchPage({ from, limit }) {
-  const result = await getIncomingOrders({ filter: filterSelect.value, from, limit });
+  const result = await getIncomingOrders({ filter: currentFilter, from, limit });
   if (result.error) return { items: [], hasMore: false, error: result.error };
 
   const items = await getOrderItems(result.orders.map((order) => order.id));
@@ -135,11 +199,22 @@ async function init() {
     pageSize: PAGE_SIZE.orders,
     fetchPage,
     renderItem: createOrderCard,
-    emptyText: "No orders to show here.",
+    emptyText: "No orders to show here yet.",
     countText: (shown, hasMore) => "Showing " + shown + " order" + (shown === 1 ? "" : "s") + (hasMore ? ". Use \"Show more\" to see more." : "."),
   });
 
-  filterSelect.addEventListener("change", () => pager.reset());
+  filterTabs.addEventListener("click", (event) => {
+    const tab = event.target.closest(".ao-tab");
+    if (!tab || tab.dataset.filter === currentFilter) return;
+    currentFilter = tab.dataset.filter;
+    filterTabs.querySelectorAll(".ao-tab").forEach((t) => {
+      const active = t === tab;
+      t.classList.toggle("is-active", active);
+      t.setAttribute("aria-pressed", String(active));
+    });
+    actionSuccess.textContent = "";
+    pager.reset();
+  });
   await pager.reset();
 }
 

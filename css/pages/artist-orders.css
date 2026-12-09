@@ -1,0 +1,459 @@
+/* ============================================================
+   Orders for artists (pages/artist/orders.html)
+   Same look as My Artworks and the Artist Dashboard: navy header panel, soft cards,
+   pill badges, gold / ink buttons. Uses the tokens in variable.css. Every colour pair meets WCAG AA.
+   ============================================================ */
+
+.ao {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+/* ---------- Header panel ---------- */
+.ao-head {
+    position: relative;
+    padding: clamp(1.5rem, 4vw, 2.25rem);
+    color: #fff;
+    background: #0f172a;
+    border-radius: var(--radius);
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.ao-head::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: -45%;
+    right: -4%;
+    width: 340px;
+    height: 340px;
+    background: url("../../assets/images/Artist%20Page/abakaRed.svg") center / contain no-repeat;
+    opacity: 0.35;
+    pointer-events: none;
+}
+
+.ao-head h1 {
+    margin: 0 0 0.3rem;
+    color: #fff;
+}
+
+.ao-head p {
+    margin: 0;
+    max-width: 52ch;
+    color: #cbd5e1;
+}
+
+/* ---------- Filter tabs ---------- */
+.ao-tabs {
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    width: 100%;
+    padding-bottom: 0.25rem;
+    scrollbar-width: thin;
+}
+
+.ao-tab {
+    flex: 1 1 auto;
+    /* stretch so the tabs fill the row */
+    justify-content: center;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 42px;
+    padding: 0 1.1rem;
+    font: inherit;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--color-text);
+    background: #fff;
+    border: 1.5px solid var(--color-line);
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.ao-tab:hover {
+    background: var(--color-gold-soft);
+    border-color: var(--color-ink);
+}
+
+.ao-tab.is-active {
+    color: #fff;
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+}
+
+.ao-tab-note {
+    font-size: 0.78rem;
+    font-weight: 500;
+    opacity: 0.8;
+}
+
+.ao-tab:focus-visible,
+.ao .btn:focus-visible {
+    outline: 3px solid var(--color-primary-dark);
+    outline-offset: 2px;
+}
+
+.ao-status {
+    margin: 0 0 -0.5rem;
+    font-weight: 500;
+    color: var(--color-text-muted);
+}
+
+.ao-status:empty {
+    display: none;
+}
+
+.ao .form-message {
+    margin: 0;
+}
+
+/* ---------- List of order cards ---------- */
+.ao-list {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ao-list:empty {
+    display: none;
+}
+
+.ao-card {
+    margin: 0;
+    overflow: hidden;
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius);
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.ao-card:hover,
+.ao-card:focus-within {
+    border-color: var(--color-ink);
+    box-shadow: var(--shadow);
+}
+
+.ao-card--new {
+    border-color: var(--color-accent);
+    border-width: 2px;
+}
+
+.ao-card--cancelled {
+    border-style: dashed;
+    border-color: var(--color-border);
+}
+
+.ao-card--cancelled .ao-thumb img {
+    filter: grayscale(0.5);
+    opacity: 0.8;
+}
+
+/* Card header: order number, date, badges */
+.ao-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem var(--space-2);
+    padding: 0.9rem var(--space-3);
+    background: var(--color-bg-soft);
+    border-bottom: 1px solid var(--color-line);
+}
+
+.ao-order-no {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.ao-placed {
+    display: block;
+    margin-top: 0.1rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--color-text-muted);
+}
+
+.ao-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+/* Pills (always words, never colour alone) */
+.ao-pill {
+    display: inline-block;
+    padding: 0.2rem 0.8rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    line-height: 1.4;
+    white-space: nowrap;
+    border-radius: var(--radius-pill);
+}
+
+.ao-pill--placed {
+    color: var(--color-warning);
+    background: var(--color-gold-soft);
+}
+
+.ao-pill--confirmed,
+.ao-pill--preparing {
+    color: var(--color-navy);
+    background: #dbeafe;
+}
+
+.ao-pill--shipped {
+    color: #fff;
+    background: var(--color-primary-dark);
+}
+
+.ao-pill--delivered,
+.ao-pill--paid {
+    color: var(--color-success);
+    background: var(--color-success-bg);
+}
+
+.ao-pill--cancelled {
+    color: var(--color-error);
+    background: var(--color-error-bg);
+}
+
+.ao-pill--unpaid {
+    color: var(--color-ink);
+    background: #fff;
+    border: 2px solid var(--color-ink);
+    padding: 0.1rem 0.7rem;
+}
+
+/* Card body: items on the left, customer details on the right */
+.ao-card-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+}
+
+.ao-section {
+    padding: var(--space-3);
+    min-width: 0;
+}
+
+.ao-section+.ao-section {
+    border-left: 1px solid var(--color-line);
+}
+
+.ao-section-title {
+    margin: 0 0 var(--space-2);
+    font-family: var(--font-body);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+}
+
+/* Items: fixed-size thumbnails so any picture size fits */
+.ao-items {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ao-item {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.ao-thumb {
+    display: block;
+    width: 72px;
+    height: 72px;
+    overflow: hidden;
+    background: var(--color-gold-soft);
+    border: 1px solid var(--color-line);
+    border-radius: 12px;
+}
+
+.ao-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+}
+
+.ao-item-title {
+    margin: 0;
+    font-weight: 700;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.ao-item-qty {
+    margin: 0.1rem 0 0;
+    font-size: 0.9rem;
+    color: var(--color-text-muted);
+}
+
+.ao-item-price {
+    margin: 0;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Customer details */
+.ao-details {
+    display: grid;
+    gap: 0.85rem;
+    margin: 0;
+}
+
+.ao-details dt {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--color-text-muted);
+}
+
+.ao-details dd {
+    margin: 0.1rem 0 0;
+    overflow-wrap: anywhere;
+}
+
+.ao-details .ao-note {
+    padding: 0.6rem 0.8rem;
+    background: var(--color-gold-soft);
+    border-radius: 10px;
+}
+
+.ao-details .ao-cancel-reason {
+    padding: 0.6rem 0.8rem;
+    color: var(--color-error);
+    background: var(--color-error-bg);
+    border-radius: 10px;
+    font-weight: 600;
+}
+
+/* Footer: total and the actions that fit the status */
+.ao-card-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-3);
+    padding: 0.9rem var(--space-3);
+    background: var(--color-bg-soft);
+    border-top: 1px solid var(--color-line);
+}
+
+.ao-total {
+    margin: 0;
+    display: grid;
+    gap: 0.05rem;
+    font-size: 0.82rem;
+    color: var(--color-text-muted);
+}
+
+.ao-total strong {
+    font-size: 1.4rem;
+    line-height: 1.2;
+    color: var(--color-price);
+}
+
+.ao-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.ao-actions .btn {
+    min-height: 40px;
+    padding: 0.4rem 1.1rem;
+    font-size: 0.95rem;
+}
+
+.ao-actions .btn-cancel {
+    color: var(--color-error);
+    border-color: var(--color-error);
+}
+
+.ao-actions .btn-cancel:hover:not(:disabled) {
+    color: #fff;
+    background: var(--color-error);
+}
+
+.ao .more-row {
+    margin: 0;
+    text-align: center;
+}
+
+/* ---------- Empty state ---------- */
+.ao-empty {
+    padding: var(--space-4) var(--space-3);
+    text-align: center;
+    background: var(--color-bg-soft);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius);
+}
+
+.ao-empty h2 {
+    margin-bottom: 0.4rem;
+}
+
+.ao-empty p {
+    margin: 0;
+    color: var(--color-text-muted);
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 760px) {
+    .ao-card-body {
+        grid-template-columns: 1fr;
+    }
+
+    .ao-section+.ao-section {
+        border-left: 0;
+        border-top: 1px solid var(--color-line);
+    }
+
+    .ao-actions {
+        width: 100%;
+    }
+
+    .ao-actions .btn {
+        flex: 1 1 auto;
+    }
+}
+
+@media (max-width: 480px) {
+    .ao-item {
+        grid-template-columns: 56px minmax(0, 1fr);
+    }
+
+    .ao-thumb {
+        width: 56px;
+        height: 56px;
+    }
+
+    .ao-item-price {
+        grid-column: 2;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .ao-card,
+    .ao-tab {
+        transition: none;
+    }
+}
