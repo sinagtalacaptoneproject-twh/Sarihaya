@@ -162,7 +162,7 @@ function createCommissionUpdateItem(message) {
   item.appendChild(meta);
 
   const link = document.createElement("a");
-  link.href = myRole === ROLES.ARTIST ? ROUTES.artistCommissions : ROUTES.myCommissions;
+  link.href = myRole === ROLES.ARTIST ? ROUTES.artistCommissionInbox : ROUTES.myCommissions;
   link.textContent = myRole === ROLES.ARTIST ? "View commission requests" : "View my commission requests";
   item.appendChild(link);
   return item;
