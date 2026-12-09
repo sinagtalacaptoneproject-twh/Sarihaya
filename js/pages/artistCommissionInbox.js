@@ -122,7 +122,7 @@ async function handleAnswer(request, accept, button) {
 }
 
 async function init() {
-  const profile = await setupPage([ROLES.ARTIST], ROUTES.artistCommissions);
+  const profile = await setupPage([ROLES.ARTIST], ROUTES.artistCommissionInbox);
   if (!profile) return;
 
   document.getElementById("profile-editor-link").href = ROUTES.artistEditProfile;

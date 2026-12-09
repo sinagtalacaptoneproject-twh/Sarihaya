@@ -339,7 +339,7 @@ export function validateTags(text) {
   const tags = parseTags(text);
   if (tags.length > 8) return "Please use at most 8 tags.";
   for (const tag of tags) {
-    if (!/^[a-z0-9][a-z0-9 -]{1,29}$/.test(tag)) {
+    if (!/^[\p{L}\p{N}][\p{L}\p{N} -]{1,29}$/u.test(tag)) {
       return 'The tag "' + tag + '" is not allowed. Tags are 2 to 30 letters, numbers, spaces or dashes.';
     }
   }

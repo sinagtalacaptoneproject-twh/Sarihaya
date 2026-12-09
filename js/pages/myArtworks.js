@@ -83,6 +83,12 @@ function createRow(artwork) {
   return item;
 }
 
+// Show an error and bring it into view (the card may be far below the message).
+function showError(message) {
+  errorMessage.textContent = message;
+  errorMessage.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
 async function handleToggle(artwork, button) {
   errorMessage.textContent = "";
   button.disabled = true;
@@ -90,11 +96,17 @@ async function handleToggle(artwork, button) {
   const { error } = await updateArtworkStatus(artwork.id, newStatus);
 
   if (error) {
-    errorMessage.textContent = error;
+    showError(error);
     button.disabled = false;
     return;
   }
-  await pager.reset();
+  // Redraw just this card (reloading the whole list would collapse "Show more" and lose the
+  // scroll position), and keep keyboard focus on the same button.
+  const card = button.closest("li");
+  artwork.status = newStatus;
+  const fresh = createRow(artwork);
+  card.replaceWith(fresh);
+  fresh.querySelector(".btn-toggle").focus();
 }
 
 async function handleDelete(artwork, button) {
@@ -105,11 +117,13 @@ async function handleDelete(artwork, button) {
   const { error } = await deleteArtwork(artwork);
 
   if (error) {
-    errorMessage.textContent = error;
+    showError(error);
     button.disabled = false;
     return;
   }
   await pager.reset();
+  // The button that had focus is gone: move focus to the page title so keyboard and screen reader users are not lost
+  document.getElementById("mya-title").focus();
 }
 
 async function fetchPage({ from, limit }) {

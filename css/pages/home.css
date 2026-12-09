@@ -363,18 +363,6 @@
   border-bottom: 1px solid #F3E3C3;
 }
 
-/* 28% amber tint (#DE7F0047) on top of the picture. It fades away on hover. */
-.feature-card-media::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: rgba(222, 127, 0, 0.28);
-  z-index: 2;
-  pointer-events: none;
-  opacity: 1;
-  transition: opacity 0.3s ease;
-}
-
 /* Picture: resting position uses --zoom, --shift-x, --shift-y.
    Hover position uses --hover-zoom, --hover-x, --hover-y. */
 .feature-card-media img {
@@ -555,11 +543,6 @@
   box-shadow: 0 14px 28px rgba(53, 32, 21, 0.16);
 }
 
-.feature-item:hover .feature-card-media::after,
-.feature-item:focus-within .feature-card-media::after {
-  opacity: 0;
-}
-
 .feature-item:hover .feature-card-media img,
 .feature-item:focus-within .feature-card-media img {
   transform:
@@ -589,8 +572,7 @@
 
   .feature-item,
   .feature-card,
-  .feature-card-media img,
-  .feature-card-media::after {
+  .feature-card-media img {
     transition: none;
   }
 
@@ -751,18 +733,6 @@
   display: flex;
 }
 
-/* 28% amber tint (#DE7F0047) on top of the portrait. Fades away on hover. */
-.maker-card-media::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: rgba(222, 127, 0, 0.28);
-  z-index: 2;
-  pointer-events: none;
-  opacity: 1;
-  transition: opacity 0.3s ease;
-}
-
 .maker-card-media img {
   width: 100%;
   height: 100%;
@@ -862,11 +832,6 @@
     translate(var(--hover-x, var(--shift-x, 0%)), var(--hover-y, var(--shift-y, 0%))) scale(var(--hover-zoom, var(--zoom, 1.06)));
 }
 
-.maker-card:hover .maker-card-media::after,
-.maker-card:focus-visible .maker-card-media::after {
-  opacity: 0;
-}
-
 .maker-card:hover .maker-card-link,
 .maker-card:focus-visible .maker-card-link {
   text-decoration-color: #8A5A07;
@@ -906,7 +871,6 @@
   .makers-btn-arrow,
   .maker-card,
   .maker-card-media img,
-  .maker-card-media::after,
   .maker-card-arrow,
   .maker-card-link {
     transition: none;
@@ -1153,4 +1117,36 @@
     grid-template-columns: 1fr;
     gap: 1rem;
   }
+}
+
+/* ---------- Database-driven pictures (real uploads, not the old tuned illustrations) ---------- */
+/* Fill the frame instead of the hand-tuned zoom/shift, on top of the nth-child rules above */
+.feature-grid .feature-card--photo .feature-card-media img,
+.feature-grid .feature-item:hover .feature-card--photo .feature-card-media img,
+.feature-grid .feature-item:focus-within .feature-card--photo .feature-card-media img {
+  height: 100%;
+  object-fit: cover;
+  transform: none;
+}
+
+.feature-grid .feature-item:hover .feature-card--photo .feature-card-media img,
+.feature-grid .feature-item:focus-within .feature-card--photo .feature-card-media img {
+  transform: scale(1.05);
+}
+
+.makers-grid .maker-card--photo .maker-card-media img {
+  --zoom: 1;
+  --shift-x: 0%;
+  --shift-y: 0%;
+  object-position: center;
+}
+
+/* Artist without a photo: first letter */
+.maker-card-media--initial {
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-body);
+  font-size: 4rem;
+  font-weight: 800;
+  color: #352015;
 }

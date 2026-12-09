@@ -6,7 +6,8 @@
   --footer-max-width: 1200px;
   /* change this one value to resize the footer content */
 
-  margin-top: var(--space-5);
+  margin-top: 0;
+  /* pages already end with their own bottom padding */
   color: #cbd5e1;
   background: #0f172a;
   font-size: 0.85rem;

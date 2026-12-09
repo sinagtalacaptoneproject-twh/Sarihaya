@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,39 +9,43 @@
   <link rel="stylesheet" href="../../css/base.css" />
   <link rel="stylesheet" href="../../css/components/forms.css" />
   <link rel="stylesheet" href="../../css/components/navbar.css" />
-  <link rel="stylesheet" href="../../css/pages/orders.css" />
+  <link rel="stylesheet" href="../../css/pages/artist-orders.css" />
 </head>
+
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
 
   <header id="site-header" class="site-header"></header>
 
   <!-- Hidden until the page script has checked who is logged in -->
-  <main id="main" class="container" hidden>
-    <h1>Orders</h1>
-    <p>Orders from customers. Confirm an order, get it ready, mark it as shipped, and record when you are paid.
-       Cancelling an order puts the items back in stock.</p>
+  <main id="main" class="container ao" hidden>
+    <section class="ao-head" aria-labelledby="ao-title">
+      <div>
+        <h1 id="ao-title" tabindex="-1">Orders</h1>
+        <p>Confirm an order, get it ready, mark it as shipped, and record when you are paid.
+          Cancelling an order puts the items back in stock.</p>
+      </div>
+    </section>
 
-    <div class="field filter-field">
-      <label for="order-filter">Show</label>
-      <select id="order-filter" name="order-filter">
-        <option value="all">All orders</option>
-        <option value="placed">New (waiting for you)</option>
-        <option value="active">In progress</option>
-        <option value="shipped">Shipped</option>
-        <option value="delivered">Delivered</option>
-        <option value="cancelled">Cancelled</option>
-      </select>
+    <div class="ao-tabs" role="group" aria-label="Filter orders" id="order-filter">
+      <button type="button" class="ao-tab is-active" data-filter="all" aria-pressed="true">All orders</button>
+      <button type="button" class="ao-tab" data-filter="placed" aria-pressed="false">New <span
+          class="ao-tab-note">waiting for you</span></button>
+      <button type="button" class="ao-tab" data-filter="active" aria-pressed="false">In progress</button>
+      <button type="button" class="ao-tab" data-filter="shipped" aria-pressed="false">Shipped</button>
+      <button type="button" class="ao-tab" data-filter="delivered" aria-pressed="false">Delivered</button>
+      <button type="button" class="ao-tab" data-filter="cancelled" aria-pressed="false">Cancelled</button>
     </div>
 
-    <p id="list-status" role="status">Loading orders...</p>
+    <p id="list-status" class="ao-status" role="status">Loading orders...</p>
     <p id="list-error" class="form-message form-message--error" role="alert"></p>
     <p id="action-success" class="form-message form-message--success" role="status"></p>
 
-    <ul id="order-list" class="order-list"></ul>
+    <ul id="order-list" class="ao-list"></ul>
     <p class="more-row"><button type="button" id="more-button" class="btn btn-secondary" hidden>Show more</button></p>
   </main>
 
   <script type="module" src="../../js/pages/artistOrders.js"></script>
 </body>
+
 </html>

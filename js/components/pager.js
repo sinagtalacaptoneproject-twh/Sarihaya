@@ -59,10 +59,39 @@ export function createPager({ listElement, statusElement, moreButton, errorEleme
       : (countText ? countText(shown, result.hasMore) : "Showing " + shown + (result.hasMore ? " so far." : "."));
   }
 
+  // Reload what is already on screen WITHOUT clearing the list first (for example after a button changed an order).
+  // The old cards stay visible until the new ones arrive, so the page never flashes or jumps.
+  async function refresh() {
+    if (controller) controller.abort();
+    controller = new AbortController();
+    const myRequest = ++requestNumber;
+
+    const limit = Math.max(shown, pageSize);
+    const result = await fetchPage({ from: 0, limit, signal: controller.signal });
+    if (myRequest !== requestNumber || result.aborted) return;
+
+    if (result.error) {
+      if (errorElement) errorElement.textContent = result.error;
+      return;
+    }
+
+    const fragment = document.createDocumentFragment();
+    result.items.forEach((item) => fragment.appendChild(renderItem(item)));
+    listElement.replaceChildren(fragment);
+
+    shown = result.items.length;
+    nextFrom = shown;
+    moreButton.hidden = !result.hasMore;
+    statusElement.textContent = shown === 0
+      ? emptyText
+      : (countText ? countText(shown, result.hasMore) : "Showing " + shown + (result.hasMore ? " so far." : "."));
+  }
+
   moreButton.addEventListener("click", () => load(false));
 
   return {
     reset: () => load(true),
+    refresh,
     loadMore: () => load(false),
     count: () => shown,
   };
