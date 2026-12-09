@@ -296,22 +296,288 @@
   }
 }
 
+/* ============================================================
+   MOBILE ONLY (phones, 640px and narrower). Tablets keep the normal header above.
+   Top bar (logo + menu), blue search bar, slide-down menu and a bottom tab bar.
+   ============================================================ */
+
+/* Hidden on tablet and desktop */
+.m-topbar,
+.m-searchbar,
+.m-menu,
+.m-tabbar {
+  display: none;
+}
+
 @media (max-width: 640px) {
+  .site-header {
+    position: relative;
+    z-index: 60;
+    border-bottom: 0;
+  }
+
+  /* The desktop/tablet header is replaced by the mobile pieces below */
+  .header-announcement,
   .header-top {
-    padding: 0.35rem var(--space-2);
-    gap: var(--space-1);
+    display: none;
   }
 
-  .brand-logo {
+  /* Leave room so the fixed tab bar never covers the end of the page */
+  body {
+    padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* ----- Top bar: centered logo, menu button on the right ----- */
+  .m-topbar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 68px;
+    padding: 0.4rem 3.5rem;
+    background: var(--color-surface);
+  }
+
+  .m-brand {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 8px;
+  }
+
+  .m-brand-logo {
+    display: block;
+    height: 54px;
+    width: auto;
+  }
+
+  .m-menu-btn {
+    position: absolute;
+    top: 50%;
+    right: 0.5rem;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    color: var(--color-ink);
+    background: transparent;
+    border: 0;
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+  }
+
+  /* ----- Blue search bar ----- */
+  .m-searchbar {
+    display: block;
+    padding: 0.7rem 0.85rem;
+    background: #3B82F6;
+  }
+
+  .m-search {
+    display: flex;
+    align-items: center;
+    gap: 0.15rem;
     height: 48px;
+    padding: 0 0.3rem;
+    background: #ffffff;
+    border-radius: var(--radius-pill);
+    box-shadow: 0 2px 6px rgba(17, 24, 39, 0.18);
   }
 
-  .header-controls {
-    flex-wrap: wrap;
-    justify-content: flex-end;
+  .m-search:focus-within {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
   }
 
-  .header-search {
-    width: 220px;
+  .m-search .m-search-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto;
+    min-height: 0;
+    height: 100%;
+    padding: 0 0.25rem;
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--color-ink);
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .m-search .m-search-input:focus-visible {
+    outline: none;
+  }
+
+  .m-search-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    color: var(--color-ink);
+    background: transparent;
+    border: 0;
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+  }
+
+  /* ----- Slide-down menu ----- */
+  .m-menu {
+    display: block;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 65;
+    padding: 0.75rem 0.85rem 1rem;
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-line);
+    box-shadow: 0 14px 24px rgba(17, 24, 39, 0.16);
+  }
+
+  .m-menu-status {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0 0 0.5rem;
+    padding: 0.6rem 0.75rem;
+    font-size: 0.95rem;
+    color: var(--color-success);
+    background: var(--color-success-bg);
+    border-radius: 12px;
+    overflow-wrap: anywhere;
+  }
+
+  .m-menu-list {
+    list-style: none;
+    margin: 0 0 0.5rem;
+    padding: 0;
+  }
+
+  .m-menu-link {
+    display: flex;
+    align-items: center;
+    min-height: var(--tap-size);
+    padding: 0.4rem 0.75rem;
+    color: var(--color-ink);
+    font-size: 1rem;
+    font-weight: 500;
+    text-decoration: none;
+    border-radius: 10px;
+  }
+
+  .m-menu-link:hover {
+    color: #2563EB;
+    background: var(--color-bg-soft);
+  }
+
+  .m-menu-btn-full {
+    width: 100%;
+    margin-top: 0.5rem;
+    justify-content: center;
+  }
+
+  /* ----- Bottom tab bar ----- */
+  .m-tabbar {
+    display: block;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 70;
+    padding: 0.5rem 0.35rem calc(0.5rem + env(safe-area-inset-bottom, 0px));
+    background: var(--color-surface);
+    border-top: 1px solid var(--color-line);
+    box-shadow: 0 -3px 14px rgba(17, 24, 39, 0.1);
+  }
+
+  .m-tabbar ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+  }
+
+  .m-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.1rem 0;
+    color: #1D4ED8;
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    line-height: 1.1;
+    text-transform: uppercase;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .m-tab-icon {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    color: #ffffff;
+    background: #2563EB;
+    border-radius: 50%;
+  }
+
+  .m-tab[aria-current="page"] {
+    color: var(--color-ink);
+  }
+
+  .m-tab[aria-current="page"] .m-tab-icon {
+    background: #1E3A8A;
+    box-shadow: 0 0 0 3px var(--color-accent);
+  }
+
+  .m-tab:focus-visible,
+  .m-brand:focus-visible,
+  .m-menu-btn:focus-visible,
+  .m-search-icon-btn:focus-visible,
+  .m-menu-link:focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+
+  .m-tab .header-badge {
+    top: -3px;
+    right: -3px;
+    border: 2px solid #ffffff;
+    box-sizing: content-box;
+    background: var(--color-red);
+  }
+
+  /* Signed-in indicator: green badge with a check mark (not color alone) */
+  .m-signed-dot {
+    position: absolute;
+    right: -2px;
+    bottom: -2px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 17px;
+    height: 17px;
+    color: #ffffff;
+    background: #15803D;
+    border: 2px solid #ffffff;
+    box-sizing: content-box;
+    border-radius: 50%;
+  }
+
+  .m-signed-dot--inline {
+    position: static;
+    flex-shrink: 0;
+    border-color: var(--color-success-bg);
   }
 }
