@@ -320,35 +320,64 @@ async function handleSave(event) {
   });
   if (hasProblem) return;
 
-  // 2. Save
+  // 2. Save. This is three separate saves (profile details + photo, artist name, contact number),
+  //    so we run them one by one and, if one fails, say clearly what was saved and what was not.
   saveButton.disabled = true;
   cancelButton.disabled = true;
   saveButton.textContent = "Saving...";
 
-  // Name and contact number are only sent when they changed. The portfolio details are always saved.
-  let error = null;
-  if (values.fullName !== savedName) {
-    ({ error } = await updateMyName(values.fullName));
-    if (!error) { savedName = values.fullName; artistName = savedName; }
-  }
-  if (!error) ({ error } = await saveMyArtistProfile(values));
-  if (!error && values.phone !== savedPhone) {
-    ({ error } = await saveMyContactPhone(values.phone));
-    if (!error) savedPhone = values.phone;
+  const steps = [
+    { label: "your profile details and photo", isProfile: true, run: () => saveMyArtistProfile(values) },
+    {
+      label: "your artist name",
+      skip: values.fullName === savedName, // only sent when it changed
+      run: () => updateMyName(values.fullName),
+      done: () => { savedName = values.fullName; artistName = savedName; },
+    },
+    {
+      label: "your contact number",
+      skip: values.phone === savedPhone, // only sent when it changed
+      run: () => saveMyContactPhone(values.phone),
+      done: () => { savedPhone = values.phone; },
+    },
+  ];
+
+  const savedLabels = [];
+  let profileSaved = false;
+  let failure = null; // { label, error }
+
+  for (const step of steps) {
+    if (step.skip) continue;
+    const { error } = await step.run();
+    if (error) {
+      failure = { label: step.label, error };
+      break;
+    }
+    if (step.done) step.done();
+    if (step.isProfile) profileSaved = true;
+    savedLabels.push(step.label);
   }
 
   saveButton.disabled = false;
   cancelButton.disabled = false;
   saveButton.textContent = "Save Changes";
 
-  if (error) {
-    formMessage.textContent = error;
+  // The photo is saved together with the profile details, so the file chooser can be cleared
+  if (profileSaved) {
+    fields.avatar.input.value = "";
+    if (chosenPreviewUrl) URL.revokeObjectURL(chosenPreviewUrl);
+    chosenPreviewUrl = null;
+  }
+
+  if (failure) {
+    formMessage.textContent = savedLabels.length
+      ? "Saved: " + savedLabels.join(", ") + ". Not saved: " + failure.label + ". " + failure.error +
+      " Press Save Changes to try again."
+      : failure.error;
+    if (profileSaved) await loadProfile(); // show the newly saved photo and details
     return;
   }
 
-  fields.avatar.input.value = ""; // clear the file chooser
-  if (chosenPreviewUrl) URL.revokeObjectURL(chosenPreviewUrl);
-  chosenPreviewUrl = null;
   formSuccess.textContent = "Your profile was saved. Your public profile now shows these changes.";
   await loadProfile(); // refresh so the new photo shows
 }
