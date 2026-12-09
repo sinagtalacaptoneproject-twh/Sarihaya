@@ -14,6 +14,7 @@ import { getNewOrderCount } from "../services/orderService.js";
 import { getUnansweredReviewCount } from "../services/reviewService.js";
 import { validateEmail } from "../utils/validators.js";
 import { subscribeToNewsletter } from "../services/newsletterService.js";
+import { setupLogoutButton } from "./logoutbutton.js";
 
 const FONTS_URL =
   "https://fonts.googleapis.com/css2?family=Archivo+Black&family=Poppins:wght@400;500;600;700;800&display=swap";
@@ -44,6 +45,20 @@ const ICONS = {
     '<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"></circle><circle cx="18" cy="20" r="1.4"></circle><path d="M2.5 3.5h2.7l2.2 11.2a1.5 1.5 0 0 0 1.5 1.2h9.3a1.5 1.5 0 0 0 1.4-1.1l1.7-6.8H6.1"></path></svg>',
   user:
     '<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4.5 20a7.5 7.5 0 0 1 15 0"></path></svg>',
+  menu:
+    '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="17" x2="20" y2="17"></line></svg>',
+  home:
+    '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11 12 3.8l8.5 7.2"></path><path d="M5.5 9.8V20h13V9.8"></path><path d="M10 20v-5.5h4V20"></path></svg>',
+  palette:
+    '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-.9 2-1.8 0-1.3-1-1.6-1-2.7 0-1 .8-1.5 1.8-1.5H17a4 4 0 0 0 4-4c0-4-4-8-9-8Z"></path><circle cx="7.6" cy="11" r="1"></circle><circle cx="10.5" cy="7.3" r="1"></circle><circle cx="15" cy="7.8" r="1"></circle></svg>',
+  grid:
+    '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.2"></rect><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.2"></rect><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.2"></rect><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.2"></rect></svg>',
+  box:
+    '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20.5 7.5v9L12 21l-8.5-4.5v-9L12 3Z"></path><path d="M3.8 7.7 12 12l8.2-4.3"></path><path d="M12 12v9"></path></svg>',
+  chat:
+    '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8 8 0 0 1-11.7 7.1L3.5 20.5l1.4-4.9A8 8 0 1 1 20.5 12Z"></path></svg>',
+  check:
+    '<svg aria-hidden="true" width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4.5 12.5 10 18 19.5 6.5"></polyline></svg>',
   close:
     '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>',
 };
@@ -55,6 +70,163 @@ function samePage(a, b) {
   const clean = (address) =>
     new URL(address, window.location.origin).pathname.replace(/\/index\.html$/, "/").replace(/\.html$/, "").replace(/\/+$/, "");
   return clean(a) === clean(b);
+}
+
+// ---------- Mobile layout (phones only, 640px and narrower) ----------
+// Phones get: a centered logo + menu button, a blue search bar, a slide-down menu and a bottom tab bar.
+// Tablets and desktops keep the normal header (this markup is hidden above 640px in navbar.css).
+// A green check badge on the Profile tab (and "Signed in as ..." in the menu) shows who is logged in.
+function buildMobileChrome(profile, currentHref, options, links) {
+  const signedIn = Boolean(profile);
+  const isArtist = Boolean(profile && profile.role === ROLES.ARTIST);
+  const displayName = signedIn ? profile.full_name || profile.email || "your account" : "";
+
+  // Bottom tabs
+  const tabs = isArtist
+    ? [
+      { label: "Dashboard", href: ROUTES.artistDashboard, icon: ICONS.grid },
+      { label: "Artworks", href: ROUTES.myArtworks, icon: ICONS.palette },
+      { label: "Orders", href: ROUTES.artistOrders, icon: ICONS.box },
+      { label: "Requests", href: ROUTES.artistCommissionInbox, icon: ICONS.chat },
+    ]
+    : [
+      { label: "Home", href: ROUTES.home, icon: ICONS.home },
+      { label: "Discover", href: ROUTES.shop, icon: ICONS.search },
+      { label: "Artist", href: ROUTES.artists, icon: ICONS.palette },
+      { label: "Shop", href: ROUTES.cart, icon: ICONS.cart, ariaLabel: "Cart", isCart: true },
+    ];
+  tabs.push({
+    label: signedIn ? "Profile" : "Log in",
+    href: signedIn ? ROUTES.profile : ROUTES.login,
+    icon: ICONS.user,
+    ariaLabel: signedIn ? "Profile, signed in as " + displayName : "Log in or create account",
+    isAccount: true,
+  });
+
+  const tabbar = el("nav", { class: "m-tabbar", "aria-label": "Main" });
+  const tabList = el("ul");
+  let cartTab = null;
+  tabs.forEach((tab) => {
+    const item = el("li");
+    const anchor = el("a", { class: "m-tab", href: tab.href });
+    if (tab.ariaLabel) anchor.setAttribute("aria-label", tab.ariaLabel);
+    if (samePage(tab.href, currentHref)) anchor.setAttribute("aria-current", "page");
+
+    const icon = el("span", { class: "m-tab-icon" });
+    icon.innerHTML = tab.icon;
+    if (tab.isCart) {
+      icon.appendChild(el("span", { class: "header-badge", hidden: "" }));
+      cartTab = anchor;
+    }
+    if (tab.isAccount && signedIn) {
+      const badge = el("span", { class: "m-signed-dot" });
+      badge.innerHTML = ICONS.check;
+      icon.appendChild(badge);
+    }
+    anchor.append(icon, el("span", { class: "m-tab-label" }, tab.label));
+    item.appendChild(anchor);
+    tabList.appendChild(item);
+  });
+  tabbar.appendChild(tabList);
+
+  // Top bar: logo in the middle, menu button on the right
+  const topbar = el("div", { class: "m-topbar" });
+  const brand = el("a", { class: "m-brand", href: isArtist ? ROUTES.artistDashboard : ROUTES.home, "aria-label": SITE_NAME + " home" });
+  brand.appendChild(el("img", {
+    class: "m-brand-logo",
+    src: new URL("../../assets/images/logo2.svg", import.meta.url).pathname,
+    alt: "",
+  }));
+  const menuButton = el("button", {
+    type: "button",
+    class: "m-menu-btn",
+    "aria-label": "Open menu",
+    "aria-expanded": "false",
+    "aria-controls": "mobile-menu",
+  });
+  menuButton.innerHTML = ICONS.menu;
+  topbar.append(brand, menuButton);
+
+  // Blue search bar (customers and visitors only)
+  let searchbar = null;
+  let searchMenuButton = null;
+  if (!isArtist) {
+    searchbar = el("div", { class: "m-searchbar" });
+    const form = el("form", { class: "m-search", role: "search", method: "get", action: ROUTES.shop });
+    searchMenuButton = el("button", { type: "button", class: "m-search-icon-btn", "aria-label": "Open menu", "aria-controls": "mobile-menu" });
+    searchMenuButton.innerHTML = ICONS.menu;
+    form.append(
+      searchMenuButton,
+      el("label", { class: "visually-hidden", for: "m-search-input" }, "Search artworks and crafts"),
+      el("input", { type: "search", id: "m-search-input", class: "m-search-input", name: "q", placeholder: "Search artworks and crafts", autocomplete: "off" })
+    );
+    const submit = el("button", { type: "submit", class: "m-search-icon-btn", "aria-label": "Submit search" });
+    submit.innerHTML = ICONS.search;
+    form.appendChild(submit);
+    searchbar.appendChild(form);
+  }
+
+  // Slide-down menu: who is signed in, extra links, log in / log out
+  const menu = el("div", { id: "mobile-menu", class: "m-menu", hidden: "" });
+  if (signedIn) {
+    const status = el("p", { class: "m-menu-status" });
+    const dot = el("span", { class: "m-signed-dot m-signed-dot--inline" });
+    dot.innerHTML = ICONS.check;
+    const who = el("span", { class: "m-menu-status-text" });
+    who.append("Signed in as ", el("strong", {}, displayName));
+    status.append(dot, who);
+    menu.appendChild(status);
+  }
+
+  const tabHrefs = new Set(tabs.map((tab) => tab.href));
+  const menuLinks = links.filter((link) => !tabHrefs.has(link.href)).map((link) => [link.label, link.href]);
+  if (profile) {
+    if (profile.role === ROLES.BUYER) menuLinks.push(["My Orders", ROUTES.myOrders]);
+    if (profile.role === ROLES.BUYER || profile.role === ROLES.ARTIST) menuLinks.push(["Messages", ROUTES.inbox]);
+    if (profile.role === ROLES.BUYER) menuLinks.push(["My Commissions", ROUTES.myCommissions]);
+  }
+  if (menuLinks.length) {
+    const list = el("ul", { class: "m-menu-list" });
+    menuLinks.forEach(([label, href]) => {
+      const item = el("li");
+      item.appendChild(el("a", { class: "m-menu-link", href }, label));
+      list.appendChild(item);
+    });
+    menu.appendChild(list);
+  }
+  if (signedIn) {
+    menu.appendChild(el("button", { type: "button", id: "mobile-logout-button", class: "btn btn-secondary m-menu-btn-full" }, "Log Out"));
+  } else if (!options.hideAccount) {
+    menu.appendChild(el("a", { class: "btn btn-secondary m-menu-btn-full", href: ROUTES.login }, "Log in"));
+    menu.appendChild(el("a", { class: "btn btn-accent m-menu-btn-full", href: ROUTES.register }, "Create account"));
+  }
+
+  function setOpen(open) {
+    menu.hidden = !open;
+    menuButton.setAttribute("aria-expanded", String(open));
+    menuButton.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+  }
+  menuButton.addEventListener("click", (event) => {
+    event.stopPropagation();
+    setOpen(menu.hidden);
+  });
+  if (searchMenuButton) {
+    searchMenuButton.addEventListener("click", (event) => {
+      event.stopPropagation();
+      setOpen(menu.hidden);
+    });
+  }
+  document.addEventListener("click", (event) => {
+    if (!menu.hidden && !menu.contains(event.target)) setOpen(false);
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !menu.hidden) {
+      setOpen(false);
+      menuButton.focus();
+    }
+  });
+
+  return { topbar, searchbar, menu, tabbar, cartTab };
 }
 
 // profile: the logged-in user's profile, or null for a visitor.
@@ -194,7 +366,9 @@ export function renderSiteHeader(profile, currentHref = window.location.pathname
   if (!isArtist) controls.append(search);
   controls.append(actions);
   top.append(brand, nav, controls);
-  header.replaceChildren(announcement, top);
+  const mobile = buildMobileChrome(profile, currentHref, options, links);
+  header.replaceChildren(announcement, top, mobile.topbar, ...(mobile.searchbar ? [mobile.searchbar] : []), mobile.menu, mobile.tabbar);
+  setupLogoutButton("mobile-logout-button");
 
   // Toggle search pill (Variant 1 <-> Variant 2)
   function setSearchOpen(open) {
@@ -250,6 +424,10 @@ export function renderSiteHeader(profile, currentHref = window.location.pathname
     showCartCount(anchors.cart);
     // Update the count whenever the cart changes (add, remove, quantity change)
     window.addEventListener("cart-changed", () => showCartCount(anchors.cart));
+  }
+  if (profile && mobile.cartTab) {
+    showCartCount(mobile.cartTab);
+    window.addEventListener("cart-changed", () => showCartCount(mobile.cartTab));
   }
   if (anchors.messages) showUnreadCount(anchors.messages, accountDot, accountToggle);
   if (anchors.stock) showStockAlerts(anchors.stock);
