@@ -17,7 +17,7 @@ import {
 } from "../services/commissionService.js";
 import { isValidUuid } from "../utils/validators.js";
 import { formatDateTime } from "../utils/formatters.js";
-import { ROLES, ROUTES, COMMISSION_STATUS_LABELS } from "../config/constants.js";
+import { ROLES, ROUTES, COMMISSION_STATUS_LABELS, getCommissionUpdatesUrl } from "../config/constants.js";
 
 const $ = (id) => document.getElementById(id);
 const ACTIVE = ["accepted", "in_progress", "completed"];
@@ -50,7 +50,7 @@ function createListItem(item) {
     card.appendChild(el("p", "", "Stage: " + (COMMISSION_STATUS_LABELS[item.status] || item.status)));
 
     const link = el("a", "btn btn-primary", item.status === "completed" ? "View updates" : isArtist ? "Post an update" : "View updates");
-    link.href = ROUTES.commissionUpdates + "?id=" + encodeURIComponent(item.id);
+    link.href = getCommissionUpdatesUrl(item.id);
     link.setAttribute("aria-label", "Updates for " + item.title);
     card.appendChild(link);
     return card;
@@ -150,8 +150,18 @@ function renderStageField() {
     select.replaceChildren(new Option("Keep the stage as it is", ""), ...choices.map((choice) => new Option(choice.label, choice.value)));
 }
 
+// Marking a commission as completed needs a second press. This is shown on the page itself
+// (the browser's confirm box can be blocked, which made the button seem to do nothing).
+let confirmingCompleted = false;
+
+function resetCompletedConfirm() {
+    confirmingCompleted = false;
+    $("update-button").textContent = "Post update";
+}
+
 async function handleSubmit(event) {
     event.preventDefault();
+    if (!request) return;
     $("update-error").textContent = "";
     $("images-error").textContent = "";
     $("form-message").textContent = "";
@@ -174,30 +184,40 @@ async function handleSubmit(event) {
     }
 
     const newStatus = $("stage-field").hidden ? null : $("update-stage").value || null;
-    if (newStatus === "completed" && !window.confirm("Mark this commission as completed? This cannot be undone.")) return;
+    if (newStatus === "completed" && !confirmingCompleted) {
+        confirmingCompleted = true;
+        $("update-button").textContent = "Yes, post and mark as completed";
+        $("form-message").textContent = "Marking this commission as completed cannot be undone. Press the button again to confirm.";
+        return;
+    }
 
     const button = $("update-button");
     button.disabled = true;
     button.textContent = "Posting...";
-    const { error } = await postCommissionUpdate({ requestId: request.id, body, files, newStatus });
-    button.disabled = false;
-    button.textContent = "Post update";
+    try {
+        const { error } = await postCommissionUpdate({ requestId: request.id, body, files, newStatus });
+        if (error) {
+            $("form-message").textContent = error;
+            return;
+        }
 
-    if (error) {
-        $("form-message").textContent = error;
-        return;
+        $("update-form").reset();
+        $("form-success").textContent = "Update posted.";
+
+        if (newStatus) {
+            const { request: fresh } = await getCommissionRequest(request.id);
+            if (fresh) request = fresh;
+            renderSteps();
+            renderStageField();
+        }
+        await loadUpdates();
+    } catch (problem) {
+        console.error("Posting the update failed:", problem);
+        $("form-message").textContent = "Something went wrong while posting your update. Please try again.";
+    } finally {
+        button.disabled = false;
+        resetCompletedConfirm();
     }
-
-    $("update-form").reset();
-    $("form-success").textContent = "Update posted.";
-
-    if (newStatus) {
-        const { request: fresh } = await getCommissionRequest(request.id);
-        if (fresh) request = fresh;
-        renderSteps();
-        renderStageField();
-    }
-    await loadUpdates();
 }
 
 async function showThread(id) {
@@ -237,7 +257,6 @@ async function showThread(id) {
 
     renderSteps();
     renderStageField();
-    $("update-form").addEventListener("submit", handleSubmit);
     await loadUpdates();
 }
 
@@ -248,12 +267,22 @@ async function init() {
     isArtist = profile.role === ROLES.ARTIST;
 
     if (isArtist) {
+        const inbox = $("inbox-link");
+        inbox.href = ROUTES.artistCommissionInbox;
+        $("inbox-row").hidden = false;
+
         // setupPage already drew the menu; mark the right link for artists
         const link = document.querySelector('.main-nav a[href$="artist/commissions.html"], .main-nav a[href$="artist/commissions"]');
         if (link) link.setAttribute("aria-current", "page");
     }
 
-    const id = new URLSearchParams(window.location.search).get("id");
+    // Attach the form handlers right away, so a press can never fall back to a plain page reload
+    $("update-form").addEventListener("submit", handleSubmit);
+    $("update-stage").addEventListener("change", resetCompletedConfirm);
+
+    // The id comes from "#id=..." (kept by redirects) or from the older "?id=..." address
+    const id = new URLSearchParams(window.location.search).get("id")
+        || new URLSearchParams(window.location.hash.slice(1)).get("id");
     if (!id) {
         $("page-intro").textContent = isArtist
             ? "Post progress updates for the commissions you accepted. This is separate from Messages."
