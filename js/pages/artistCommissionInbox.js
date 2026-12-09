@@ -8,7 +8,7 @@
 import { setupPage } from "../components/pageSetup.js";
 import { showToast } from "../components/toast.js";
 import { isSafeImageUrl } from "../components/artworkCard.js";
-import { getIncomingCommissionRequests, respondToCommission, postCommissionUpdate, getCommissionUpdates, getReferenceImageUrls } from "../services/commissionService.js";
+import { getIncomingCommissionRequests, respondToCommission, cancelCommission, postCommissionUpdate, getCommissionUpdates, getReferenceImageUrls } from "../services/commissionService.js";
 import { formatPrice, formatDate, formatDateTime } from "../utils/formatters.js";
 import { validateResponseNote } from "../utils/validators.js";
 import { COMMISSION_STATUS_LABELS, getCategoryLabel, getCommissionUpdatesUrl, ROLES, ROUTES } from "../config/constants.js";
@@ -185,6 +185,7 @@ function createRequestCard(request) {
   // Accepted commissions: post a progress update right here (a dialog, no page change)
   if (OPEN_STATUSES.includes(request.status)) {
     addButton(actions, "Post progress update", "btn-primary", target, () => handlePostUpdate(request));
+    addButton(actions, "Cancel commission", "btn-secondary btn-decline", target, () => handleCancel(request));
   }
   // Finished commissions cannot take new posts, so they link to that one commission's updates
   if (request.status === "completed") {
@@ -195,7 +196,7 @@ function createRequestCard(request) {
   }
 
   // A conversation exists once the request has been answered
-  if (["accepted", "in_progress", "completed", "declined"].includes(request.status)) {
+  if (["accepted", "in_progress", "completed", "declined"].includes(request.status) || (request.status === "cancelled" && request.responded_at)) {
     const message = el("a", "btn btn-secondary", "Message the customer");
     message.href = ROUTES.chat + "?buyer=" + encodeURIComponent(request.buyer_id);
     actions.appendChild(message);
@@ -220,7 +221,7 @@ function updateCounts() {
 const EMPTY_TEXT = {
   all: ["No commission requests yet", 'When a customer asks you for a custom artwork it will appear here. Make sure "I am open for commissions" is ticked in your <profile>.'],
   pending: ["Nothing is waiting for you", "You have answered every request. Well done."],
-  active: ["No commissions in progress", "Accepted commissions show up here until you mark them as completed."],
+  active: ["No commissions in progress", "Accepted commissions show up here until you mark them as completed or cancel them."],
   completed: ["No completed commissions yet", "Finished commissions will be listed here."],
   closed: ["No declined or cancelled requests", "Requests you decline, or that customers cancel, will be listed here."],
 };
@@ -516,6 +517,37 @@ async function handleAnswer(request, accept) {
   await loadRequests(); // swaps the cards in place, nothing flashes
   const message = accept ? "Accepted. " + customer + " was told you are willing to cooperate." : "Declined. " + customer + " was told in their Messages.";
   showToast(message, conversationId ? { href: ROUTES.chat + "?id=" + encodeURIComponent(conversationId), linkText: "Open the conversation" } : {});
+}
+
+// Cancel a commission that was already accepted, with an optional reason the customer will see.
+async function handleCancel(request) {
+  errorMessage.textContent = "";
+  const customer = request.buyer_name || "The customer";
+  let conversationId = null;
+
+  const saved = await openDialog({
+    title: 'Cancel "' + request.title + '"?',
+    message: customer + " will be told in their Messages that you cancelled this commission. This cannot be undone. You can give a short reason (optional).",
+    confirmLabel: "Yes, cancel commission",
+    savingLabel: "Cancelling...",
+    danger: true,
+    buildFields: buildNoteFields({
+      label: "Reason for the customer (optional)",
+      placeholder: "Tell the customer why. They will see this.",
+      chips: ["I am no longer able to finish this work.", "I cannot get the materials I need.", "We could not agree on the details."],
+    }),
+    onConfirm: async ({ note }) => {
+      const result = await cancelCommission(request.id, note);
+      if (result.error) return result.error;
+      conversationId = result.conversationId;
+      return "";
+    },
+  });
+  if (!saved) return;
+
+  await loadRequests();
+  showToast("Cancelled. " + customer + " was told in their Messages.",
+    conversationId ? { href: ROUTES.chat + "?id=" + encodeURIComponent(conversationId), linkText: "Open the conversation" } : {});
 }
 
 // Post a progress update without leaving this page.

@@ -611,6 +611,25 @@
     outline-offset: 2px;
 }
 
+/* A finished or cancelled commission: no composer, one full-width column and a short notice */
+.cu-layout--single {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.cu-notice {
+    margin: 0;
+    padding: 0.8rem var(--space-2);
+    font-weight: 600;
+    color: var(--color-ink);
+    background: var(--color-gold-soft);
+    border: 1px solid var(--color-accent);
+    border-radius: var(--radius);
+}
+
+.cu-notice[hidden] {
+    display: none;
+}
+
 /* ---------- Small screens ---------- */
 @media (max-width: 900px) {
     .cu-layout {

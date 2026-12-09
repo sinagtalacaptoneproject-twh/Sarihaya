@@ -1,9 +1,10 @@
 // ============================================================
 // Commission updates (buyers and artists): the progress timeline of an accepted commission.
-//   - No ?id in the address: a list of the person's accepted / in progress / completed commissions.
-//   - ?id=<request id>: the stage steps, the timeline of updates (text + up to 3 pictures) and a form
-//     to post a new one. Only the artist can move the stage (accepted -> in progress -> completed).
+//   - No id in the address: a list of the person's accepted / in progress / completed commissions.
+//   - #id=<request id> (or ?id=): the stage tracker, the timeline of updates (text + up to 3 pictures)
+//     and a form to post a new one. Only the artist can move the stage (accepted -> in progress -> completed).
 // The database function post_commission_update (database/commission_updates.sql) is the real guard.
+// The markup built here is styled by css/pages/commission-updates.css (the .cu-* classes).
 // ============================================================
 import { setupPage } from "../components/pageSetup.js";
 import { isSafeImageUrl } from "../components/artworkCard.js";
@@ -16,17 +17,22 @@ import {
     getUpdateImageUrls,
 } from "../services/commissionService.js";
 import { isValidUuid } from "../utils/validators.js";
-import { formatDateTime } from "../utils/formatters.js";
+import { formatDate, formatDateTime, formatPrice } from "../utils/formatters.js";
 import { ROLES, ROUTES, COMMISSION_STATUS_LABELS, getCommissionUpdatesUrl } from "../config/constants.js";
 
 const $ = (id) => document.getElementById(id);
 const ACTIVE = ["accepted", "in_progress", "completed"];
+const OPEN = ["accepted", "in_progress"]; // only these can take new updates
+// A commission has a timeline once the artist accepted it (a cancelled one keeps its timeline,
+// but a request the customer cancelled before any answer never had one).
+const hasTimeline = (item) => ACTIVE.includes(item.status) || (item.status === "cancelled" && Boolean(item.responded_at));
 const STEPS = [
     { value: "accepted", label: "Accepted" },
     { value: "in_progress", label: "In progress" },
     { value: "completed", label: "Completed" },
 ];
 const MAX_PICTURES = 3;
+const MAX_BODY = 1000;
 
 let profile = null;
 let isArtist = false;
@@ -39,20 +45,42 @@ function el(tag, className, text) {
     return element;
 }
 
+function statusLabel(status) {
+    return COMMISSION_STATUS_LABELS[status] || status;
+}
+
+// A status written in words (never colour alone)
+function pill(status) {
+    return el("span", "cu-pill cu-pill--" + status, statusLabel(status));
+}
+
+// The one back link in the header panel
+function setBackLink(href, text) {
+    const link = $("back-link");
+    link.href = href;
+    link.textContent = text;
+}
+
 // ---------- List of commissions ----------
 
 function createListItem(item) {
-    const card = el("li", "request-card");
-    card.appendChild(el("h2", "", item.title));
-    card.appendChild(el("p", "", isArtist
-        ? "From: " + (item.buyer_name || "A customer")
-        : "With: " + (item.artist_name || "The artist")));
-    card.appendChild(el("p", "", "Stage: " + (COMMISSION_STATUS_LABELS[item.status] || item.status)));
+    const card = el("li", "cu-card");
 
-    const link = el("a", "btn btn-primary", item.status === "completed" ? "View updates" : isArtist ? "Post an update" : "View updates");
+    const head = el("div", "cu-card-head");
+    const titles = el("div");
+    titles.appendChild(el("h2", "cu-card-title", item.title));
+    titles.appendChild(el("p", "cu-card-party", isArtist
+        ? "Customer: " + (item.buyer_name || "A customer")
+        : "Artist: " + (item.artist_name || "The artist")));
+    head.append(titles, pill(item.status));
+
+    const foot = el("div", "cu-card-foot");
+    const link = el("a", "btn btn-primary", isArtist && OPEN.includes(item.status) ? "Post an update" : "View updates");
     link.href = getCommissionUpdatesUrl(item.id);
     link.setAttribute("aria-label", "Updates for " + item.title);
-    card.appendChild(link);
+    foot.appendChild(link);
+
+    card.append(head, foot);
     return card;
 }
 
@@ -64,7 +92,7 @@ async function showList() {
         return;
     }
 
-    const active = requests.filter((item) => ACTIVE.includes(item.status));
+    const active = requests.filter(hasTimeline);
     const list = $("commission-list");
     list.replaceChildren(...active.map(createListItem));
     list.hidden = active.length === 0;
@@ -76,13 +104,60 @@ async function showList() {
 
 // ---------- One commission ----------
 
+// The header panel: title, stage, who it is with and the key facts
+function renderThreadHead() {
+    $("thread-title").textContent = request.title;
+    const pillNode = pill(request.status);
+    pillNode.id = "thread-pill";
+    $("thread-pill").replaceWith(pillNode);
+    $("thread-party").textContent = isArtist
+        ? "Customer: " + (request.buyer_name || "A customer")
+        : "Artist: " + (request.artist_name || "The artist");
+
+    const facts = [["Budget", formatPrice(request.budget)]];
+    facts.push(["Needed by", request.deadline ? formatDate(request.deadline) : "No deadline"]);
+    if (request.responded_at) facts.push(["Accepted", formatDateTime(request.responded_at)]);
+    $("thread-facts").replaceChildren(...facts.map(([label, value]) => {
+        const group = el("div", "cu-fact");
+        group.append(el("dt", "", label), el("dd", "", value));
+        return group;
+    }));
+    $("thread-head").hidden = false;
+}
+
+// Closed commissions (completed or cancelled) take no more updates: hide the form and say why.
+function applyState() {
+    const canPost = OPEN.includes(request.status);
+    $("update-form").hidden = !canPost;
+    $("thread-layout").classList.toggle("cu-layout--single", !canPost);
+    $("stage-steps").hidden = request.status === "cancelled";
+
+    const note = $("closed-note");
+    note.hidden = canPost;
+    note.textContent = request.status === "completed"
+        ? "This commission is completed, so no more updates can be posted."
+        : request.status === "cancelled"
+            ? "This commission was cancelled, so no more updates can be posted."
+            : "";
+}
+
 function renderSteps() {
     const currentIndex = STEPS.findIndex((step) => step.value === request.status);
+    // Completed is the end of the road: show it as done, not as "current"
+    const finished = request.status === "completed";
     $("stage-steps").replaceChildren(...STEPS.map((step, index) => {
-        const item = el("li", index < currentIndex ? "is-done" : index === currentIndex ? "is-current" : "", step.label);
+        const done = index < currentIndex || (finished && index === currentIndex);
+        const current = index === currentIndex && !finished;
+        const item = el("li", "cu-step" + (done ? " is-done" : current ? " is-current" : ""));
         if (index === currentIndex) item.setAttribute("aria-current", "step");
+
+        const dot = el("span", "cu-step-dot", done ? "✓" : String(index + 1));
+        dot.setAttribute("aria-hidden", "true");
+        item.append(dot, el("span", "", step.label + (done ? " (done)" : current ? " (now)" : "")));
         return item;
     }));
+    renderThreadHead();
+    applyState();
 }
 
 // Pictures are private: links are made only after the update is on the page.
@@ -107,19 +182,24 @@ async function fillGallery(gallery, paths, title) {
 function createUpdateItem(update) {
     const mine = update.author_id === profile.id;
     const authorIsArtist = update.author_id === request.artist_id;
-    const item = el("li", "update-item" + (authorIsArtist ? " update-item--artist" : ""));
+    const item = el("li", "cu-item" + (authorIsArtist ? " cu-item--artist" : ""));
 
-    item.appendChild(el("p", "update-meta",
-        (mine ? "You" : update.author_name || (authorIsArtist ? "The artist" : "The customer")) +
-        (authorIsArtist ? " (artist)" : "") + " · " + formatDateTime(update.created_at)));
+    const head = el("div", "cu-item-head");
+    head.append(
+        el("p", "cu-author", mine ? "You" : update.author_name || (authorIsArtist ? "The artist" : "The customer")),
+        el("span", "cu-role", authorIsArtist ? "Artist" : "Customer"),
+    );
+    const when = el("p", "cu-when", formatDateTime(update.created_at));
+    head.appendChild(when);
+    item.appendChild(head);
 
     if (update.status_after) {
-        item.appendChild(el("p", "update-stage", "Moved to: " + (COMMISSION_STATUS_LABELS[update.status_after] || update.status_after)));
+        item.appendChild(el("p", "cu-stage", "Moved to: " + statusLabel(update.status_after)));
     }
-    item.appendChild(el("p", "update-body", update.body));
+    item.appendChild(el("p", "cu-body", update.body));
 
     if (update.image_paths && update.image_paths.length > 0) {
-        const gallery = el("ul", "update-gallery");
+        const gallery = el("ul", "cu-gallery");
         item.appendChild(gallery);
         fillGallery(gallery, update.image_paths, request.title);
     }
@@ -150,6 +230,70 @@ function renderStageField() {
     select.replaceChildren(new Option("Keep the stage as it is", ""), ...choices.map((choice) => new Option(choice.label, choice.value)));
 }
 
+// ---------- The form: character count and picture previews ----------
+
+let chosenFiles = [];
+let previewUrls = [];
+
+function updateCount() {
+    const length = $("update-body").value.length;
+    $("body-count").textContent = length + " / " + MAX_BODY;
+}
+
+// Keep the real file input in step with the pictures shown (so the form posts exactly these)
+function syncFileInput() {
+    const transfer = new DataTransfer();
+    chosenFiles.forEach((file) => transfer.items.add(file));
+    $("update-images").files = transfer.files;
+}
+
+function renderPreviews() {
+    previewUrls.forEach((url) => URL.revokeObjectURL(url));
+    previewUrls = [];
+
+    $("update-previews").replaceChildren(...chosenFiles.map((file, index) => {
+        const url = URL.createObjectURL(file);
+        previewUrls.push(url);
+
+        const item = el("li", "cu-preview");
+        const image = el("img");
+        image.src = url;
+        image.alt = "Chosen picture " + (index + 1) + ": " + file.name;
+        const remove = el("button", "", "×");
+        remove.type = "button";
+        remove.setAttribute("aria-label", "Remove picture " + (index + 1) + ", " + file.name);
+        remove.addEventListener("click", () => {
+            chosenFiles.splice(index, 1);
+            $("images-error").textContent = "";
+            syncFileInput();
+            renderPreviews();
+            $("update-images").focus();
+        });
+        item.append(image, remove);
+        return item;
+    }));
+}
+
+function handlePicturesChosen() {
+    const incoming = Array.from($("update-images").files);
+    $("images-error").textContent = "";
+
+    // Pictures chosen in several rounds are added together, up to the limit
+    const merged = chosenFiles.concat(incoming.filter((file) => !chosenFiles.some((known) => known.name === file.name && known.size === file.size)));
+    if (merged.length > MAX_PICTURES) {
+        $("images-error").textContent = "You can add up to " + MAX_PICTURES + " pictures. The first " + MAX_PICTURES + " were kept.";
+    }
+    chosenFiles = merged.slice(0, MAX_PICTURES);
+    syncFileInput();
+    renderPreviews();
+}
+
+function clearPictures() {
+    chosenFiles = [];
+    syncFileInput();
+    renderPreviews();
+}
+
 // Marking a commission as completed needs a second press. This is shown on the page itself
 // (the browser's confirm box can be blocked, which made the button seem to do nothing).
 let confirmingCompleted = false;
@@ -161,17 +305,17 @@ function resetCompletedConfirm() {
 
 async function handleSubmit(event) {
     event.preventDefault();
-    if (!request) return;
+    if (!request || !OPEN.includes(request.status)) return;
     $("update-error").textContent = "";
     $("images-error").textContent = "";
     $("form-message").textContent = "";
     $("form-success").textContent = "";
 
     const body = $("update-body").value.trim();
-    const files = Array.from($("update-images").files);
+    const files = chosenFiles.slice();
 
-    if (body.length < 1 || body.length > 1000) {
-        $("update-error").textContent = "Write an update between 1 and 1000 characters.";
+    if (body.length < 1 || body.length > MAX_BODY) {
+        $("update-error").textContent = "Write an update between 1 and " + MAX_BODY + " characters.";
         $("update-body").setAttribute("aria-invalid", "true");
         $("update-body").focus();
         return;
@@ -202,6 +346,8 @@ async function handleSubmit(event) {
         }
 
         $("update-form").reset();
+        clearPictures();
+        updateCount();
         $("form-success").textContent = "Update posted.";
 
         if (newStatus) {
@@ -235,26 +381,21 @@ async function showThread(id) {
     request = row;
 
     $("page-status").textContent = "";
-    $("page-title").textContent = "Commission updates";
     $("page-intro").hidden = true;
-    $("thread").hidden = false;
-    $("back-link").href = ROUTES.commissionUpdates;
-    $("thread-title").textContent = request.title;
-    $("thread-party").textContent = isArtist
-        ? "Customer: " + (request.buyer_name || "A customer")
-        : "Artist: " + (request.artist_name || "The artist");
+    setBackLink(ROUTES.commissionUpdates, "Back to all commissions");
 
     // Updates only exist after the artist accepts
-    if (!ACTIVE.includes(request.status)) {
-        $("stage-steps").hidden = true;
-        $("update-list").hidden = true;
-        $("update-form").hidden = true;
+    if (!hasTimeline(request)) {
+        renderThreadHead();
         $("page-error").textContent = "";
-        $("page-status").textContent = "Updates start once the artist accepts this commission. Current status: " +
-            (COMMISSION_STATUS_LABELS[request.status] || request.status) + ".";
+        $("page-status").textContent = request.status === "pending"
+            ? "Updates start once the artist accepts this commission."
+            : "This commission has no updates. Current status: " + statusLabel(request.status) + ".";
         return;
     }
 
+    $("thread").hidden = false;
+    $("no-updates-text").textContent = "Nothing has been posted yet. Use the form to write the first one.";
     renderSteps();
     renderStageField();
     await loadUpdates();
@@ -266,19 +407,23 @@ async function init() {
     if (!profile) return;
     isArtist = profile.role === ROLES.ARTIST;
 
+    // Back link for the list view (the thread view changes it in showThread)
     if (isArtist) {
-        const inbox = $("inbox-link");
-        inbox.href = ROUTES.artistCommissionInbox;
-        $("inbox-row").hidden = false;
+        setBackLink(ROUTES.artistCommissionInbox, "Back to commission requests");
 
         // setupPage already drew the menu; mark the right link for artists
         const link = document.querySelector('.main-nav a[href$="artist/commissions.html"], .main-nav a[href$="artist/commissions"]');
         if (link) link.setAttribute("aria-current", "page");
+    } else {
+        setBackLink(ROUTES.myCommissions, "Back to my commissions");
     }
 
     // Attach the form handlers right away, so a press can never fall back to a plain page reload
     $("update-form").addEventListener("submit", handleSubmit);
     $("update-stage").addEventListener("change", resetCompletedConfirm);
+    $("update-body").addEventListener("input", updateCount);
+    $("update-images").addEventListener("change", handlePicturesChosen);
+    updateCount();
 
     // The id comes from "#id=..." (kept by redirects) or from the older "?id=..." address
     const id = new URLSearchParams(window.location.search).get("id")
