@@ -44,7 +44,7 @@ export async function setupPublicPage(currentHref, options = {}) {
   let activeHref = currentHref;
   if (profile && profile.role === ROLES.ARTIST) {
     const own = options.ownArtistPage;
-    if (own && own.artistId && own.artistId === profile.id) {
+    if (own && (!own.artistId || own.artistId === profile.id)) {
       activeHref = own.currentHref || currentHref;
     } else if (!options.artistsMayView) {
       window.location.replace(ROUTES.artistDashboard);

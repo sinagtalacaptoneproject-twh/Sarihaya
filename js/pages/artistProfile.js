@@ -395,13 +395,15 @@ function setupTabs() {
 }
 
 async function init() {
-  const id = new URLSearchParams(window.location.search).get("id");
+  let id = new URLSearchParams(window.location.search).get("id");
 
   // Highlight "Artists" in the menu while viewing a portfolio. An artist may open their OWN page
   // (highlighted as "Public Profile"); other artists' pages still send artists to their dashboard.
   const profile = await setupPublicPage(ROUTES.artists, {
     ownArtistPage: { artistId: id, currentHref: ROUTES.artistProfile },
   });
+  // An artist who opens this page without an ?id= is looking at their own public profile
+  if (!id && profile && profile.role === ROLES.ARTIST) id = profile.id;
 
   $("back-link").href = ROUTES.artists;
   $("story-dialog-close").addEventListener("click", () => dialog.close());
