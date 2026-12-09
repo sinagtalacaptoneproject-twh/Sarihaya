@@ -210,7 +210,7 @@ async function handleSubmit(event) {
 
 async function init() {
   // Admins do not shop; visitors are sent to log in and then come back here
-  const profile = await setupPage([ROLES.BUYER, ROLES.ARTIST], ROUTES.cart);
+  const profile = await setupPage([ROLES.BUYER], ROUTES.cart);
   if (!profile) return;
 
   document.getElementById("back-link").href = ROUTES.cart;

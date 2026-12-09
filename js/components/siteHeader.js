@@ -12,6 +12,8 @@ import { getCartCount } from "../services/cartService.js";
 import { getPendingCommissionCount } from "../services/commissionService.js";
 import { getNewOrderCount } from "../services/orderService.js";
 import { getUnansweredReviewCount } from "../services/reviewService.js";
+import { validateEmail } from "../utils/validators.js";
+import { subscribeToNewsletter } from "../services/newsletterService.js";
 
 const FONTS_URL =
   "https://fonts.googleapis.com/css2?family=Archivo+Black&family=Poppins:wght@400;500;600;700;800&display=swap";
@@ -46,6 +48,15 @@ const ICONS = {
     '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>',
 };
 
+// Compare two addresses by their path only, ignoring ".html", "index" and trailing slashes,
+// so /pages/artist/my-artworks (dev server) and /pages/artist/my-artworks.html count as the same page.
+function samePage(a, b) {
+  if (!a || !b) return false;
+  const clean = (address) =>
+    new URL(address, window.location.origin).pathname.replace(/\/index\.html$/, "/").replace(/\.html$/, "").replace(/\/+$/, "");
+  return clean(a) === clean(b);
+}
+
 // profile: the logged-in user's profile, or null for a visitor.
 // currentHref: which menu link to mark as the current page (defaults to the page's own address).
 // options.hideAccount: leave out the account icon (used on the Log in / Create account pages,
@@ -64,7 +75,10 @@ export function renderSiteHeader(profile, currentHref = window.location.pathname
   // ----- Main row: brand, centered nav, right icons/search -----
   const top = el("div", { class: "header-top" });
 
-  const brand = el("a", { class: "brand", href: ROUTES.home });
+  // Artists only see artist pages, so their logo leads to the dashboard (not the storefront)
+  const isArtist = Boolean(profile && profile.role === ROLES.ARTIST);
+
+  const brand = el("a", { class: "brand", href: isArtist ? ROUTES.artistDashboard : ROUTES.home });
   const logo = el("img", {
     class: "brand-logo",
     src: new URL("../../assets/images/logo2.svg", import.meta.url).pathname,
@@ -74,18 +88,23 @@ export function renderSiteHeader(profile, currentHref = window.location.pathname
   brand.setAttribute("aria-label", SITE_NAME + " home");
 
   // ----- Menu links -----
-  const links = [
-    { label: "Home", href: ROUTES.home },
-    { label: "Discover", href: ROUTES.shop },
-    { label: "Artist", href: ROUTES.artists },
-    { label: "About", href: ROUTES.about },
-  ];
-  if (profile && profile.role === ROLES.ARTIST) {
-    links.push({ label: "Artist Dashboard", href: ROUTES.artistDashboard, kind: "stock" });
-    links.push({ label: "Orders", href: ROUTES.artistOrders, kind: "orders" });
-    links.push({ label: "Reviews", href: ROUTES.artistReviews, kind: "reviews" });
-    links.push({ label: "Commission Requests", href: ROUTES.artistCommissions, kind: "commissions" });
-  }
+  // Artists see ONLY their own pages (Messages and Profile are in the account menu).
+  // Customers, visitors and admins see the storefront links.
+  const links = isArtist
+    ? [
+      { label: "Artist Dashboard", href: ROUTES.artistDashboard, kind: "stock" },
+      { label: "My Artworks", href: ROUTES.myArtworks },
+      { label: "Orders", href: ROUTES.artistOrders, kind: "orders" },
+      { label: "Commission Requests", href: ROUTES.artistCommissions, kind: "commissions" },
+      { label: "Reviews", href: ROUTES.artistReviews, kind: "reviews" },
+      { label: "Public Profile", href: ROUTES.artistEditProfile },
+    ]
+    : [
+      { label: "Home", href: ROUTES.home },
+      { label: "Discover", href: ROUTES.shop },
+      { label: "Artist", href: ROUTES.artists },
+      { label: "About", href: ROUTES.about },
+    ];
   if (profile && profile.role === ROLES.ADMIN) {
     links.push({ label: "Admin Dashboard", href: ROUTES.adminDashboard });
     links.push({ label: "Seller Applications", href: ROUTES.adminApplications });
@@ -97,7 +116,7 @@ export function renderSiteHeader(profile, currentHref = window.location.pathname
   links.forEach((link) => {
     const item = el("li");
     const anchor = el("a", { href: link.href }, link.label);
-    if (link.href === currentHref) anchor.setAttribute("aria-current", "page");
+    if (samePage(link.href, currentHref)) anchor.setAttribute("aria-current", "page");
     if (link.kind) anchors[link.kind] = anchor;
     item.appendChild(anchor);
     list.appendChild(item);
@@ -126,9 +145,9 @@ export function renderSiteHeader(profile, currentHref = window.location.pathname
     "aria-controls": "header-search-form",
   });
   searchToggle.innerHTML = ICONS.search;
-  actions.appendChild(searchToggle);
+  if (!isArtist) actions.appendChild(searchToggle); // artists do not browse the shop, so no search
 
-  const showCartIcon = !profile || profile.role === ROLES.BUYER || profile.role === ROLES.ARTIST;
+  const showCartIcon = !profile || profile.role === ROLES.BUYER; // only customers (and visitors) have a cart
   if (showCartIcon) {
     const cartLink = el("a", { class: "header-icon-btn header-cart", href: ROUTES.cart, "aria-label": "Cart" });
     cartLink.innerHTML = ICONS.cart;
@@ -153,12 +172,12 @@ export function renderSiteHeader(profile, currentHref = window.location.pathname
 
   const accountMenu = el("div", { id: "header-account-menu", class: "header-account-menu", hidden: "" });
   if (profile) {
+    if (profile.role === ROLES.BUYER) {
+      accountMenu.appendChild(el("a", { class: "header-menu-link", href: ROUTES.myOrders }, "My Orders"));
+    }
     if (profile.role === ROLES.BUYER || profile.role === ROLES.ARTIST) {
       anchors.messages = el("a", { class: "header-menu-link", href: ROUTES.inbox }, "Messages");
-      accountMenu.append(
-        el("a", { class: "header-menu-link", href: ROUTES.myOrders }, "My Orders"),
-        anchors.messages
-      );
+      accountMenu.appendChild(anchors.messages);
     }
     if (profile.role === ROLES.BUYER) {
       accountMenu.appendChild(el("a", { class: "header-menu-link", href: ROUTES.myCommissions }, "My Commissions"));
@@ -171,9 +190,9 @@ export function renderSiteHeader(profile, currentHref = window.location.pathname
   }
   accountWrap.append(accountToggle, accountMenu);
   if (!options.hideAccount) actions.appendChild(accountWrap);
-  actions.appendChild(accountWrap);
 
-  controls.append(search, actions);
+  if (!isArtist) controls.append(search);
+  controls.append(actions);
   top.append(brand, nav, controls);
   header.replaceChildren(announcement, top);
 
@@ -253,7 +272,7 @@ export function renderSiteHeader(profile, currentHref = window.location.pathname
 
 // Load the footer styles once, so every page gets them without editing its <head>.
 function ensureFooterStyles() {
-  if (document.getElementById("site-footer-css")) return;
+  if (document.getElementById("site-footer-css") || document.querySelector('link[href$="footer.css"]')) return;
   const link = document.createElement("link");
   link.id = "site-footer-css";
   link.rel = "stylesheet";
@@ -273,6 +292,57 @@ function footerColumn(title, links) {
   });
   column.appendChild(list);
   return column;
+}
+
+// Email signup for the footer. It checks the address and thanks the person.
+function createNewsletterForm() {
+  const form = el("form", { class: "footer-newsletter-form", novalidate: "" });
+  const label = el("label", { class: "visually-hidden", for: "footer-email" }, "Your email address");
+
+  const field = el("div", { class: "footer-newsletter" });
+  const input = el("input", {
+    type: "email",
+    id: "footer-email",
+    name: "email",
+    autocomplete: "email",
+    placeholder: "Your email address",
+    "aria-describedby": "footer-email-message",
+  });
+  const submit = el("button", { type: "submit", "aria-label": "Subscribe to notes from our community" });
+  submit.appendChild(el("span", { "aria-hidden": "true" }, "→"));
+  field.append(input, submit);
+
+  const message = el("p", { id: "footer-email-message", class: "footer-newsletter-message", role: "status" });
+
+  form.append(label, field, message);
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    message.classList.remove("is-error");
+    input.removeAttribute("aria-invalid");
+
+    const email = input.value.trim();
+    const problem = validateEmail(email);
+    if (problem) {
+      message.textContent = problem;
+      message.classList.add("is-error");
+      input.setAttribute("aria-invalid", "true");
+      return;
+    }
+
+    submit.disabled = true;
+    message.textContent = "Signing you up...";
+    const { error } = await subscribeToNewsletter(email);
+    submit.disabled = false;
+
+    if (error) {
+      message.textContent = error;
+      message.classList.add("is-error");
+      return;
+    }
+    message.textContent = "Thank you! We will be in touch.";
+    form.reset();
+  });
+  return form;
 }
 
 // Add the footer at the end of the page (once). profile is null for visitors.
@@ -300,25 +370,54 @@ export function renderSiteFooter(profile = null) {
     about.appendChild(el("a", { class: "footer-cta", href: ROUTES.sellerApply }, "Become a Seller"));
   }
 
+  const isArtist = Boolean(profile && profile.role === ROLES.ARTIST);
+
   const explore = footerColumn("Explore", [
     ["Shop all", ROUTES.shop],
     ["Meet the artists", ROUTES.artists],
     ["Our story", ROUTES.about],
-    ["Home", ROUTES.home],
+    ["Commissions", ROUTES.artists],
+    ["About us", ROUTES.about],
   ]);
-  const account = footerColumn("Your account", [
-    ["My orders", ROUTES.myOrders],
-    ["Messages", ROUTES.inbox],
-    ["Commission requests", ROUTES.myCommissions],
-    ["Profile", ROUTES.profile],
+  const help = footerColumn("Help", [
+    ["Shipping & returns", ROUTES.about],
+    ["Care guide", ROUTES.about],
+    ["FAQs", ROUTES.about],
+    ["Contact us", ROUTES.about],
   ]);
 
   const note = el("div", { class: "footer-note" });
   note.appendChild(el("h2", { class: "footer-heading" }, "Notes from our community"));
-  note.appendChild(el("p", {}, "Every purchase supports a Filipino artist with a disability. Thank you for buying handmade."));
+  const noteText = el("p");
+  noteText.append("Stories, new work, and quiet ", el("span", { class: "footer-nowrap" }, "inspiration—sent"), " with care.");
+  note.append(noteText, createNewsletterForm());
 
-  inner.append(about, explore, account, note);
-  footer.append(inner, el("p", { class: "footer-copy" }, "© " + new Date().getFullYear() + " " + SITE_NAME));
+  if (isArtist) {
+    // Artists do not see the storefront, so their footer links only to their own pages
+    const yourShop = footerColumn("Your shop", [
+      ["Artist Dashboard", ROUTES.artistDashboard],
+      ["My Artworks", ROUTES.myArtworks],
+      ["Upload artwork", ROUTES.addArtwork],
+      ["Orders", ROUTES.artistOrders],
+    ]);
+    const yourAccount = footerColumn("Your account", [
+      ["Commission Requests", ROUTES.artistCommissions],
+      ["Reviews", ROUTES.artistReviews],
+      ["Public Profile", ROUTES.artistEditProfile],
+      ["Messages", ROUTES.inbox],
+      ["Profile", ROUTES.profile],
+    ]);
+    inner.classList.add("footer-inner--artist");
+    inner.append(about, yourShop, yourAccount);
+  } else {
+    inner.append(about, explore, help, note);
+  }
+  const legal = el("div", { class: "footer-copy" });
+  legal.append(
+    el("span", {}, "© " + new Date().getFullYear() + " " + SITE_NAME + ". Made for Tahanang Walang Hagdanan, Inc."),
+    el("span", {}, "Privacy · Terms · Accessibility")
+  );
+  footer.append(inner, legal);
   document.body.appendChild(footer);
 }
 

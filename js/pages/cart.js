@@ -85,11 +85,16 @@ function createCartItem(item) {
   const row = el("li", "cart-item");
   const problem = getItemProblem(item);
 
+  // Picture
+  const thumb = el("a", "cart-thumb");
+  thumb.href = item.is_available ? ROUTES.productDetail + "?id=" + encodeURIComponent(item.artwork_id) : "#";
+  thumb.tabIndex = -1;
+  thumb.setAttribute("aria-hidden", "true");
   const imageUrl = getArtworkThumbUrl(item);
   if (isSafeImageUrl(imageUrl)) {
     const image = document.createElement("img");
     image.src = imageUrl;
-    image.alt = item.alt_text || item.title;
+    image.alt = "";
     image.loading = "lazy";
     image.className = "cart-item-image";
     row.appendChild(image);
@@ -100,9 +105,8 @@ function createCartItem(item) {
   const info = el("div", "cart-item-info");
   const title = el("h2");
   if (item.is_available) {
-    const link = document.createElement("a");
+    const link = el("a", "", item.title);
     link.href = ROUTES.productDetail + "?id=" + encodeURIComponent(item.artwork_id);
-    link.textContent = item.title;
     title.appendChild(link);
   } else {
     title.textContent = item.title;
@@ -182,13 +186,32 @@ async function loadCart() {
   const { items, error } = await getCart();
   if (token !== loadToken) return;
 
+async function handleRemove(item, row, button) {
+  button.disabled = true;
+  $("cart-error").textContent = "";
+  const { error } = await ownChange(() => removeCartItem(item.id));
   if (error) {
-    status.textContent = "";
-    errorMessage.textContent = error;
+    button.disabled = false;
+    $("cart-error").textContent = error;
     return;
   }
 
-  list.replaceChildren(...items.map(createCartItem));
+  items = items.filter((entry) => entry.id !== item.id);
+  row.classList.add("is-leaving");
+  window.setTimeout(() => {
+    row.remove();
+    updateLayout();
+    renderSuggestions();
+  }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 280);
+
+  showToast(item.title + " was removed.", {
+    actionText: "Undo",
+    onAction: async () => {
+      const { error: undoError } = await addToCart({ artworkId: item.artwork_id, quantity: item.quantity, stock: item.stock });
+      if (undoError) showToast(undoError);
+    },
+  });
+}
 
   if (items.length === 0) {
     status.textContent = "";

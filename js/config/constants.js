@@ -36,6 +36,7 @@ export const ROUTES = {
   adminApplications: BASE + "pages/admin/applications.html",
   commissionRequest: BASE + "pages/commissions/request.html", // ?artist=<artist id>
   myCommissions: BASE + "pages/commissions/my-requests.html",
+  commissionUpdates: BASE + "pages/commissions/updates.html", // ?id=<commission request id>
   artistCommissions: BASE + "pages/artist/commissions.html",
   inbox: BASE + "pages/messages/inbox.html",
   chat: BASE + "pages/messages/chat.html", // ?id=<conversation id> or ?artist=<artist id>
@@ -52,10 +53,11 @@ export const ROLES = {
   ADMIN: "admin",
 };
 
-// Everyone lands on the Home page after login (artists and admins reach their dashboards from the menu).
+// Customers and admins land on the Home page after login. Artists land on their dashboard
+// (artists never see the storefront pages).
 export const ROLE_HOME = {
   [ROLES.BUYER]: ROUTES.home,
-  [ROLES.ARTIST]: ROUTES.home,
+  [ROLES.ARTIST]: ROUTES.artistDashboard,
   [ROLES.ADMIN]: ROUTES.home,
 };
 
@@ -111,6 +113,8 @@ export function getCategoryLabel(value) {
 export const COMMISSION_STATUS_LABELS = {
   pending: "Waiting for the artist",
   accepted: "Accepted",
+  in_progress: "In progress",
+  completed: "Completed",
   declined: "Declined",
   cancelled: "Cancelled",
 };

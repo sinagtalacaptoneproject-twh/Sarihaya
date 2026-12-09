@@ -33,7 +33,7 @@ export function createCommissionDetails(request) {
   addLine(box, "Description", request.description);
   addLine(box, "Extra notes", request.extra_notes);
   if (request.responded_at) addLine(box, "Answered", formatDateTime(request.responded_at));
-  addLine(box, request.status === "accepted" ? "Note from the artist" : "Reason given", request.response_note);
+  addLine(box, ["accepted", "in_progress", "completed"].includes(request.status) ? "Note from the artist" : "Reason given", request.response_note);
 
   // Reference images are private: links are created only when asked for
   if (request.image_paths && request.image_paths.length > 0) {

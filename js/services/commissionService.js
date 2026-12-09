@@ -8,6 +8,7 @@ import { EXTENSIONS, getFriendlyStorageError } from "./artworkService.js";
 import { prepareImagesForUpload } from "../utils/imageProcessing.js";
 
 const BUCKET = "commission-references"; // created by database/commissions.sql
+const UPDATE_BUCKET = "commission-updates"; // private bucket created by database/commission_updates.sql
 const COLUMNS =
   "id, buyer_id, artist_id, buyer_name, artist_name, title, category, description, size_details, budget, " +
   "deadline, delivery_location, extra_notes, image_paths, status, response_note, responded_at, created_at";
@@ -171,6 +172,91 @@ export async function getReferenceImageUrls(paths) {
   if (error || !data) {
     console.error("Could not open reference images:", error ? error.message : "no links");
     return { urls: [], error: "Could not open the reference images. Please try again." };
+  }
+  return { urls: data.filter((item) => item.signedUrl).map((item) => item.signedUrl), error: null };
+}
+
+// ---------- Progress updates (database/commission_updates.sql) ----------
+
+// One commission the logged-in person is part of (buyer or artist). Returns { request, error }.
+export async function getCommissionRequest(requestId) {
+  const { data, error } = await supabase
+    .from("my_commission_requests")
+    .select(COLUMNS)
+    .eq("id", requestId)
+    .maybeSingle();
+
+  if (error) {
+    console.error("Could not load commission:", error.message);
+    return { request: null, error: "Could not load this commission. Please try again later." };
+  }
+  return { request: data, error: null };
+}
+
+// The timeline of a commission, oldest first. Returns { updates, error }.
+export async function getCommissionUpdates(requestId) {
+  const { data, error } = await supabase
+    .from("commission_update_feed")
+    .select("id, request_id, author_id, author_name, body, image_paths, status_after, created_at")
+    .eq("request_id", requestId)
+    .order("created_at", { ascending: true })
+    .limit(200);
+
+  if (error) {
+    console.error("Could not load updates:", error.message);
+    return { updates: [], error: "Could not load the updates. Please try again later." };
+  }
+  return { updates: data, error: null };
+}
+
+// Post an update: upload the pictures, then save the update (the database function checks who may
+// post and which stage change is allowed). newStatus is "in_progress", "completed" or empty (artist only).
+// Returns { error }.
+export async function postCommissionUpdate({ requestId, body, files = [], newStatus = null }) {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { error: "You are not logged in." };
+
+  const prepared = await prepareImagesForUpload(files);
+  if (prepared.error) return { error: prepared.error };
+
+  // Files live in: <author id>/<request id>/<random>.<ext>
+  const uploadedPaths = [];
+  for (const file of prepared.files) {
+    const path = user.id + "/" + requestId + "/" + crypto.randomUUID() + "." + EXTENSIONS[file.type];
+    const { error: uploadError } = await supabase.storage
+      .from(UPDATE_BUCKET)
+      .upload(path, file, { contentType: file.type, upsert: false });
+
+    if (uploadError) {
+      console.error("Update picture upload failed:", uploadError.message);
+      if (uploadedPaths.length > 0) await supabase.storage.from(UPDATE_BUCKET).remove(uploadedPaths);
+      return { error: getFriendlyStorageError(uploadError) };
+    }
+    uploadedPaths.push(path);
+  }
+
+  const { error } = await supabase.rpc("post_commission_update", {
+    p_request_id: requestId,
+    p_body: body,
+    p_image_paths: uploadedPaths,
+    p_new_status: newStatus || null,
+  });
+
+  if (error) {
+    console.error("Could not post update:", error.message);
+    if (uploadedPaths.length > 0) await supabase.storage.from(UPDATE_BUCKET).remove(uploadedPaths);
+    return { error: "Could not post your update. Updates are only available after the artist accepts the commission." };
+  }
+  return { error: null };
+}
+
+// Short-lived (5 minute) links to open the private pictures of updates. Returns { urls, error }.
+export async function getUpdateImageUrls(paths) {
+  const { data, error } = await supabase.storage.from(UPDATE_BUCKET).createSignedUrls(paths, 300);
+
+  if (error || !data) {
+    console.error("Could not open update pictures:", error ? error.message : "no links");
+    return { urls: [], error: "Could not open the pictures. Please try again." };
   }
   return { urls: data.filter((item) => item.signedUrl).map((item) => item.signedUrl), error: null };
 }

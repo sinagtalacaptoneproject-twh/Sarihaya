@@ -134,7 +134,7 @@ begin
   end if;
 
   select role into buyer_role from public.profiles where id = buyer;
-  if buyer_role is null or buyer_role not in ('buyer', 'artist') then
+  if buyer_role is null or buyer_role <> 'buyer' then
     raise exception 'SINAG: This account cannot place orders';
   end if;
 

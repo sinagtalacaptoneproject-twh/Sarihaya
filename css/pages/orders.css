@@ -17,7 +17,7 @@
 
 /* ---------- Hero ---------- */
 .ord-hero { color: #fff; background: linear-gradient(100deg, #1d4ed8 0%, #2563eb 45%, #3b82f6 100%); }
-.ord-hero--green { background: linear-gradient(100deg, #1d4ed8 0%, #2563eb 100%); }
+.ord-hero--green { background: linear-gradient(100deg, #15803d 0%, #16a34a 100%); }
 .ord-hero-inner {
   max-width: var(--max-width);
   margin: 0 auto;
@@ -237,6 +237,8 @@
 /* ---------- Toast (shared look with Discover) ---------- */
 .toast { position: fixed; left: 50%; bottom: 1.5rem; z-index: 80; max-width: min(92vw, 460px); padding: 0.8rem 1.2rem; font-size: 0.9rem; font-weight: 500; color: #fff; background: #1b1410; border-radius: 12px; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.3); opacity: 0; transform: translate(-50%, 20px); transition: opacity 0.25s ease, transform 0.35s var(--o-ease, ease); }
 .toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
+.toast .toast-action { margin-left: 0.4rem; padding: 0.15rem 0.6rem; font: inherit; font-weight: 700; color: #f2b61e; background: none; border: 1.5px solid #f2b61e; border-radius: 999px; cursor: pointer; }
+.toast .toast-action:hover { color: #1b1410; background: #f2b61e; }
 .toast a { margin-left: 0.3rem; font-weight: 700; color: #f2b61e; }
 
 @keyframes o-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }

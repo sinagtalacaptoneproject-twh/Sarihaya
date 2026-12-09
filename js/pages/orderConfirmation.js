@@ -10,7 +10,7 @@ import { isValidUuid } from "../utils/validators.js";
 import { ROLES, ROUTES } from "../config/constants.js";
 
 async function init() {
-  const profile = await setupPage([ROLES.BUYER, ROLES.ARTIST], ROUTES.myOrders);
+  const profile = await setupPage([ROLES.BUYER], ROUTES.myOrders);
   if (!profile) return;
 
   document.getElementById("orders-link").href = ROUTES.myOrders + "?tab=pending";
