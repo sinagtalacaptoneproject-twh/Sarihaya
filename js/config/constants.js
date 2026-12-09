@@ -37,7 +37,7 @@ export const ROUTES = {
   commissionRequest: BASE + "pages/commissions/request.html", // ?artist=<artist id>
   myCommissions: BASE + "pages/commissions/my-requests.html",
   commissionUpdates: BASE + "pages/commissions/updates.html", // ?id=<commission request id>
-  artistCommissions: BASE + "pages/artist/commissions.html",
+  artistCommissionInbox: BASE + "pages/artist/commissions.html",
   inbox: BASE + "pages/messages/inbox.html",
   chat: BASE + "pages/messages/chat.html", // ?id=<conversation id> or ?artist=<artist id>
   myArtworks: BASE + "pages/artist/my-artworks.html",

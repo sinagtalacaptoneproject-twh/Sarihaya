@@ -416,7 +416,7 @@ async function init() {
   $("orders-link").href = ROUTES.artistOrders;
   $("edit-profile-link").href = ROUTES.artistEditProfile;
   $("task-orders").href = ROUTES.artistOrders;
-  $("task-commissions").href = ROUTES.artistCommissions;
+  $("task-commissions").href = ROUTES.artistCommissionInbox;
   $("task-reviews").href = ROUTES.artistReviews;
   $("task-messages").href = ROUTES.inbox;
 

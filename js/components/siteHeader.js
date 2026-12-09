@@ -95,7 +95,7 @@ export function renderSiteHeader(profile, currentHref = window.location.pathname
       { label: "Artist Dashboard", href: ROUTES.artistDashboard, kind: "stock" },
       { label: "My Artworks", href: ROUTES.myArtworks },
       { label: "Orders", href: ROUTES.artistOrders, kind: "orders" },
-      { label: "Commission Requests", href: ROUTES.artistCommissions, kind: "commissions" },
+      { label: "Commission Requests", href: ROUTES.artistCommissionInbox, kind: "commissions" },
       { label: "Reviews", href: ROUTES.artistReviews, kind: "reviews" },
       { label: "Public Profile", href: ROUTES.artistEditProfile },
     ]
@@ -401,7 +401,7 @@ export function renderSiteFooter(profile = null) {
       ["Orders", ROUTES.artistOrders],
     ]);
     const yourAccount = footerColumn("Your account", [
-      ["Commission Requests", ROUTES.artistCommissions],
+      ["Commission Requests", ROUTES.artistCommissionInbox],
       ["Reviews", ROUTES.artistReviews],
       ["Public Profile", ROUTES.artistEditProfile],
       ["Messages", ROUTES.inbox],
