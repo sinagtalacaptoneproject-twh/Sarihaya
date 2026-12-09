@@ -243,7 +243,7 @@ function renderList() {
     const [before, after] = text.split("<profile>");
     paragraph.append(before);
     if (after !== undefined) {
-      const link = el("a", "", "public profile");
+      const link = el("a", "", "profile");
       link.href = ROUTES.artistEditProfile;
       paragraph.append(link, after);
     }

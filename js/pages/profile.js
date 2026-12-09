@@ -5,6 +5,7 @@
 // ============================================================
 import { setupPage } from "../components/pageSetup.js";
 import { isSafeImageUrl } from "../components/artworkCard.js";
+import { applyAvatar } from "../components/avatar.js";
 import { updateMyName } from "../services/profileService.js";
 import { getMyUserProfile, saveMyUserProfile } from "../services/userProfileService.js";
 import { getMyLatestApplication } from "../services/sellerApplicationService.js";
@@ -53,14 +54,12 @@ function showFieldError(field, message) {
   if (message) field.input.setAttribute("aria-invalid", "true");
 }
 
-// Show the current photo (or the gold silhouette) in the sheet AND in the page header.
+// Show the current photo (or the default profile picture) in the sheet AND in the page header.
 function showAvatar(url) {
   const hasPhoto = isSafeImageUrl(url);
-  [["current-avatar", "no-avatar"], ["hero-avatar", "hero-silhouette"]].forEach(([imageId, emptyId]) => {
-    const image = document.getElementById(imageId);
-    if (hasPhoto) image.src = url;
-    image.hidden = !hasPhoto;
-    document.getElementById(emptyId).style.display = hasPhoto ? "none" : "";
+  [["current-avatar", "no-avatar"], ["hero-avatar", "hero-silhouette"]].forEach(([imageId, silhouetteId]) => {
+    applyAvatar(document.getElementById(imageId), url, "Your profile photo", "Default profile picture");
+    document.getElementById(silhouetteId).style.display = "none"; // the old gold outline is no longer needed
   });
   document.getElementById("remove-avatar-row").hidden = !hasPhoto;
   removeAvatarInput.checked = false;

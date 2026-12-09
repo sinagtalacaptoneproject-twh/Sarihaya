@@ -6,11 +6,10 @@ import { setupPublicPage } from "../components/pageSetup.js";
 import { createPager } from "../components/pager.js";
 import { isSafeImageUrl } from "../components/artworkCard.js";
 import { getArtists } from "../services/artworkService.js";
-import { ROUTES, PAGE_SIZE } from "../config/constants.js";
+import { ROUTES, PAGE_SIZE, DEFAULT_AVATAR } from "../config/constants.js";
 
 const SEARCH_DELAY_MS = 350;
 
-const DEFAULT_AVATAR = new URL("../../assets/images/Landing Page/profilepicture.svg", import.meta.url).pathname;
 const ABAKA_DECOR = new URL("../../assets/images/Artist Page/abakaRed.svg", import.meta.url).pathname;
 
 const searchInput = document.getElementById("search");

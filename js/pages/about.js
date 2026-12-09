@@ -3,20 +3,13 @@
 // "Meet the makers" strip that features real artists from the database.
 // ============================================================
 import { setupPublicPage } from "../components/pageSetup.js";
-import { isSafeImageUrl } from "../components/artworkCard.js";
+import { createAvatarImage } from "../components/avatar.js";
 import { getArtists } from "../services/artworkService.js";
 import { ROUTES } from "../config/constants.js";
 
 // How many artists to feature. Artists are the top sellers / best rated, the same
 // ordering the Home page uses, so the section refreshes itself as artists join.
 const FEATURED_MAKERS = 4;
-
-// Yellow head-and-shoulders picture shown when an artist has no profile photo yet.
-const PLACEHOLDER_SVG =
-  '<svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">' +
-  '<circle cx="60" cy="40" r="24"/>' +
-  '<path d="M12 112c0-28 20-46 48-46s48 18 48 46z"/>' +
-  "</svg>";
 
 // One featured artist. textContent is used for all profile text so it can never inject HTML.
 function createMakerCard(artist) {
@@ -29,18 +22,8 @@ function createMakerCard(artist) {
 
   const photo = document.createElement("div");
   photo.className = "maker-photo";
-  if (isSafeImageUrl(artist.avatar_url)) {
-    const image = document.createElement("img");
-    image.src = artist.avatar_url;
-    image.alt = "Profile photo of " + name;
-    image.loading = "lazy";
-    image.decoding = "async";
-    photo.appendChild(image);
-  } else {
-    photo.classList.add("maker-photo--empty");
-    photo.setAttribute("aria-hidden", "true");
-    photo.innerHTML = PLACEHOLDER_SVG; // constant markup above, no user text
-  }
+  // The artist's photo, or the default profile picture when they have not added one
+  photo.appendChild(createAvatarImage(artist.avatar_url, "Profile photo of " + name));
 
   const body = document.createElement("div");
   body.className = "maker-body";
