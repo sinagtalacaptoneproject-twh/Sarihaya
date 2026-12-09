@@ -1,39 +1,30 @@
 // ============================================================
-// Cart page (buyers only): review items, change quantity, remove items, then check out.
-// Quantity changes are saved as soon as the person presses − / + (or types a number and leaves the box).
-// "Complete the set" suggests more pieces, first from the artists already in the cart.
+// Cart page (buyers and artists): review items, change quantity with +/-, remove items,
+// see the order summary (subtotal, shipping, total) and add more from "Complete the set".
 // ============================================================
 import { setupPage } from "../components/pageSetup.js";
 import { isSafeImageUrl } from "../components/artworkCard.js";
 import { createDiscoverCard } from "../components/discoverCard.js";
 import { createQuickAdd } from "../components/quickAdd.js";
-import { showToast } from "../components/toast.js";
 import { getArtworkThumbUrl, getPublishedArtworks } from "../services/artworkService.js";
-import { getCart, addToCart, updateCartQuantity, removeCartItem } from "../services/cartService.js";
+import { getCart, updateCartQuantity, removeCartItem } from "../services/cartService.js";
 import { getShippingFees } from "../services/orderService.js";
 import { formatPrice } from "../utils/formatters.js";
-import { validateQuantity } from "../utils/validators.js";
 import { ROLES, ROUTES } from "../config/constants.js";
 
-const $ = (id) => document.getElementById(id);
-const SAVE_DELAY_MS = 350;   // wait a moment after the last − / + press before saving
-const SUGGESTIONS = 4;
+const MAX_QUANTITY = 99;
+const RECOMMENDATIONS = 4;
+
+const list = document.getElementById("cart-list");
+const status = document.getElementById("cart-status");
+const errorMessage = document.getElementById("cart-error");
+const summary = document.getElementById("summary");
+const emptyState = document.getElementById("cart-empty");
+const completeSet = document.getElementById("complete-set");
+const recommendList = document.getElementById("recommend-list");
 
 let profile = null;
-let items = [];
-let fees = {};               // { artistId: shipping fee }
-let feesFailed = false;
-let candidates = null;       // suggestion pool, loaded once
-let selfChanges = 0;         // how many of OUR OWN cart changes are running (so we ignore their "cart-changed")
-
-// ---------- Small helpers ----------
-
-function el(tag, className, text) {
-  const element = document.createElement(tag);
-  if (className) element.className = className;
-  if (text !== undefined && text !== null) element.textContent = text;
-  return element;
-}
+let loadToken = 0; // ignores an older load that finishes after a newer one
 
 // Returns a message when the item cannot be bought as it is now, otherwise "".
 function getItemProblem(item) {
@@ -43,56 +34,55 @@ function getItemProblem(item) {
   return "";
 }
 
-async function ownChange(work) {
-  selfChanges += 1;
-  try { return await work(); } finally { selfChanges -= 1; }
+function el(tag, className, text) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (text !== undefined) element.textContent = text;
+  return element;
 }
 
-// ---------- Summary ----------
+// "- 2 +" quantity control. Each click saves the new quantity.
+function createStepper(item, errorLine) {
+  const max = Math.min(item.stock, MAX_QUANTITY);
+  const wrap = el("div", "stepper");
+  wrap.setAttribute("role", "group");
+  wrap.setAttribute("aria-label", "Quantity of " + item.title);
 
-function updateSummary() {
-  const buyable = items.filter((item) => !getItemProblem(item));
-  const pieces = buyable.reduce((sum, item) => sum + item.quantity, 0);
-  const subtotal = buyable.reduce((sum, item) => sum + item.price * item.quantity, 0);
-  const artistIds = Array.from(new Set(buyable.map((item) => item.artist_id)));
-  const shipping = artistIds.reduce((sum, id) => sum + (fees[id] || 0), 0);
+  const minus = el("button", "", "−");
+  minus.type = "button";
+  minus.setAttribute("aria-label", "Decrease quantity of " + item.title);
+  minus.disabled = item.quantity <= 1;
 
-  $("summary-count").textContent = "(" + pieces + (pieces === 1 ? " item" : " items") + ")";
-  $("summary-subtotal").textContent = formatPrice(subtotal);
-  $("summary-shipping").textContent = feesFailed ? "At checkout" : shipping > 0 ? formatPrice(shipping) : "Free";
-  $("summary-total").textContent = formatPrice(subtotal + (feesFailed ? 0 : shipping));
+  const value = el("output", "", String(item.quantity));
+  value.setAttribute("aria-live", "polite");
 
-  const hasProblems = buyable.length < items.length;
-  const notes = [];
-  if (hasProblems) notes.push("Items with a warning are not included in the total. Remove them or fix them to continue.");
-  else if (artistIds.length > 1) notes.push("Your pieces come from " + artistIds.length + " artists, so shipping is charged for each parcel.");
-  const note = $("summary-note");
-  note.textContent = notes.join(" ");
-  note.hidden = notes.length === 0;
+  const plus = el("button", "", "+");
+  plus.type = "button";
+  plus.setAttribute("aria-label", "Increase quantity of " + item.title);
+  plus.disabled = item.quantity >= max;
 
-  // Checkout needs at least one buyable item and nothing with a warning
-  const link = $("checkout-link");
-  const blocked = hasProblems || buyable.length === 0;
-  link.href = blocked ? "#" : ROUTES.checkout;
-  link.classList.toggle("is-disabled", blocked);
-  if (blocked) link.setAttribute("aria-disabled", "true");
-  else link.removeAttribute("aria-disabled");
+  const change = async (next) => {
+    errorLine.textContent = "";
+    minus.disabled = true;
+    plus.disabled = true;
+    const { error } = await updateCartQuantity(item.id, next);
+    if (error) {
+      errorLine.textContent = error;
+      minus.disabled = item.quantity <= 1;
+      plus.disabled = item.quantity >= max;
+    }
+    // On success the "cart-changed" event reloads the cart
+  };
+  minus.addEventListener("click", () => change(item.quantity - 1));
+  plus.addEventListener("click", () => change(item.quantity + 1));
+
+  wrap.append(minus, value, plus);
+  return wrap;
 }
 
-function updateLayout() {
-  const empty = items.length === 0;
-  $("cart-layout").hidden = empty;
-  $("cart-empty").hidden = !empty;
-  $("cart-status").textContent = "";
-  $("more-heading").textContent = empty ? "Popular right now" : "Complete the set";
-  if (!empty) updateSummary();
-}
-
-// ---------- One cart row ----------
-
-function createRow(item) {
+// Build one cart card (textContent keeps artwork text safe from HTML injection).
+function createCartItem(item) {
   const row = el("li", "cart-item");
-  row.dataset.id = item.id;
   const problem = getItemProblem(item);
 
   // Picture
@@ -106,12 +96,14 @@ function createRow(item) {
     image.src = imageUrl;
     image.alt = "";
     image.loading = "lazy";
-    thumb.appendChild(image);
+    image.className = "cart-item-image";
+    row.appendChild(image);
+  } else {
+    row.appendChild(el("span", "cart-item-noimage"));
   }
 
-  // Text
-  const info = el("div", "cart-info");
-  const title = el("h2", "cart-title");
+  const info = el("div", "cart-item-info");
+  const title = el("h2");
   if (item.is_available) {
     const link = el("a", "", item.title);
     link.href = ROUTES.productDetail + "?id=" + encodeURIComponent(item.artwork_id);
@@ -119,113 +111,80 @@ function createRow(item) {
   } else {
     title.textContent = item.title;
   }
-  const by = el("p", "cart-by", "Made by " + (item.artist_name || "Unknown artist"));
-  const price = el("p", "cart-price");
-  price.append(el("strong", "", formatPrice(item.price)), el("span", "", " per piece"));
-  info.append(title, by, price);
+  info.appendChild(title);
+  info.appendChild(el("p", "", "Made by " + (item.artist_name || "Unknown artist")));
 
-  if (problem) {
-    const warning = el("p", "cart-warning", problem);
-    warning.setAttribute("role", "alert");
-    info.appendChild(warning);
+  const unit = el("p", "cart-unit", formatPrice(item.price) + " ");
+  unit.appendChild(el("small", "", "per piece"));
+  info.appendChild(unit);
+  row.appendChild(info);
+
+  // Line total (only for items that can be bought)
+  const total = el("div", "cart-item-total");
+  if (!problem) {
+    total.appendChild(el("span", "", "Line total"));
+    total.appendChild(el("strong", "", formatPrice(item.price * item.quantity)));
   }
+  row.appendChild(total);
 
-  // Quantity stepper + remove
-  const controls = el("div", "cart-controls");
-  const lineAmount = el("strong", "cart-line-amount", formatPrice(item.price * item.quantity));
+  const actions = el("div", "cart-item-actions");
+  const errorLine = el("p", "field-error");
+  errorLine.setAttribute("role", "alert");
 
   if (item.is_available && item.stock > 0) {
-    const max = Math.min(item.stock, 99);
-    const stepper = el("div", "cart-stepper");
-    stepper.setAttribute("role", "group");
-    stepper.setAttribute("aria-label", "Quantity of " + item.title);
-
-    const minus = el("button", "", "−");
-    minus.type = "button";
-    minus.setAttribute("aria-label", "One less " + item.title);
-    const input = document.createElement("input");
-    input.type = "number";
-    input.min = "1";
-    input.max = String(max);
-    input.step = "1";
-    input.inputMode = "numeric";
-    input.value = String(item.quantity);
-    input.setAttribute("aria-label", "Quantity");
-    const plus = el("button", "", "+");
-    plus.type = "button";
-    plus.setAttribute("aria-label", "One more " + item.title);
-    stepper.append(minus, input, plus);
-
-    const error = el("p", "field-error cart-qty-error");
-    error.setAttribute("role", "alert");
-
-    let timer = null;
-    const paintButtons = () => {
-      minus.disabled = item.quantity <= 1;
-      plus.disabled = item.quantity >= max;
-    };
-    paintButtons();
-
-    // Save the number in the box (after a short pause so quick presses become one save)
-    const save = (wanted) => {
-      error.textContent = "";
-      input.removeAttribute("aria-invalid");
-      const problemText = validateQuantity(String(wanted), item.stock);
-      if (problemText) {
-        error.textContent = problemText;
-        input.setAttribute("aria-invalid", "true");
-        input.value = String(item.quantity);
-        return;
-      }
-      const previous = item.quantity;
-      item.quantity = Number(wanted);
-      input.value = String(item.quantity);
-      lineAmount.textContent = formatPrice(item.price * item.quantity);
-      lineAmount.classList.remove("is-bump"); void lineAmount.offsetWidth; lineAmount.classList.add("is-bump");
-      paintButtons();
-      updateSummary();
-
-      window.clearTimeout(timer);
-      timer = window.setTimeout(async () => {
-        const { error: saveError } = await ownChange(() => updateCartQuantity(item.id, item.quantity));
-        if (saveError) {
-          item.quantity = previous;
-          input.value = String(previous);
-          lineAmount.textContent = formatPrice(item.price * item.quantity);
-          error.textContent = saveError;
-          paintButtons();
-          updateSummary();
-        }
-      }, SAVE_DELAY_MS);
-    };
-
-    minus.addEventListener("click", () => save(item.quantity - 1));
-    plus.addEventListener("click", () => save(item.quantity + 1));
-    input.addEventListener("change", () => save(input.value.trim()));
-    input.addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); input.blur(); } });
-    controls.append(stepper);
-    info.appendChild(error);
+    actions.appendChild(createStepper(item, errorLine));
   } else {
-    controls.appendChild(el("p", "cart-qty-fixed", "Quantity: " + item.quantity));
+    actions.appendChild(el("span", "", "Quantity: " + item.quantity));
   }
 
-  const remove = el("button", "cart-pill cart-remove", "Remove");
+  const remove = el("button", "cart-remove", "Remove");
   remove.type = "button";
   remove.setAttribute("aria-label", "Remove " + item.title + " from cart");
-  remove.addEventListener("click", () => handleRemove(item, row, remove));
-  controls.appendChild(remove);
-  info.appendChild(controls);
+  remove.addEventListener("click", () => handleRemove(item, remove));
+  actions.append(remove, errorLine);
+  row.appendChild(actions);
 
-  // Line total
-  const line = el("div", "cart-line");
-  line.appendChild(el("span", "cart-line-label", problem ? "Not included" : "Line Total"));
-  if (!problem) line.appendChild(lineAmount);
-
-  row.append(thumb, info, line);
+  if (problem) {
+    const warning = el("p", "stock-note stock-note--out", problem);
+    warning.setAttribute("role", "alert");
+    row.appendChild(warning);
+  }
   return row;
 }
 
-// ---------- Remove (with undo) ----------
+// Sum the shipping fee of each artist in the cart (one parcel per artist).
+async function getShippingTotal(buyable) {
+  const artistIds = [...new Set(buyable.map((item) => item.artist_id).filter(Boolean))];
+  const { fees, error } = await getShippingFees(artistIds);
+  if (error) return { shipping: null, parcels: artistIds.length };
+  return { shipping: artistIds.reduce((sum, id) => sum + (fees[id] || 0), 0), parcels: artistIds.length };
+}
+
+// "Complete the set": popular artworks from the same artists first, never ones already in the cart.
+async function loadRecommendations(items) {
+  const inCart = new Set(items.map((item) => item.artwork_id));
+  const artistIds = new Set(items.map((item) => item.artist_id));
+  const { artworks, error } = await getPublishedArtworks({ inStockOnly: true, sort: "best-selling", limit: 16 });
+  if (error) return;
+
+  const picks = artworks
+    .filter((artwork) => !inCart.has(artwork.id))
+    .sort((a, b) => Number(artistIds.has(b.artist_id)) - Number(artistIds.has(a.artist_id)))
+    .slice(0, RECOMMENDATIONS);
+
+  recommendList.replaceChildren(...picks.map(createDiscoverCard({
+    onAddToCart: createQuickAdd(profile),
+    onSavedChange: () => {},
+  })));
+  completeSet.hidden = picks.length === 0;
+}
+
+// Load the cart and draw it.
+async function loadCart() {
+  const token = ++loadToken;
+  errorMessage.textContent = "";
+  const { items, error } = await getCart();
+  if (token !== loadToken) return;
 
 async function handleRemove(item, row, button) {
   button.disabled = true;
@@ -254,83 +213,65 @@ async function handleRemove(item, row, button) {
   });
 }
 
-// ---------- Suggestions ----------
-
-async function loadCandidates() {
-  const pool = [];
-  const seen = new Set();
-  const add = (list) => (list || []).forEach((artwork) => { if (!seen.has(artwork.id)) { seen.add(artwork.id); pool.push(artwork); } });
-
-  // Pieces from the artists already in the cart come first
-  const artistIds = Array.from(new Set(items.map((item) => item.artist_id))).slice(0, 3);
-  const byArtist = await Promise.all(artistIds.map((artistId) => getPublishedArtworks({ artistId, limit: 6, sort: "best-selling" })));
-  const lists = byArtist.map((result) => result.artworks || []);
-  for (let i = 0; i < 6; i += 1) lists.forEach((list) => { if (list[i]) add([list[i]]); }); // take turns between artists
-
-  const popular = await getPublishedArtworks({ limit: 12, sort: "best-selling" });
-  add(popular.artworks);
-  return pool;
-}
-
-function renderSuggestions() {
-  const inCart = new Set(items.map((item) => item.artwork_id));
-  const picks = (candidates || []).filter((artwork) => !inCart.has(artwork.id) && artwork.stock > 0).slice(0, SUGGESTIONS);
-  $("more-section").hidden = picks.length === 0;
-  if (picks.length === 0) return;
-
-  const render = createDiscoverCard({
-    onAddToCart: createQuickAdd(profile),
-    onSavedChange: (artwork, saved) => showToast(saved ? "Saved " + artwork.title + "." : "Removed " + artwork.title + " from saved."),
-  });
-  $("more-grid").replaceChildren(...picks.map(render));
-}
-
-// ---------- Loading ----------
-
-async function loadCart() {
-  $("cart-error").textContent = "";
-  const result = await getCart();
-  if (result.error) {
-    $("cart-status").textContent = "";
-    $("cart-error").textContent = result.error;
+  if (items.length === 0) {
+    status.textContent = "";
+    summary.hidden = true;
+    emptyState.hidden = false;
+    loadRecommendations(items);
     return;
   }
-  items = result.items;
+  emptyState.hidden = true;
 
-  // Shipping per artist (same numbers checkout will use)
-  const artistIds = Array.from(new Set(items.map((item) => item.artist_id)));
-  const shipping = await getShippingFees(artistIds);
-  fees = shipping.fees;
-  feesFailed = Boolean(shipping.error);
+  // Only items without problems count towards the total
+  const buyable = items.filter((item) => !getItemProblem(item));
+  const subtotal = buyable.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const { shipping, parcels } = await getShippingTotal(buyable);
+  if (token !== loadToken) return;
 
-  $("cart-list").replaceChildren(...items.map(createRow));
-  updateLayout();
+  status.textContent = items.length + " item(s) in your cart.";
+  document.getElementById("summary-count").textContent = buyable.reduce((sum, item) => sum + item.quantity, 0);
+  document.getElementById("summary-subtotal").textContent = formatPrice(subtotal);
+  document.getElementById("summary-shipping").textContent =
+    shipping === null ? "At checkout" : shipping > 0 ? formatPrice(shipping) : "Free";
+  document.getElementById("summary-total").textContent = formatPrice(subtotal + (shipping || 0));
 
-  if (candidates === null) candidates = await loadCandidates();
-  renderSuggestions();
+  const hasProblems = buyable.length < items.length;
+  const note = document.getElementById("summary-note");
+  let text = "";
+  if (hasProblems) text = "Items with a warning are not included in the total.";
+  else if (parcels > 1) text = "Your order is split into " + parcels + " parcels, one per artist, and shipping is charged for each.";
+  note.textContent = text;
+  note.hidden = text === "";
+
+  const checkoutLink = document.getElementById("checkout-link");
+  checkoutLink.href = ROUTES.checkout;
+  checkoutLink.hidden = hasProblems || buyable.length === 0;
+  summary.hidden = false;
+
+  loadRecommendations(items);
+}
+
+async function handleRemove(item, button) {
+  button.disabled = true;
+  const { error } = await removeCartItem(item.id);
+  if (error) {
+    errorMessage.textContent = error;
+    button.disabled = false;
+  }
+  // On success the "cart-changed" event reloads the cart
 }
 
 async function init() {
   // Admins do not shop: they are redirected to their own page
-  profile = await setupPage([ROLES.BUYER]);
+  profile = await setupPage([ROLES.BUYER, ROLES.ARTIST]);
   if (!profile) return;
 
-  $("shop-link").href = ROUTES.shop;
-  $("empty-shop-link").href = ROUTES.shop;
-  $("browse-all").href = ROUTES.shop;
+  document.getElementById("shop-link").href = ROUTES.shop;
+  document.getElementById("empty-shop-link").href = ROUTES.shop;
+  document.getElementById("browse-all").href = ROUTES.shop;
 
-  // A disabled checkout button should not navigate anywhere
-  $("checkout-link").addEventListener("click", (event) => {
-    if ($("checkout-link").getAttribute("aria-disabled") === "true") {
-      event.preventDefault();
-      const firstProblem = document.querySelector(".cart-warning");
-      if (firstProblem) firstProblem.scrollIntoView({ block: "center", behavior: "smooth" });
-    }
-  });
-
-  // Something else changed the cart (for example "Add to cart" on a suggestion): show the new cart
-  window.addEventListener("cart-changed", () => { if (selfChanges === 0) loadCart(); });
-
+  // Changing quantity, removing, or adding from "Complete the set" all send this event
+  window.addEventListener("cart-changed", loadCart);
   await loadCart();
 }
 

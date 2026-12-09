@@ -9,7 +9,6 @@
   <link rel="stylesheet" href="../../css/components/forms.css" />
   <link rel="stylesheet" href="../../css/components/navbar.css" />
   <link rel="stylesheet" href="../../css/pages/shop.css" />
-  <link rel="stylesheet" href="../../css/pages/checkout.css" />
   <link rel="stylesheet" href="../../css/pages/cart.css" />
 </head>
 <body>
@@ -18,57 +17,54 @@
   <header id="site-header" class="site-header"></header>
 
   <!-- Hidden until the login/role check passes -->
-  <main id="main" class="co cart" hidden>
-    <section class="co-hero" aria-labelledby="cart-title">
-      <div class="co-hero-inner">
-        <h1 id="cart-title">Your shopping cart</h1>
-        <p>Your favorite piece is almost yours</p>
-      </div>
-    </section>
+  <main id="main" hidden>
+    <div class="cart-banner"><div class="cart-banner__inner">
+      <h1>Your shopping cart</h1>
+      <p>Your favorite piece is almost yours</p>
+    </div></div>
 
-    <div class="co-wrap">
-      <p class="co-back"><a id="shop-link" href="#"><span aria-hidden="true">←</span> Back to Shopping</a></p>
+    <div class="container">
+      <p><a id="shop-link" class="back-link" href="#"><span aria-hidden="true">←</span> Back to shopping</a></p>
 
-      <p id="cart-status" class="cart-status" role="status">Loading your cart...</p>
+      <p id="cart-status" role="status">Loading your cart...</p>
       <p id="cart-error" class="form-message form-message--error" role="alert"></p>
 
-      <div id="cart-layout" class="cart-layout" hidden>
-        <ul id="cart-list" class="cart-list" aria-label="Items in your cart"></ul>
+      <div class="cart-layout">
+        <ul id="cart-list" class="cart-list"></ul>
 
-        <aside id="summary" class="co-summary" aria-labelledby="summary-heading">
-          <h2 id="summary-heading">Order Summary</h2>
-          <dl class="co-totals cart-totals">
-            <div class="co-total-row">
-              <dt>Subtotal <em id="summary-count"></em></dt>
+        <section id="summary" class="summary" aria-labelledby="summary-heading" hidden>
+          <h2 id="summary-heading">Order summary</h2>
+          <dl class="summary-rows">
+            <div class="summary-row">
+              <dt>Subtotal <span class="summary-count">(<span id="summary-count">0</span> items)</span></dt>
               <dd id="summary-subtotal"></dd>
             </div>
-            <div class="co-total-row">
+            <div class="summary-row">
               <dt>Shipping</dt>
               <dd id="summary-shipping"></dd>
             </div>
-            <div class="co-total-row co-total-row--grand">
+            <div class="summary-row summary-row--total">
               <dt>Total</dt>
               <dd id="summary-total"></dd>
             </div>
           </dl>
-          <p id="summary-note" class="co-split-note" hidden></p>
-          <a id="checkout-link" class="co-place" href="#">Proceed to check out</a>
-        </aside>
+          <p id="summary-note" class="summary-note" hidden></p>
+          <a id="checkout-link" class="btn btn-primary" href="#" hidden>Proceed to checkout</a>
+        </section>
       </div>
 
-      <div id="cart-empty" class="cart-empty" hidden>
-        <div class="cart-empty-art" aria-hidden="true"><span></span><span></span><span></span></div>
+      <section id="cart-empty" class="cart-empty" hidden>
         <h2>Your cart is empty</h2>
-        <p>Handmade pieces are waiting for a home. Start with something that catches your eye.</p>
-        <a id="empty-shop-link" class="co-place cart-empty-btn" href="#">Browse artworks</a>
-      </div>
+        <p>Find something made by hand and bring it home.</p>
+        <a id="empty-shop-link" class="btn btn-primary" href="#">Browse artworks</a>
+      </section>
 
-      <section id="more-section" class="cart-more" aria-labelledby="more-heading" hidden>
-        <div class="cart-more-head">
-          <h2 id="more-heading">Complete the set</h2>
-          <a id="browse-all" class="cart-pill" href="#">Browse all</a>
+      <section id="complete-set" class="complete-set" aria-labelledby="complete-heading" hidden>
+        <div class="complete-head">
+          <h2 id="complete-heading">Complete the set</h2>
+          <a id="browse-all" class="btn btn-secondary" href="#">Browse all</a>
         </div>
-        <ul id="more-grid" class="cart-grid"></ul>
+        <ul id="recommend-list" class="discover-grid recommend-grid"></ul>
       </section>
     </div>
   </main>
