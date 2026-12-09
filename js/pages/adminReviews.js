@@ -3,7 +3,8 @@
 // ============================================================
 import { setupPage } from "../components/pageSetup.js";
 import { createPager } from "../components/pager.js";
-import { addLine, makeButton, personText, setupFilters } from "../components/adminList.js";
+import { el, createAvatar, createMeta, createRecordHead, createStars, makeButton, personText, personName, setupFilters } from "../components/adminList.js";
+import { confirmDialog } from "../components/adminDialog.js";
 import { getAllReviews, removeReview } from "../services/adminService.js";
 import { formatDateTime } from "../utils/formatters.js";
 import { ROLES, ROUTES, PAGE_SIZE } from "../config/constants.js";
@@ -19,22 +20,39 @@ function createReviewItem(review) {
     item.className = "application";
 
     const artworkTitle = review.artwork ? review.artwork.title : "Removed artwork";
-    const title = document.createElement("h2");
-    title.textContent = artworkTitle;
-    item.appendChild(title);
+    const reviewer = personName(review.buyer) || "Unknown reviewer";
 
-    addLine(item, "Rating", review.rating + " out of 5");
-    addLine(item, "Reviewer", personText(review.buyer));
-    addLine(item, "Artist", personText(review.artist));
-    addLine(item, "Posted", formatDateTime(review.created_at));
-    if (review.title) addLine(item, "Review title", review.title);
+    item.appendChild(createRecordHead({
+        lead: createAvatar(reviewer),
+        title: artworkTitle,
+        subtitle: "Review by " + reviewer + " · " + formatDateTime(review.created_at),
+        badges: [createStars(review.rating)],
+    }));
 
-    const body = addLine(item, "Review", review.body || "(no written review)");
-    body.className = "review-text";
-    if (review.artist_reply) addLine(item, "Artist reply", review.artist_reply).className = "review-text";
+    const body = el("div", "record-body");
+    body.appendChild(createMeta([
+        ["Reviewer", personText(review.buyer)],
+        ["Artist", personText(review.artist)],
+    ]));
 
-    const remove = makeButton("Remove review", "btn-primary", "Remove the review of " + artworkTitle + " by " + personText(review.buyer), () => handleRemove(review, remove));
-    item.appendChild(remove);
+    const quote = el("blockquote", "quote");
+    quote.style.marginTop = "var(--space-2)";
+    if (review.title) quote.appendChild(el("span", "quote-title", review.title));
+    quote.appendChild(el("span", "review-text", review.body || "(no written review)"));
+    body.appendChild(quote);
+
+    if (review.artist_reply) {
+        const reply = el("blockquote", "quote quote--reply");
+        reply.appendChild(el("span", "quote-label", "Artist reply"));
+        reply.appendChild(el("span", "review-text", review.artist_reply));
+        body.appendChild(reply);
+    }
+    item.appendChild(body);
+
+    const actions = el("div", "record-actions");
+    const remove = makeButton("Remove review", "btn-danger-outline", "Remove the review of " + artworkTitle + " by " + personText(review.buyer), () => handleRemove(review, artworkTitle, remove));
+    actions.appendChild(remove);
+    item.appendChild(actions);
     return item;
 }
 
@@ -43,8 +61,14 @@ async function fetchPage({ from, limit }) {
     return { items: result.reviews, hasMore: result.hasMore, error: result.error };
 }
 
-async function handleRemove(review, button) {
-    if (!window.confirm("Remove this review for good? It cannot be undone.")) return;
+async function handleRemove(review, artworkTitle, button) {
+    const ok = await confirmDialog({
+        title: "Remove this review?",
+        message: "The review of \"" + artworkTitle + "\" is deleted for good and the artwork's rating updates. This cannot be undone.",
+        confirmText: "Remove review",
+        danger: true,
+    });
+    if (!ok) return;
 
     button.disabled = true;
     const { error } = await removeReview(review.id);

@@ -4,10 +4,11 @@
 // ============================================================
 import { setupPage } from "../components/pageSetup.js";
 import { createPager } from "../components/pager.js";
-import { addLine, makeButton, setupFilters } from "../components/adminList.js";
+import { el, addLine, createAvatar, createBadge, createMeta, createRecordHead, makeButton, setupFilters } from "../components/adminList.js";
+import { confirmDialog } from "../components/adminDialog.js";
 import { getUsers, getArtworkCountForArtist, setUserSuspended } from "../services/adminService.js";
 import { formatDateTime } from "../utils/formatters.js";
-import { ROLES, ROUTES, ROLE_LABELS, PAGE_SIZE } from "../config/constants.js";
+import { ROLES, ROLE_LABELS, ROUTES, PAGE_SIZE } from "../config/constants.js";
 
 const list = document.getElementById("user-list");
 const status = document.getElementById("list-status");
@@ -16,39 +17,36 @@ const filterForm = document.getElementById("filter-form");
 let pager = null;
 let myId = null;
 
+const ROLE_TONES = { [ROLES.ADMIN]: "dark", [ROLES.ARTIST]: "warn" };
+
 function createUserItem(user) {
     const item = document.createElement("li");
-    item.className = "application";
+    item.className = "application" + (user.suspended ? " application--hidden" : "");
 
     const name = (user.full_name || "").trim() || user.email || "Unnamed user";
-    const title = document.createElement("h2");
-    title.textContent = name;
-    item.appendChild(title);
+    const badges = [createBadge(ROLE_LABELS[user.role] || user.role, ROLE_TONES[user.role] || "")];
+    if (user.suspended) badges.push(createBadge("Suspended", "bad"));
 
-    const badges = document.createElement("p");
-    const role = document.createElement("span");
-    role.className = "badge-status";
-    role.textContent = ROLE_LABELS[user.role] || user.role;
-    badges.appendChild(role);
-    if (user.suspended) {
-        const suspended = document.createElement("span");
-        suspended.className = "badge-status badge-status--bad";
-        suspended.textContent = "Suspended";
-        badges.append(" ", suspended);
-    }
-    item.appendChild(badges);
+    item.appendChild(createRecordHead({
+        lead: createAvatar(name, { large: true, tone: user.suspended ? "red" : "" }),
+        title: name,
+        subtitle: user.email,
+        badges,
+    }));
 
-    addLine(item, "Email", user.email);
+    const body = el("div", "record-body");
+    body.appendChild(createMeta([
+        ["Joined", formatDateTime(user.created_at)],
+        ["Account status", user.suspended ? "Suspended" + (user.suspended_at ? " since " + formatDateTime(user.suspended_at) : "") : "Active"],
+    ]));
 
-    // Details open on request; an artist's artwork count loads the first time they are opened
+    // More details open on request; an artist's artwork count loads the first time they are opened
     const details = document.createElement("details");
     details.className = "admin-details";
     const summary = document.createElement("summary");
-    summary.textContent = "View details";
-    summary.setAttribute("aria-label", "View details of " + name);
+    summary.textContent = "More details";
+    summary.setAttribute("aria-label", "More details of " + name);
     details.appendChild(summary);
-    addLine(details, "Joined", formatDateTime(user.created_at));
-    addLine(details, "Account status", user.suspended ? "Suspended" + (user.suspended_at ? " since " + formatDateTime(user.suspended_at) : "") : "Active");
     addLine(details, "User ID", user.id);
     if (user.role === ROLES.ARTIST) {
         const artworks = addLine(details, "Artworks", "Loading...");
@@ -59,18 +57,21 @@ function createUserItem(user) {
             artworks.textContent = "Artworks: " + (count === null ? "could not load" : count);
         });
     }
-    item.appendChild(details);
+    body.appendChild(details);
+    item.appendChild(body);
 
     // Admin accounts cannot be suspended (not even your own)
     if (user.role !== ROLES.ADMIN && user.id !== myId) {
         const suspend = !user.suspended;
+        const actions = el("div", "record-actions");
         const button = makeButton(
-            suspend ? "Suspend" : "Reactivate",
-            suspend ? "btn-secondary" : "btn-primary",
+            suspend ? "Suspend account" : "Reactivate account",
+            suspend ? "btn-danger-outline" : "btn-primary",
             (suspend ? "Suspend " : "Reactivate ") + name,
             () => handleSuspend(user, suspend, name, button)
         );
-        item.appendChild(button);
+        actions.appendChild(button);
+        item.appendChild(actions);
     }
     return item;
 }
@@ -86,10 +87,10 @@ async function fetchPage({ from, limit }) {
 }
 
 async function handleSuspend(user, suspend, name, button) {
-    const question = suspend
-        ? "Suspend " + name + "? They will be signed out and cannot log in until you reactivate the account."
-        : "Reactivate " + name + "? They will be able to log in again.";
-    if (!window.confirm(question)) return;
+    const ok = await confirmDialog(suspend
+        ? { title: "Suspend " + name + "?", message: "They will be signed out and cannot log in until you reactivate the account.", confirmText: "Suspend", danger: true }
+        : { title: "Reactivate " + name + "?", message: "They will be able to log in again.", confirmText: "Reactivate" });
+    if (!ok) return;
 
     button.disabled = true;
     const { error } = await setUserSuspended(user.id, suspend);

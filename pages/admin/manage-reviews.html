@@ -12,17 +12,20 @@
     <link rel="stylesheet" href="../../css/pages/admin.css" />
 </head>
 
-<body>
+<body class="admin-body">
     <a class="skip-link" href="#main">Skip to main content</a>
 
     <header id="site-header" class="site-header"></header>
 
     <!-- Hidden until the login/role check passes -->
-    <main id="main" class="container" hidden>
-        <h1>Manage Reviews</h1>
-        <p><a id="back-link" href="dashboard.html">Back to Admin Dashboard</a></p>
-        <p>Remove reviews that break the rules. Removing a review is permanent, and the artwork's rating updates
-            automatically.</p>
+    <main id="main" class="container admin-main" hidden>
+        <div class="page-head">
+            <a id="back-link" class="breadcrumb" href="dashboard.html">Admin Dashboard</a>
+            <p class="eyebrow">Moderation</p>
+            <h1>Manage Reviews</h1>
+            <p class="page-lead">Remove reviews that break the rules. Removing a review is permanent, and the artwork's
+                rating updates automatically.</p>
+        </div>
 
         <form id="filter-form" class="filter-bar" role="search">
             <div class="field">
@@ -38,7 +41,7 @@
             </div>
         </form>
 
-        <p id="list-status" role="status">Loading reviews...</p>
+        <p id="list-status" class="list-status" role="status">Loading reviews...</p>
         <p id="list-error" class="form-message form-message--error" role="alert"></p>
 
         <ul id="review-list" class="application-list"></ul>

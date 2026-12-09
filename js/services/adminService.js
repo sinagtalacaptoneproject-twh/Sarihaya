@@ -86,7 +86,7 @@ export async function setUserSuspended(userId, suspend) {
 export async function getAllArtworks({ from = 0, limit = 12, search = "", status = "" } = {}) {
     let query = supabase
         .from("artworks")
-        .select("id, title, status, category, price, stock, created_at, artist_id, artist:artist_id(full_name, email)")
+        .select("id, title, status, category, price, stock, created_at, artist_id, image_path, thumb_path, alt_text, artist:artist_id(full_name, email)")
         .order("created_at", { ascending: false })
         .order("id", { ascending: true })
         .range(from, from + limit);
