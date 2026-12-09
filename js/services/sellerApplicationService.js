@@ -37,7 +37,8 @@ export async function getMyLatestApplication() {
 }
 
 // Upload the proof document, then save the application. If saving fails, the file is removed.
-// values = { legalName, contactNumber, address, disabilityType, pwdIdNumber, openForCommission, about, file }
+// values = { legalName, contactNumber, address, disabilityType, pwdIdNumber, openForCommission, about, file,
+//            artCategory, yearsActive, portfolioUrl, sampleFiles }
 // Returns { error }.
 export async function submitApplication(values) {
   const { data: { user } } = await supabase.auth.getUser();
@@ -59,6 +60,27 @@ export async function submitApplication(values) {
     return { error: getFriendlyStorageError(uploadError) };
   }
 
+  // 1b. Upload the sample works into the same private folder
+  const uploadedPaths = [path];
+  const samplePaths = [];
+  for (const sample of values.sampleFiles) {
+    const sampleProblem = await verifyFileSignature(sample);
+    const samplePath = user.id + "/" + crypto.randomUUID() + "." + DOCUMENT_EXTENSIONS[sample.type];
+    let sampleError = null;
+    if (!sampleProblem) {
+      ({ error: sampleError } = await supabase.storage
+        .from(DOCUMENT_BUCKET)
+        .upload(samplePath, sample, { contentType: sample.type, upsert: false }));
+    }
+    if (sampleProblem || sampleError) {
+      if (sampleError) console.error("Sample upload failed:", sampleError.message);
+      await supabase.storage.from(DOCUMENT_BUCKET).remove(uploadedPaths);
+      return { error: sampleProblem || getFriendlyStorageError(sampleError) };
+    }
+    uploadedPaths.push(samplePath);
+    samplePaths.push(samplePath);
+  }
+
   // 2. Save the application (status is always "pending": the database sets it)
   const { error: insertError } = await supabase.from("seller_applications").insert({
     applicant_id: user.id,
@@ -70,12 +92,17 @@ export async function submitApplication(values) {
     open_for_commission: values.openForCommission,
     about: values.about,
     document_path: path,
+    art_category: values.artCategory,
+    years_active: values.yearsActive === "" ? null : Number(values.yearsActive),
+    portfolio_url: values.portfolioUrl || null,
+    sample_paths: samplePaths,
+    is_adult: true,
     consent_given: true,
   });
 
   if (insertError) {
     console.error("Saving application failed:", insertError.message);
-    await supabase.storage.from(DOCUMENT_BUCKET).remove([path]);
+    await supabase.storage.from(DOCUMENT_BUCKET).remove(uploadedPaths);
     if (insertError.code === "23505") {
       return { error: "You already have an application waiting for review." };
     }
@@ -94,6 +121,7 @@ export async function getApplications({ from = 0, limit = 10 } = {}) {
     .from("seller_applications")
     .select(
       "id, full_name, contact_number, address, disability_type, pwd_id_number, open_for_commission, " +
+      "art_category, years_active, portfolio_url, sample_paths, " +
       "about, document_path, status, review_note, created_at, reviewed_at, profiles:applicant_id(email)"
     )
     .order("created_at", { ascending: false })

@@ -203,3 +203,93 @@ create policy "Owners can delete unused seller documents"
     and (storage.foldername(name))[1] = (select auth.uid())::text
     and not exists (select 1 from public.seller_applications a where a.document_path = name)
   );
+
+-- ============================================================
+-- 7. Application form v2: shop details, sample works and an 18+ confirmation
+--    (new columns are nullable so applications sent before this update stay valid;
+--     the form requires them for every new application)
+-- ============================================================
+alter table public.seller_applications add column if not exists art_category text;
+alter table public.seller_applications add column if not exists years_active smallint;
+alter table public.seller_applications add column if not exists portfolio_url text;
+alter table public.seller_applications add column if not exists sample_paths text[];
+alter table public.seller_applications add column if not exists is_adult boolean;
+
+-- Helper for the check below (a CHECK cannot contain a subquery): every sample file is in the applicant's folder
+create or replace function public.paths_in_folder(paths text[], folder uuid)
+returns boolean
+language sql immutable
+as $$
+  select coalesce(bool_and(p like folder::text || '/%'), true) from unnest(paths) as p;
+$$;
+
+alter table public.seller_applications drop constraint if exists seller_applications_v2_check;
+alter table public.seller_applications add constraint seller_applications_v2_check check (
+  (art_category is null or art_category in ('painting','drawing','digital','woodwork','weaving','jewelry','pottery','textile','sculpture','other'))
+  and (years_active is null or years_active between 0 and 80)
+  and (portfolio_url is null or (char_length(portfolio_url) <= 200 and portfolio_url ~* '^https?://'))
+  and (sample_paths is null or (cardinality(sample_paths) between 1 and 3 and public.paths_in_folder(sample_paths, applicant_id)))
+  and (is_adult is null or is_adult = true)
+);
+
+grant insert (art_category, years_active, portfolio_url, sample_paths, is_adult)
+  on public.seller_applications to authenticated;
+
+-- Approving also pre-fills the artist's public profile, so they do not retype what they already told us
+create or replace function public.approve_seller_application(application_id uuid)
+returns void
+language plpgsql
+security definer set search_path = ''
+as $$
+declare
+  app public.seller_applications;
+begin
+  if not public.is_admin() then
+    raise exception 'Not allowed';
+  end if;
+
+  select * into app
+  from public.seller_applications
+  where id = application_id and status = 'pending'
+  for update;
+
+  if not found then
+    raise exception 'Application not found or already reviewed';
+  end if;
+
+  update public.seller_applications
+  set status = 'approved', reviewed_by = (select auth.uid()), reviewed_at = now(), review_note = null
+  where id = application_id;
+
+  update public.profiles set role = 'artist' where id = app.applicant_id;
+
+  insert into public.artist_profiles (artist_id, open_for_commission, location, specialty, website_url, years_active, bio)
+  values (
+    app.applicant_id, app.open_for_commission, left(app.address, 100),
+    initcap(app.art_category), app.portfolio_url, app.years_active, app.about
+  )
+  on conflict (artist_id) do update set
+    open_for_commission = excluded.open_for_commission,
+    location    = coalesce(public.artist_profiles.location, excluded.location),
+    specialty   = coalesce(public.artist_profiles.specialty, excluded.specialty),
+    website_url = coalesce(public.artist_profiles.website_url, excluded.website_url),
+    years_active = coalesce(public.artist_profiles.years_active, excluded.years_active),
+    bio         = coalesce(public.artist_profiles.bio, excluded.bio);
+end;
+$$;
+
+revoke execute on function public.approve_seller_application(uuid) from public, anon;
+grant  execute on function public.approve_seller_application(uuid) to authenticated;
+
+-- Cleanup rule now also protects sample files that an application uses
+drop policy if exists "Owners can delete unused seller documents" on storage.objects;
+create policy "Owners can delete unused seller documents"
+  on storage.objects for delete to authenticated
+  using (
+    bucket_id = 'seller-documents'
+    and (storage.foldername(name))[1] = (select auth.uid())::text
+    and not exists (
+      select 1 from public.seller_applications a
+      where a.document_path = name or name = any (coalesce(a.sample_paths, '{}'))
+    )
+  );
