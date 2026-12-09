@@ -6,10 +6,10 @@
 .page-banner__inner { max-width: var(--max-width); margin: 0 auto; }
 .page-banner h1 { margin: 0 0 0.4rem; color: #fff; text-transform: uppercase; letter-spacing: 0.02em; }
 .page-banner p { margin: 0; }
-#main > .container { padding-top: var(--space-4); }
+#main > .container { padding-top: var(--space-4); padding-bottom: var(--space-4); }
 
 /* ---------- Layout ---------- */
-.msg-layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: var(--space-3); height: min(76vh, 700px); min-height: 480px; }
+.msg-layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: var(--space-3); height: max(620px, calc(100vh - 300px)); height: max(620px, calc(100dvh - 300px)); }
 .msg-side, .chat-card { min-height: 0; background: #fff; border: 2px solid var(--color-ink); border-radius: var(--radius); box-shadow: var(--ink-shadow); }
 .msg-side { display: flex; flex-direction: column; padding: var(--space-2); }
 .msg-side h2 { margin: 0 0 var(--space-2); font-size: 1.3rem; }
@@ -75,8 +75,8 @@
 /* ---------- Phones: one pane at a time ---------- */
 @media (max-width: 800px) {
   .msg-layout { display: block; height: auto; min-height: 0; }
-  .msg-side { height: min(70vh, 640px); }
-  .chat-card { height: min(78vh, 700px); }
+  .msg-side { height: max(600px, calc(100vh - 260px)); height: max(600px, calc(100dvh - 260px)); }
+  .chat-card { height: max(600px, calc(100vh - 260px)); height: max(600px, calc(100dvh - 260px)); }
   .msg-layout:not(.is-chat-open) .chat-card { display: none; }
   .msg-layout.is-chat-open .msg-side { display: none; }
   .chat-back { display: inline-block; }
@@ -88,4 +88,128 @@
 @media (max-width: 560px) {
   .msg-side, .chat-card { box-shadow: 3px 3px 0 #f3d9a4; }
   .chat-head .btn { padding: 0.3rem 0.8rem; }
+}
+
+/* ============================================================
+   MOBILE CHAT (phones, 640px and narrower). Tablets keep the layout above.
+   Full-screen chat in the same colors as the website chat (gold band, cream canvas, gold/white bubbles),
+   with the time under each bubble and a pill message box with a round send button above the tab bar.
+   ============================================================ */
+@media (max-width: 640px) {
+  /* ----- Conversation list ----- */
+  .page-banner { padding: var(--space-2); }
+  .page-banner h1 { margin: 0 0 0.15rem; font-size: 1.35rem; }
+  .page-banner p { font-size: 0.85rem; }
+  #main > .container { padding: var(--space-2) 12px var(--space-3); }
+  .msg-side { height: auto; min-height: calc(100dvh - 340px); padding: 0; background: transparent; border: 0; border-radius: 0; box-shadow: none; }
+  .msg-side h2 { font-size: 1.1rem; }
+  .conversation-list { overflow: visible; padding: 0; }
+  .conversation-list li { border-width: 1px; padding: 0.6rem 0.7rem; }
+
+  /* ----- Open chat: fills the screen between the top bar and the tab bar ----- */
+  body.chat-open {
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  }
+  body.chat-open .site-header { flex: none; }
+  body.chat-open .site-footer,
+  body.chat-open .page-banner,
+  body.chat-open .chat-privacy,
+  body.chat-open #inbox-hint { display: none; }
+
+  body.chat-open #main,
+  body.chat-open #main > .container,
+  body.chat-open .msg-layout,
+  body.chat-open .chat-card,
+  body.chat-open .chat-panel {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  body.chat-open #main > .container { max-width: none; padding: 0; }
+  body.chat-open .msg-layout { height: auto; }
+  body.chat-open .chat-card { height: auto; background: var(--cream); border: 0; border-radius: 0; box-shadow: none; }
+  body.chat-open #inbox-status,
+  body.chat-open #inbox-error:empty { display: none; }
+
+  /* Red name band */
+  .chat-head {
+    position: relative;
+    z-index: 1;
+    gap: 0.5rem;
+    padding: 0.7rem 1rem;
+    background: var(--chat-gold);
+    border-bottom: 2px solid var(--color-ink);
+  }
+  .chat-head .chat-back { display: none; }
+  .chat-head .chat-avatar { width: 40px; height: 40px; font-size: 1.1rem; }
+  .chat-who h2 { font-size: 1.15rem; letter-spacing: 0.03em; text-transform: uppercase; color: var(--color-ink); }
+  .chat-who p { font-size: 0.8rem; color: var(--color-ink); }
+  .chat-head .btn { min-height: 30px; padding: 0.1rem 0.7rem; font-size: 0.72rem; font-weight: 600; border-width: 2px; border-color: var(--color-ink); background: #ffffff; color: var(--color-ink); }
+  .chat-head .btn:hover { background: var(--color-gold-soft); }
+
+  /* Messages */
+  .message-list { gap: 10px; padding: 10px 14px 12px; background: transparent; }
+  .message-day {
+    align-self: stretch;
+    margin: 0 0 2px;
+    padding-top: 2px;
+    border-top: 1px solid var(--color-ink);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-align: center;
+    text-transform: none;
+    color: var(--color-ink);
+  }
+  .message { max-width: 78%; padding: 0; gap: 3px; background: none; border: 0; border-radius: 0; }
+  .message--mine { align-items: flex-end; background: none; }
+  .message--theirs { align-items: flex-start; background: none; }
+  .message-body { padding: 0.6rem 0.85rem; font-size: 0.85rem; line-height: 1.35; color: #000000; border-radius: 12px; }
+  .message--mine .message-body { background: #ffe2a0; border: 1px solid #f0c35c; border-bottom-right-radius: 3px; }
+  .message--theirs .message-body { background: #ffffff; border: 1px solid #e3d5b5; border-bottom-left-radius: 3px; }
+  .message-meta { margin: 0; font-size: 0.65rem; color: var(--color-ink); }
+
+  /* Commission updates stay as small cards in the middle */
+  .message.message--system { max-width: 92%; padding: 0.6rem 0.8rem; background: #ffffff; border: 1px solid var(--color-ink); border-radius: 12px; }
+  .message.message--accepted { background: var(--color-success-bg); border-color: var(--color-success); }
+  .message--system .message-body { padding: 0; background: none; font-size: 0.85rem; }
+  .message--system .message-meta { text-align: left; }
+
+  /* Message box: pill + round red send button */
+  #message-form {
+    grid-template-columns: 1fr 48px;
+    gap: 0 10px;
+    align-items: center;
+    padding: 12px 14px;
+    background: #fffdf8;
+    border-top: 2px solid var(--color-ink);
+    border-radius: 18px 18px 0 0;
+  }
+  #message-form textarea {
+    height: 46px;
+    min-height: 46px;
+    max-height: 46px;
+    padding: 0.55rem 1rem;
+    border: 2px solid var(--color-ink);
+    border-radius: 23px;
+    font-size: 1rem;
+    line-height: 1.3;
+  }
+  #message-form #send-button {
+    width: 48px;
+    height: 48px;
+    min-height: 48px;
+    padding: 0;
+    font-size: 0; /* the word "Send" stays for screen readers (aria-label); the icon shows instead */
+    background: var(--color-accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111827' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cline x1='22' y1='2' x2='11' y2='13'/%3E%3Cpolygon points='22 2 15 22 11 13 2 9 22 2'/%3E%3C/svg%3E") center / 22px no-repeat;
+    border: 2px solid var(--color-ink);
+    border-radius: 50%;
+  }
+  #message-form #send-button:hover:not(:disabled) { background-color: #ffd04d; }
+  #message-form #send-button:disabled { opacity: 0.6; }
 }

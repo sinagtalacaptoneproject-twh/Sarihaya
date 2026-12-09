@@ -6,6 +6,9 @@
 // Fills <header id="site-header"> and adds a footer at the end of the page.
 // ============================================================
 import { ROUTES, ROLES, SITE_NAME } from "../config/constants.js";
+import { isSafeImageUrl } from "./artworkCard.js";
+import { getMyUserProfile } from "../services/userProfileService.js";
+import { getMyArtistProfile } from "../services/artistProfileService.js";
 import { getUnreadCount } from "../services/messageService.js";
 import { getLowStockArtworks } from "../services/artworkService.js";
 import { getCartCount } from "../services/cartService.js";
@@ -45,6 +48,8 @@ const ICONS = {
     '<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"></circle><circle cx="18" cy="20" r="1.4"></circle><path d="M2.5 3.5h2.7l2.2 11.2a1.5 1.5 0 0 0 1.5 1.2h9.3a1.5 1.5 0 0 0 1.4-1.1l1.7-6.8H6.1"></path></svg>',
   user:
     '<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4.5 20a7.5 7.5 0 0 1 15 0"></path></svg>',
+  back:
+    '<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="20" y1="12" x2="4.5" y2="12"></line><polyline points="11 5 4.5 12 11 19"></polyline></svg>',
   menu:
     '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="17" x2="20" y2="17"></line></svg>',
   home:
@@ -57,8 +62,6 @@ const ICONS = {
     '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20.5 7.5v9L12 21l-8.5-4.5v-9L12 3Z"></path><path d="M3.8 7.7 12 12l8.2-4.3"></path><path d="M12 12v9"></path></svg>',
   chat:
     '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8 8 0 0 1-11.7 7.1L3.5 20.5l1.4-4.9A8 8 0 1 1 20.5 12Z"></path></svg>',
-  check:
-    '<svg aria-hidden="true" width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4.5 12.5 10 18 19.5 6.5"></polyline></svg>',
   close:
     '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>',
 };
@@ -70,6 +73,49 @@ function samePage(a, b) {
   const clean = (address) =>
     new URL(address, window.location.origin).pathname.replace(/\/index\.html$/, "/").replace(/\.html$/, "").replace(/\/+$/, "");
   return clean(a) === clean(b);
+}
+
+// ---------- Profile photo in the header avatars ----------
+// The avatar shows the person's initial straight away; their photo replaces it once it is loaded.
+// The last photo is remembered for this browser tab so it does not flash the initial on every page.
+function showAvatarPhoto(url) {
+  if (!isSafeImageUrl(url)) return;
+  document.querySelectorAll(".header-avatar").forEach((avatar) => {
+    if (avatar.querySelector("img")) return;
+    const image = el("img", { class: "header-avatar-img", src: url, alt: "" });
+    image.addEventListener("load", () => avatar.classList.add("has-photo"));
+    avatar.appendChild(image);
+  });
+}
+
+async function loadAvatarPhoto(profile) {
+  const cacheKey = "sarihaya-avatar-" + profile.id;
+  try {
+    const cached = window.sessionStorage.getItem(cacheKey);
+    if (cached) showAvatarPhoto(cached);
+  } catch { /* storage can be blocked: just skip the cache */ }
+
+  // Artists' photo is the one on their public profile; everyone else uses their personal one
+  let url = null;
+  if (profile.role === ROLES.ARTIST) {
+    const { profile: artist } = await getMyArtistProfile();
+    url = artist && artist.avatar_url;
+  } else {
+    const { details } = await getMyUserProfile();
+    url = details && details.avatar_url;
+  }
+  try {
+    if (isSafeImageUrl(url)) window.sessionStorage.setItem(cacheKey, url);
+    else window.sessionStorage.removeItem(cacheKey);
+  } catch { /* ignore */ }
+  if (isSafeImageUrl(url)) {
+    // A changed photo replaces the cached one
+    document.querySelectorAll(".header-avatar-img").forEach((image) => { if (image.src !== url) image.src = url; });
+    showAvatarPhoto(url);
+  } else {
+    document.querySelectorAll(".header-avatar-img").forEach((image) => image.remove());
+    document.querySelectorAll(".header-avatar.has-photo").forEach((avatar) => avatar.classList.remove("has-photo"));
+  }
 }
 
 // ---------- Mobile layout (phones only, 640px and narrower) ----------
@@ -118,11 +164,6 @@ function buildMobileChrome(profile, currentHref, options, links) {
       icon.appendChild(el("span", { class: "header-badge", hidden: "" }));
       cartTab = anchor;
     }
-    if (tab.isAccount && signedIn) {
-      const badge = el("span", { class: "m-signed-dot" });
-      badge.innerHTML = ICONS.check;
-      icon.appendChild(badge);
-    }
     anchor.append(icon, el("span", { class: "m-tab-label" }, tab.label));
     item.appendChild(anchor);
     tabList.appendChild(item);
@@ -145,7 +186,10 @@ function buildMobileChrome(profile, currentHref, options, links) {
     "aria-controls": "mobile-menu",
   });
   menuButton.innerHTML = ICONS.menu;
-  topbar.append(brand, menuButton);
+  // Back arrow: hidden unless a page turns it on (the open chat on Messages)
+  const backButton = el("button", { type: "button", class: "m-back-btn", "aria-label": "Back to all messages" });
+  backButton.innerHTML = ICONS.back;
+  topbar.append(backButton, brand, menuButton);
 
   // Blue search bar (customers and visitors only)
   let searchbar = null;
@@ -170,8 +214,7 @@ function buildMobileChrome(profile, currentHref, options, links) {
   const menu = el("div", { id: "mobile-menu", class: "m-menu", hidden: "" });
   if (signedIn) {
     const status = el("p", { class: "m-menu-status" });
-    const dot = el("span", { class: "m-signed-dot m-signed-dot--inline" });
-    dot.innerHTML = ICONS.check;
+    const dot = el("span", { class: "header-avatar header-avatar--small", "aria-hidden": "true" }, displayName.trim().charAt(0).toUpperCase());
     const who = el("span", { class: "m-menu-status-text" });
     who.append("Signed in as ", el("strong", {}, displayName));
     status.append(dot, who);
@@ -338,12 +381,23 @@ export function renderSiteHeader(profile, currentHref = window.location.pathname
     "aria-haspopup": "true",
     "aria-controls": "header-account-menu",
   });
-  accountToggle.innerHTML = ICONS.user;
+  const accountName = profile ? (profile.full_name || profile.email || "Account").trim() : "";
+  if (profile) {
+    // Signed in: a small round avatar with the person's initial instead of the plain user icon
+    accountToggle.appendChild(el("span", { class: "header-avatar", "aria-hidden": "true" }, accountName.charAt(0).toUpperCase()));
+    accountToggle.setAttribute("title", "Signed in as " + accountName);
+    accountToggle.setAttribute("aria-label", "Account menu, signed in as " + accountName);
+  } else {
+    accountToggle.innerHTML = ICONS.user;
+  }
   const accountDot = el("span", { class: "header-account-dot", hidden: "" });
   accountToggle.appendChild(accountDot);
 
   const accountMenu = el("div", { id: "header-account-menu", class: "header-account-menu", hidden: "" });
   if (profile) {
+    const accountStatus = el("p", { class: "header-menu-status" });
+    accountStatus.append("Signed in as ", el("strong", {}, accountName));
+    accountMenu.appendChild(accountStatus);
     if (profile.role === ROLES.BUYER) {
       accountMenu.appendChild(el("a", { class: "header-menu-link", href: ROUTES.myOrders }, "My Orders"));
     }
@@ -369,6 +423,7 @@ export function renderSiteHeader(profile, currentHref = window.location.pathname
   const mobile = buildMobileChrome(profile, currentHref, options, links);
   header.replaceChildren(announcement, top, mobile.topbar, ...(mobile.searchbar ? [mobile.searchbar] : []), mobile.menu, mobile.tabbar);
   setupLogoutButton("mobile-logout-button");
+  if (profile) loadAvatarPhoto(profile);
 
   // Toggle search pill (Variant 1 <-> Variant 2)
   function setSearchOpen(open) {
@@ -622,7 +677,7 @@ async function showUnreadCount(anchor, dot, toggleButton) {
       anchor.textContent = "Messages (" + count + ")";
       anchor.setAttribute("aria-label", "Messages, " + count + " unread");
       if (dot) dot.hidden = false;
-      if (toggleButton) toggleButton.setAttribute("aria-label", "Account menu (" + count + " unread messages)");
+      if (toggleButton) toggleButton.setAttribute("aria-label", "Account menu, " + count + " unread messages");
     }
   } catch (error) {
     console.error("Could not load unread count:", error);
