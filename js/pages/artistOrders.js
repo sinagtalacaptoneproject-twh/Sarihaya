@@ -4,6 +4,7 @@
 // ============================================================
 import { setupPage } from "../components/pageSetup.js";
 import { createPager } from "../components/pager.js";
+import { showToast } from "../components/toast.js";
 import { formatAddress } from "../components/orderParts.js";
 import { isSafeImageUrl } from "../components/artworkCard.js";
 import { getArtworkThumbUrl } from "../services/artworkService.js";
@@ -146,19 +147,39 @@ async function fetchPage({ from, limit }) {
   return { items: result.orders, hasMore: result.hasMore, error: null };
 }
 
-async function runAction(button, action, successMessage) {
+// A small loading popup in the middle of the screen. The page behind it stays exactly as it is.
+let busyPopup = null;
+function showBusy(text) {
+  hideBusy();
+  busyPopup = el("div", "ao-busy");
+  const box = el("div", "ao-busy-box");
+  box.setAttribute("role", "status");
+  box.append(el("span", "ao-spinner"), el("p", "ao-busy-text", text));
+  busyPopup.appendChild(box);
+  document.body.appendChild(busyPopup);
+}
+function hideBusy() {
+  if (busyPopup) busyPopup.remove();
+  busyPopup = null;
+}
+
+async function runAction(button, action, successMessage, busyText) {
   errorMessage.textContent = "";
   actionSuccess.textContent = "";
   button.disabled = true;
+  showBusy(busyText || "Updating order...");
 
   const { error } = await action();
   if (error) {
+    hideBusy();
     errorMessage.textContent = error;
     button.disabled = false;
+    showToast(error);
     return;
   }
-  actionSuccess.textContent = successMessage;
-  await pager.reset();
+  await pager.refresh(); // swap the cards in place, without emptying the list
+  hideBusy();
+  showToast(successMessage);
 }
 
 function handleStatus(order, newStatus, button) {
@@ -167,24 +188,106 @@ function handleStatus(order, newStatus, button) {
     preparing: "Marked as preparing.",
     shipped: "Marked as shipped. The customer can confirm when it arrives.",
   };
-  return runAction(button, () => setOrderStatus(order.id, newStatus), messages[newStatus]);
+  const busyTexts = { confirmed: "Confirming order...", preparing: "Starting preparation...", shipped: "Marking as shipped..." };
+  return runAction(button, () => setOrderStatus(order.id, newStatus), messages[newStatus], busyTexts[newStatus]);
 }
 
-function handlePaid(order, button) {
-  if (!window.confirm("Mark order " + order.order_number + " as paid?")) return;
-  return runAction(button, () => markOrderPaid(order.id), "Payment recorded.");
+// ---------- Dialog (replaces the browser's plain confirm/prompt boxes) ----------
+// Returns a promise: the typed reason (string) if "needsReason", true if confirmed, or null if dismissed.
+function openDialog({ title, message, confirmLabel, danger, needsReason, cancelLabel }) {
+  return new Promise((resolve) => {
+    const dialog = el("dialog", "ao-dialog");
+    dialog.setAttribute("aria-labelledby", "ao-dialog-title");
+
+    const form = el("form", "ao-dialog-form");
+    form.method = "dialog";
+    const heading = el("h2", "ao-dialog-title", title);
+    heading.id = "ao-dialog-title";
+    form.append(heading, el("p", "ao-dialog-text", message));
+
+    let textarea = null;
+    let error = null;
+    if (needsReason) {
+      const label = el("label", "ao-dialog-label", "Reason for cancelling");
+      label.htmlFor = "ao-cancel-reason";
+
+      const chips = el("div", "ao-chips");
+      ["Out of stock", "Item is damaged", "Cannot deliver to this address", "Customer asked to cancel"].forEach((text) => {
+        const chip = el("button", "ao-chip", text);
+        chip.type = "button";
+        chip.addEventListener("click", () => { textarea.value = text; textarea.focus(); updateCount(); });
+        chips.appendChild(chip);
+      });
+
+      textarea = document.createElement("textarea");
+      textarea.id = "ao-cancel-reason";
+      textarea.className = "ao-dialog-textarea";
+      textarea.rows = 4;
+      textarea.maxLength = 500;
+      textarea.placeholder = "Tell the customer why. They will see this.";
+      const count = el("p", "ao-dialog-count", "0 / 500");
+      error = el("p", "form-message form-message--error ao-dialog-error");
+      error.setAttribute("role", "alert");
+      const updateCount = () => { count.textContent = textarea.value.length + " / 500"; };
+      textarea.addEventListener("input", () => { updateCount(); error.textContent = ""; });
+      form.append(label, chips, textarea, count, error);
+    }
+
+    const buttons = el("div", "ao-dialog-actions");
+    const back = el("button", "btn btn-secondary", cancelLabel || "Go back");
+    back.type = "button";
+    const confirm = el("button", "btn " + (danger ? "btn-danger" : "btn-primary"), confirmLabel);
+    confirm.type = "submit";
+    buttons.append(back, confirm);
+    form.appendChild(buttons);
+    dialog.appendChild(form);
+    document.body.appendChild(dialog);
+
+    let result = null;
+    const close = () => { if (dialog.open) dialog.close(); };
+    back.addEventListener("click", close);
+    dialog.addEventListener("click", (event) => { if (event.target === dialog) close(); }); // click on the backdrop
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (needsReason) {
+        const problem = validateCancelReason(textarea.value.trim());
+        if (problem) { error.textContent = problem; textarea.focus(); return; }
+        result = textarea.value.trim();
+      } else {
+        result = true;
+      }
+      close();
+    });
+    dialog.addEventListener("close", () => { dialog.remove(); resolve(result); });
+
+    dialog.showModal();
+    (textarea || confirm).focus();
+  });
 }
 
-function handleCancel(order, button) {
-  const reason = window.prompt("Why are you cancelling order " + order.order_number + "? The customer will see this reason.");
+async function handlePaid(order, button) {
+  const ok = await openDialog({
+    title: "Mark order as paid?",
+    message: "Record that you received the payment for order " + order.order_number + " (" + formatPrice(order.total) + ").",
+    confirmLabel: "Yes, mark as paid",
+  });
+  if (!ok) return;
+  return runAction(button, () => markOrderPaid(order.id), "Payment recorded.", "Recording payment...");
+}
+
+// Cancelling calls the database function set_order_status(..., 'cancelled', reason): it checks you own the order,
+// saves the reason for the customer and puts the items back in stock.
+async function handleCancel(order, button) {
+  const reason = await openDialog({
+    title: "Cancel order " + order.order_number + "?",
+    message: "The items will be put back in stock and the customer will see your reason. This cannot be undone.",
+    confirmLabel: "Cancel this order",
+    cancelLabel: "Keep order",
+    danger: true,
+    needsReason: true,
+  });
   if (reason === null) return; // dismissed
-
-  const problem = validateCancelReason(reason.trim());
-  if (problem) {
-    errorMessage.textContent = problem;
-    return;
-  }
-  return runAction(button, () => setOrderStatus(order.id, "cancelled", reason.trim()), "Order cancelled. The items were put back in stock.");
+  return runAction(button, () => setOrderStatus(order.id, "cancelled", reason), "Order cancelled. The items were put back in stock.", "Cancelling order...");
 }
 
 async function init() {

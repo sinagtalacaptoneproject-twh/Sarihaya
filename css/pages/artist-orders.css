@@ -457,3 +457,225 @@
         transition: none;
     }
 }
+
+/* ---------- Dialog (cancel / mark as paid) ---------- */
+.btn-danger {
+    color: #fff;
+    background: var(--color-error);
+    border-color: var(--color-error);
+}
+
+.btn-danger:hover:not(:disabled) {
+    background: #991b1b;
+    border-color: #991b1b;
+    color: #fff;
+}
+
+.ao-dialog {
+    width: min(520px, calc(100% - 2rem));
+    padding: 0;
+    color: var(--color-text);
+    background: #fff;
+    border: 0;
+    border-radius: var(--radius);
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+}
+
+.ao-dialog::backdrop {
+    background: rgba(15, 23, 42, 0.6);
+}
+
+.ao-dialog[open] {
+    animation: ao-pop 0.2s ease-out;
+}
+
+@keyframes ao-pop {
+    from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.ao-dialog-form {
+    padding: var(--space-3);
+}
+
+.ao-dialog-title {
+    margin: 0 0 0.5rem;
+    font-size: 1.5rem;
+}
+
+.ao-dialog-text {
+    margin: 0 0 var(--space-2);
+    color: var(--color-text-muted);
+}
+
+.ao-dialog-label {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-weight: 700;
+}
+
+.ao-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 0.6rem;
+}
+
+.ao-chip {
+    padding: 0.3rem 0.8rem;
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--color-ink);
+    background: var(--color-bg-soft);
+    border: 1.5px solid var(--color-line);
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+}
+
+.ao-chip:hover {
+    background: var(--color-gold-soft);
+    border-color: var(--color-ink);
+}
+
+.ao-dialog-textarea {
+    display: block;
+    width: 100%;
+    padding: 0.7rem 0.9rem;
+    font: inherit;
+    color: var(--color-text);
+    background: #fff;
+    border: 2px solid var(--color-border);
+    border-radius: 12px;
+    resize: vertical;
+    box-sizing: border-box;
+}
+
+.ao-dialog-textarea:focus {
+    outline: 3px solid var(--color-primary-dark);
+    outline-offset: 1px;
+    border-color: var(--color-primary-dark);
+}
+
+.ao-dialog-count {
+    margin: 0.3rem 0 0;
+    font-size: 0.8rem;
+    text-align: right;
+    color: var(--color-text-muted);
+}
+
+.ao-dialog-error {
+    margin: 0.5rem 0 0;
+}
+
+.ao-dialog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: var(--space-3);
+}
+
+.ao-dialog-actions .btn {
+    min-height: 44px;
+}
+
+@media (max-width: 480px) {
+    .ao-dialog-actions .btn {
+        flex: 1 1 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ao-dialog[open] {
+        animation: none;
+    }
+}
+
+/* ---------- Loading popup (only this appears; the page behind stays as it is) ---------- */
+.ao-busy {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: grid;
+    place-items: center;
+    background: rgba(15, 23, 42, 0.35);
+}
+
+.ao-busy-box {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 1rem 1.6rem;
+    background: #fff;
+    border-radius: var(--radius);
+    box-shadow: 0 16px 40px rgba(15, 23, 42, 0.3);
+    animation: ao-pop 0.2s ease-out;
+}
+
+.ao-busy-text {
+    margin: 0;
+    font-weight: 700;
+}
+
+.ao-spinner {
+    width: 24px;
+    height: 24px;
+    border: 3px solid var(--color-line);
+    border-top-color: var(--color-ink);
+    border-radius: 50%;
+    animation: ao-spin 0.7s linear infinite;
+}
+
+@keyframes ao-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ao-spinner {
+        animation-duration: 2s;
+    }
+
+    .ao-busy-box {
+        animation: none;
+    }
+}
+
+/* ---------- Toast (success / error message after an action) ---------- */
+.toast {
+    position: fixed;
+    left: 50%;
+    bottom: 1.5rem;
+    z-index: 1100;
+    max-width: min(92vw, 460px);
+    padding: 0.8rem 1.2rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #fff;
+    background: var(--color-ink);
+    border-radius: 12px;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.3);
+    opacity: 0;
+    transform: translate(-50%, 20px);
+    transition: opacity 0.25s ease, transform 0.35s ease;
+}
+
+.toast.is-visible {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .toast {
+        transition: none;
+    }
+}
