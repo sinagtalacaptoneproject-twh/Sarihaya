@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,8 +9,9 @@
   <link rel="stylesheet" href="../../css/base.css" />
   <link rel="stylesheet" href="../../css/components/forms.css" />
   <link rel="stylesheet" href="../../css/components/navbar.css" />
-  <link rel="stylesheet" href="../../css/pages/artist.css" />
+  <link rel="stylesheet" href="../../css/pages/artwork-form.css" />
 </head>
+
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
 
@@ -43,7 +45,8 @@
 
       <div class="field">
         <label for="description">Description (optional)</label>
-        <textarea id="description" name="description" rows="5" maxlength="1000" aria-describedby="description-error"></textarea>
+        <textarea id="description" name="description" rows="5" maxlength="1000"
+          aria-describedby="description-error"></textarea>
         <p id="description-error" class="field-error" role="alert"></p>
       </div>
 
@@ -69,7 +72,8 @@
 
       <div class="field">
         <label for="weight">Weight in grams (optional, helps with shipping)</label>
-        <input type="number" id="weight" name="weight" min="1" max="50000" step="1" inputmode="numeric" aria-describedby="weight-error" />
+        <input type="number" id="weight" name="weight" min="1" max="50000" step="1" inputmode="numeric"
+          aria-describedby="weight-error" />
         <p id="weight-error" class="field-error" role="alert"></p>
       </div>
 
@@ -77,13 +81,15 @@
 
       <div class="field">
         <label for="price">Price (PHP)</label>
-        <input type="number" id="price" name="price" min="0" max="1000000" step="0.01" inputmode="decimal" aria-describedby="price-error" />
+        <input type="number" id="price" name="price" min="0" max="1000000" step="0.01" inputmode="decimal"
+          aria-describedby="price-error" />
         <p id="price-error" class="field-error" role="alert"></p>
       </div>
 
       <div class="field">
         <label for="stock">Stock (how many are available)</label>
-        <input type="number" id="stock" name="stock" min="0" max="10000" step="1" inputmode="numeric" aria-describedby="stock-error" />
+        <input type="number" id="stock" name="stock" min="0" max="10000" step="1" inputmode="numeric"
+          aria-describedby="stock-error" />
         <p id="stock-error" class="field-error" role="alert"></p>
       </div>
 
@@ -98,12 +104,14 @@
 
       <h2>Pictures</h2>
       <p id="gallery-message" class="form-message form-message--error" role="alert"></p>
-      <p id="gallery-help">The first picture is the cover. Describing each picture helps people who use screen readers.</p>
+      <p id="gallery-help">The first picture is the cover. Describing each picture helps people who use screen readers.
+      </p>
       <ul id="gallery-list" class="image-list"></ul>
 
       <div class="field">
         <label for="images">Add more pictures (JPG, PNG or WebP)</label>
-        <input type="file" id="images" name="images" accept="image/jpeg,image/png,image/webp" multiple aria-describedby="images-error" />
+        <input type="file" id="images" name="images" accept="image/jpeg,image/png,image/webp" multiple
+          aria-describedby="images-error" />
         <p id="images-error" class="field-error" role="alert"></p>
         <ul id="image-list" class="image-list"></ul>
       </div>
@@ -117,4 +125,5 @@
 
   <script type="module" src="../../js/pages/editArtwork.js"></script>
 </body>
+
 </html>
