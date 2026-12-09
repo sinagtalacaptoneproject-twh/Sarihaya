@@ -45,6 +45,31 @@ const fields = {
 
 let picker = null;
 
+// Live "12 / 150" counters under the title and description boxes.
+function setupCounters() {
+  ["title", "description"].forEach((name) => {
+    const input = fields[name].input;
+    const counter = document.getElementById(name + "-count");
+    const update = () => {
+      counter.textContent = input.value.length + " / " + input.maxLength;
+    };
+    input.addEventListener("input", update);
+    form.addEventListener("reset", () => setTimeout(update));
+    update();
+  });
+}
+
+// Highlight the drop zone while pictures are dragged over it.
+function setupDropZone() {
+  const zone = document.getElementById("drop-zone");
+  ["dragenter", "dragover"].forEach((type) =>
+    zone.addEventListener(type, () => zone.classList.add("is-over"))
+  );
+  ["dragleave", "drop"].forEach((type) =>
+    zone.addEventListener(type, () => zone.classList.remove("is-over"))
+  );
+}
+
 function clearMessages() {
   formMessage.textContent = "";
   formSuccess.textContent = "";
@@ -125,6 +150,7 @@ async function handleUpload(event) {
 
   if (error) {
     formMessage.textContent = error;
+    formMessage.scrollIntoView({ behavior: "smooth", block: "nearest" });
     resetButton();
     return;
   }
@@ -137,6 +163,7 @@ async function handleUpload(event) {
     values.status === "published"
       ? "Artwork uploaded! Buyers can now see it in the Shop."
       : "Artwork saved as a draft. Publish it from My Artworks when you are ready.";
+  formSuccess.scrollIntoView({ behavior: "smooth", block: "nearest" });
   resetButton();
 }
 
@@ -155,6 +182,8 @@ async function init() {
     firstIsCover: true,
   });
 
+  setupCounters();
+  setupDropZone();
   form.addEventListener("submit", handleUpload);
 }
 
