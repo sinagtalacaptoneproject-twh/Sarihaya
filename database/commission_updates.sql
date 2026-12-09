@@ -7,6 +7,8 @@
 --   2. Either person can post an update (text + up to 3 pictures). This is separate from Messages.
 --   3. Only the artist can move the commission forward:
 --        accepted -> in_progress -> completed
+--      Once completed (or cancelled) nobody can post more updates.
+--   4. The artist can cancel an accepted / in progress commission (cancel_commission below).
 -- Update pictures are PRIVATE: only the buyer and the artist of that commission can open them.
 -- ============================================================
 
@@ -85,8 +87,12 @@ begin
     raise exception 'Commission not found';
   end if;
 
-  if r.status not in ('accepted', 'in_progress', 'completed') then
-    raise exception 'Updates are only available after the artist accepts the commission';
+  if r.status = 'completed' then
+    raise exception 'This commission is completed, so no more updates can be posted';
+  end if;
+
+  if r.status not in ('accepted', 'in_progress') then
+    raise exception 'Updates are only available while the commission is accepted or in progress';
   end if;
 
   clean := btrim(coalesce(p_body, ''));
@@ -159,7 +165,7 @@ create policy "Participants can upload commission update pictures"
       select 1 from public.commission_requests r
       where r.id::text = (storage.foldername(name))[2]
         and (select auth.uid()) in (r.buyer_id, r.artist_id)
-        and r.status in ('accepted', 'in_progress', 'completed')
+        and r.status in ('accepted', 'in_progress')
     )
   );
 
@@ -185,3 +191,62 @@ create policy "Authors can delete unused update pictures"
     and (storage.foldername(name))[1] = (select auth.uid())::text
     and not exists (select 1 from public.commission_updates u where name = any (u.image_paths))
   );
+
+-- 6. The artist cancels a commission they already accepted (not once it is completed).
+--    It saves the new status and posts a message in the buyer's Messages (same kind as a decline).
+--    Only the artist of the request can call it (checked inside). Returns the conversation id.
+create or replace function public.cancel_commission(p_request_id uuid, p_note text default null)
+returns uuid
+language plpgsql
+security definer set search_path = ''
+as $$
+declare
+  r public.commission_requests;
+  conv_id uuid;
+  artist_name text;
+  clean_note text;
+  message_text text;
+begin
+  select * into r
+  from public.commission_requests
+  where id = p_request_id
+    and artist_id = (select auth.uid())
+    and status in ('accepted', 'in_progress')
+  for update;
+
+  if not found then
+    raise exception 'Commission not found, or it can no longer be cancelled';
+  end if;
+
+  clean_note := nullif(btrim(coalesce(p_note, '')), '');
+  if clean_note is not null and char_length(clean_note) > 500 then
+    raise exception 'The note is too long';
+  end if;
+
+  update public.commission_requests set status = 'cancelled' where id = p_request_id;
+
+  insert into public.conversations (buyer_id, artist_id)
+  values (r.buyer_id, r.artist_id)
+  on conflict (buyer_id, artist_id) do nothing;
+
+  select id into conv_id
+  from public.conversations
+  where buyer_id = r.buyer_id and artist_id = r.artist_id;
+
+  select coalesce(full_name, 'The artist') into artist_name
+  from public.profiles where id = r.artist_id;
+
+  message_text := 'Commission update: ' || artist_name || ' has cancelled "' || r.title || '".';
+  if clean_note is not null then
+    message_text := message_text || ' Reason: ' || clean_note;
+  end if;
+
+  insert into public.messages (conversation_id, sender_id, body, kind, commission_request_id)
+  values (conv_id, r.artist_id, message_text, 'commission_declined', r.id);
+
+  return conv_id;
+end;
+$$;
+
+revoke execute on function public.cancel_commission(uuid, text) from public, anon;
+grant  execute on function public.cancel_commission(uuid, text) to authenticated;

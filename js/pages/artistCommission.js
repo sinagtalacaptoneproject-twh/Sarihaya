@@ -10,7 +10,7 @@
 import { submitCommissionRequest } from "../services/commissionService.js";
 import { getArtists } from "../services/artworkService.js";
 import { buildLoginUrl } from "../auth/authGuard.js";
-import { isSafeImageUrl } from "../components/artworkCard.js";
+import { createAvatarImage } from "../components/avatar.js";
 import { showToast } from "../components/toast.js";
 import {
   validateCommissionTitle, validateCategory, validateCommissionDescription, validateSizeDetails,
@@ -30,9 +30,6 @@ function el(tag, className, text) {
 }
 
 const FIELD_IDS = ["title", "budget", "deadline", "category", "size", "description", "delivery", "notes"];
-const AVATAR_FALLBACK =
-  '<svg aria-hidden="true" viewBox="0 0 120 120"><circle cx="60" cy="44" r="24" fill="#ffc21a"/><path d="M12 118c0-28 22-46 48-46s48 18 48 46z" fill="#ffc21a"/></svg>';
-
 export function initCommission({ artist, profile, goToTab }) {
   const name = artist.full_name || "this artist";
   const firstName = name.split(" ")[0];
@@ -377,16 +374,8 @@ export function initCommission({ artist, profile, goToTab }) {
           link.href = ROUTES.artistProfile + "?id=" + encodeURIComponent(other.id) + "&tab=commissions";
 
           const avatar = el("span", "cm-other-avatar");
-          if (isSafeImageUrl(other.avatar_url)) {
-            const image = document.createElement("img");
-            image.src = other.avatar_url;
-            image.alt = "";
-            image.loading = "lazy";
-            image.addEventListener("error", () => { image.remove(); avatar.innerHTML = AVATAR_FALLBACK; });
-            avatar.appendChild(image);
-          } else {
-            avatar.innerHTML = AVATAR_FALLBACK;
-          }
+          // Their photo, or the default profile picture when they have not added one
+          avatar.appendChild(createAvatarImage(other.avatar_url, ""));
 
           const text = el("span", "cm-other-text");
           text.append(el("strong", "", other.full_name || "Unnamed artist"), el("small", "", other.specialty || other.location || "Artist"));

@@ -6,7 +6,7 @@
 // The open chat and the list are refreshed every few seconds while the tab is visible.
 // ============================================================
 import { setupPage } from "../components/pageSetup.js";
-import { isSafeImageUrl } from "../components/artworkCard.js";
+import { createAvatarImage, applyAvatar } from "../components/avatar.js";
 import {
   getMyConversations,
   getConversationById,
@@ -56,14 +56,8 @@ function createConversationItem(conversation) {
   const item = document.createElement("li");
   if (current && current.id === conversation.id) item.className = "is-active";
 
-  if (isSafeImageUrl(conversation.other_avatar_url)) {
-    const photo = document.createElement("img");
-    photo.src = conversation.other_avatar_url;
-    photo.alt = "";
-    photo.loading = "lazy";
-    photo.className = "inbox-avatar";
-    item.appendChild(photo);
-  }
+  // Their photo, or the default profile picture when they have not added one
+  item.appendChild(createAvatarImage(conversation.other_avatar_url, "", "inbox-avatar"));
 
   const link = document.createElement("a");
   link.href = ROUTES.chat + "?id=" + encodeURIComponent(conversation.id);
@@ -253,11 +247,9 @@ async function openConversation(chat) {
   $("chat-title").textContent = chat.name;
   $("chat-sub").textContent = myRole === ROLES.BUYER ? "Artist" : "Customer";
   $("chat-initial").textContent = chat.name.charAt(0).toUpperCase();
-  const avatar = $("chat-avatar");
-  const hasPhoto = isSafeImageUrl(chat.avatar);
-  avatar.hidden = !hasPhoto;
-  $("chat-initial").hidden = hasPhoto;
-  if (hasPhoto) { avatar.src = chat.avatar; avatar.alt = "Profile photo of " + chat.name; }
+  // Their photo, or the default profile picture when they have not added one
+  applyAvatar($("chat-avatar"), chat.avatar, "Profile photo of " + chat.name);
+  $("chat-initial").hidden = true;
 
   const shop = $("visit-shop");
   shop.hidden = !(myRole === ROLES.BUYER && chat.artistId);

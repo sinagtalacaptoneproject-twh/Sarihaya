@@ -3,7 +3,7 @@
 // textContent is used everywhere so profile text can never inject HTML.
 // ============================================================
 import { ROUTES } from "../config/constants.js";
-import { isSafeImageUrl } from "./artworkCard.js";
+import { applyAvatar } from "./avatar.js";
 import { createRating } from "./rating.js";
 
 // artist = { id, full_name, specialty, location, avatar_url, artwork_count, open_for_commission }
@@ -15,20 +15,14 @@ export function createArtistCard(artist) {
   const card = document.createElement("article");
   card.className = "artist-card";
 
-  // Photo, or the artist's first letter when they have no photo
+  // Photo, or the default profile picture when they have no photo
   const photo = document.createElement("div");
   photo.className = "artist-card-photo";
-  if (isSafeImageUrl(artist.avatar_url)) {
-    const image = document.createElement("img");
-    image.src = artist.avatar_url;
-    image.alt = "Profile photo of " + displayName;
-    image.loading = "lazy";
-    image.decoding = "async";
-    photo.appendChild(image);
-  } else {
-    photo.setAttribute("aria-hidden", "true");
-    photo.textContent = displayName.charAt(0).toUpperCase();
-  }
+  const image = document.createElement("img");
+  image.loading = "lazy";
+  image.decoding = "async";
+  applyAvatar(image, artist.avatar_url, "Profile photo of " + displayName); // default picture if no photo
+  photo.appendChild(image);
   card.appendChild(photo);
 
   const body = document.createElement("div");
