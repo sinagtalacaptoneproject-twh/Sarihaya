@@ -4,7 +4,7 @@
 import { setupPage } from "../components/pageSetup.js";
 import { createCommissionDetails } from "../components/commissionDetails.js";
 import { getMyCommissionRequests, cancelCommissionRequest } from "../services/commissionService.js";
-import { ROLES, ROUTES } from "../config/constants.js";
+import { ROLES, ROUTES, getCommissionUpdatesUrl } from "../config/constants.js";
 
 const list = document.getElementById("request-list");
 const status = document.getElementById("list-status");
@@ -42,7 +42,7 @@ function createRequestItem(request) {
   if (["accepted", "in_progress", "completed"].includes(request.status)) {
     const updates = document.createElement("a");
     updates.className = "btn btn-primary";
-    updates.href = ROUTES.commissionUpdates + "?id=" + encodeURIComponent(request.id);
+    updates.href = getCommissionUpdatesUrl(request.id);
     updates.textContent = "View progress updates";
     updates.setAttribute("aria-label", "View progress updates for " + request.title);
     item.appendChild(updates);

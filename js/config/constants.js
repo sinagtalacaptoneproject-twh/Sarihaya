@@ -36,7 +36,7 @@ export const ROUTES = {
   adminApplications: BASE + "pages/admin/applications.html",
   commissionRequest: BASE + "pages/commissions/request.html", // ?artist=<artist id>
   myCommissions: BASE + "pages/commissions/my-requests.html",
-  commissionUpdates: BASE + "pages/commissions/updates.html", // ?id=<commission request id>
+  commissionUpdates: BASE + "pages/commissions/updates.html", // the list; use getCommissionUpdatesUrl(id) for one commission
   artistCommissionInbox: BASE + "pages/artist/commissions.html",
   inbox: BASE + "pages/messages/inbox.html",
   chat: BASE + "pages/messages/chat.html", // ?id=<conversation id> or ?artist=<artist id>
@@ -195,3 +195,9 @@ export const JOURNEY_STEPS = [
   { value: "to-receive", label: "To receive" },
   { value: "to-review", label: "To review" },
 ];
+
+// Address of one commission's updates. The id goes in the #hash (not ?id=) because simple dev servers
+// (like "serve") remove ".html" with a redirect that drops everything after "?", which lost the id.
+export function getCommissionUpdatesUrl(requestId) {
+  return ROUTES.commissionUpdates + "#id=" + encodeURIComponent(requestId);
+}
