@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -13,6 +14,7 @@
   <link rel="stylesheet" href="../css/pages/artist-profile.css" />
   <link rel="stylesheet" href="../css/pages/artist-tabs.css" />
 </head>
+
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
 
@@ -27,6 +29,14 @@
     </div>
 
     <article id="artist-profile" hidden>
+
+      <!-- Only shown when the artist opens their own page: a link back to Manage Profile (navigation only) -->
+      <div id="owner-bar" class="ap-ownerbar" hidden>
+        <div class="ap-wrap ap-ownerbar-inner">
+          <p>This is your public profile, the way visitors see it.</p>
+          <a id="owner-manage-link" href="#">Manage Profile</a>
+        </div>
+      </div>
 
       <!-- ===== Hero (stays in place while the tabs change) ===== -->
       <header class="ap-hero">
@@ -58,7 +68,8 @@
             <div class="ap-hero-actions">
               <button type="button" id="follow-btn" class="ap-btn ap-btn--light" aria-pressed="false">Follow</button>
               <span id="message-row" hidden><a id="message-link" class="ap-btn ap-btn--dark" href="#">Message</a></span>
-              <span id="commission-row" hidden><a id="commission-link" class="ap-btn ap-btn--light" href="#commissions" data-tab-link="commissions">Commission</a></span>
+              <span id="commission-row" hidden><a id="commission-link" class="ap-btn ap-btn--light" href="#commissions"
+                  data-tab-link="commissions">Commission</a></span>
             </div>
           </div>
         </div>
@@ -68,10 +79,14 @@
       <div class="ap-pills">
         <div class="ap-wrap">
           <div class="ap-tablist" role="tablist" aria-label="Portfolio sections">
-            <button type="button" role="tab" id="tab-portfolio" class="ap-pill" data-tab="portfolio" aria-controls="panel-portfolio" aria-selected="true">Portfolio</button>
-            <button type="button" role="tab" id="tab-products" class="ap-pill" data-tab="products" aria-controls="panel-products" aria-selected="false" tabindex="-1">Products</button>
-            <button type="button" role="tab" id="tab-collection" class="ap-pill" data-tab="collection" aria-controls="panel-collection" aria-selected="false" tabindex="-1">Collection</button>
-            <button type="button" role="tab" id="tab-commissions" class="ap-pill" data-tab="commissions" aria-controls="panel-commissions" aria-selected="false" tabindex="-1">Commissions</button>
+            <button type="button" role="tab" id="tab-portfolio" class="ap-pill" data-tab="portfolio"
+              aria-controls="panel-portfolio" aria-selected="true">Portfolio</button>
+            <button type="button" role="tab" id="tab-products" class="ap-pill" data-tab="products"
+              aria-controls="panel-products" aria-selected="false" tabindex="-1">Products</button>
+            <button type="button" role="tab" id="tab-collection" class="ap-pill" data-tab="collection"
+              aria-controls="panel-collection" aria-selected="false" tabindex="-1">Collection</button>
+            <button type="button" role="tab" id="tab-commissions" class="ap-pill" data-tab="commissions"
+              aria-controls="panel-commissions" aria-selected="false" tabindex="-1">Commissions</button>
           </div>
         </div>
       </div>
@@ -122,7 +137,8 @@
           <p id="reviews-status" role="status" class="muted"></p>
           <p id="reviews-error" class="form-message form-message--error" role="alert"></p>
           <ul id="review-list" class="review-list"></ul>
-          <p class="more-row"><button type="button" id="reviews-more" class="ap-btn ap-btn--dark" hidden>Show more reviews</button></p>
+          <p class="more-row"><button type="button" id="reviews-more" class="ap-btn ap-btn--dark" hidden>Show more
+              reviews</button></p>
         </section>
       </section>
 
@@ -137,26 +153,45 @@
 
             <div class="toolbar pr-toolbar">
               <div class="search-pill" role="search">
-                <button type="button" id="pr-open-filters" class="search-pill-menu" aria-label="Open filters" aria-controls="pr-filters-panel" aria-expanded="false">
-                  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+                <button type="button" id="pr-open-filters" class="search-pill-menu" aria-label="Open filters"
+                  aria-controls="pr-filters-panel" aria-expanded="false">
+                  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round">
+                    <line x1="4" y1="7" x2="20" y2="7" />
+                    <line x1="4" y1="12" x2="20" y2="12" />
+                    <line x1="4" y1="17" x2="20" y2="17" />
+                  </svg>
                   <span class="filter-dot" id="pr-filter-dot" hidden></span>
                 </button>
                 <label class="visually-hidden" for="pr-search">Search this artist's products</label>
-                <input type="search" id="pr-search" name="search" placeholder="Search this artist's products" autocomplete="off" />
+                <input type="search" id="pr-search" name="search" placeholder="Search this artist's products"
+                  autocomplete="off" />
                 <button type="button" id="pr-clear-search" class="search-pill-clear" aria-label="Clear search" hidden>
-                  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2.2" stroke-linecap="round">
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                  </svg>
                 </button>
                 <span class="search-pill-icon" aria-hidden="true">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round">
+                    <circle cx="11" cy="11" r="7" />
+                    <line x1="20" y1="20" x2="16.2" y2="16.2" />
+                  </svg>
                 </span>
               </div>
 
               <div class="sort" id="pr-sort-wrap">
                 <label class="visually-hidden" for="pr-sort">Sort by</label>
                 <select id="pr-sort" name="sort" class="sort-native"></select>
-                <button type="button" id="pr-sort-button" class="sort-button" aria-haspopup="listbox" aria-expanded="false" aria-controls="pr-sort-menu">
+                <button type="button" id="pr-sort-button" class="sort-button" aria-haspopup="listbox"
+                  aria-expanded="false" aria-controls="pr-sort-menu">
                   <span id="pr-sort-label">Sort by</span>
-                  <svg aria-hidden="true" class="sort-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                  <svg aria-hidden="true" class="sort-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9" />
+                  </svg>
                 </button>
                 <ul id="pr-sort-menu" class="sort-menu" role="listbox" aria-label="Sort by" tabindex="-1" hidden></ul>
               </div>
@@ -170,7 +205,11 @@
                   <h2 id="pr-filters-heading">Filters</h2>
                   <button type="button" id="pr-clear-all" class="link-button" disabled>Clear all</button>
                   <button type="button" id="pr-close-drawer" class="drawer-close" aria-label="Close filters">
-                    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                      stroke-width="2" stroke-linecap="round">
+                      <line x1="18" y1="6" x2="6" y2="18" />
+                      <line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
                   </button>
                 </div>
 
@@ -206,7 +245,8 @@
                   </label>
                 </fieldset>
 
-                <button type="button" id="pr-show-results" class="btn btn-accent btn-block drawer-apply">Show results</button>
+                <button type="button" id="pr-show-results" class="btn btn-accent btn-block drawer-apply">Show
+                  results</button>
               </form>
             </aside>
 
@@ -228,23 +268,29 @@
                 <h3 id="pr-empty-title">No products match yet</h3>
                 <p id="pr-empty-text">Try a different word, widen the price range, or start fresh.</p>
                 <button type="button" id="pr-empty-reset" class="btn btn-accent">Clear all filters</button>
-                <a id="pr-empty-collection" class="btn btn-secondary" href="#collection" data-tab-link="collection" hidden>See the collection</a>
+                <a id="pr-empty-collection" class="btn btn-secondary" href="#collection" data-tab-link="collection"
+                  hidden>See the collection</a>
               </div>
 
-              <p class="more-row"><button type="button" id="pr-more" class="btn btn-secondary" hidden>Show more</button></p>
+              <p class="more-row"><button type="button" id="pr-more" class="btn btn-secondary" hidden>Show more</button>
+              </p>
             </section>
           </div>
         </div>
       </section>
 
       <!-- ================= COLLECTION ================= -->
-      <section id="panel-collection" class="ap-panel" role="tabpanel" aria-labelledby="tab-collection" tabindex="-1" hidden>
+      <section id="panel-collection" class="ap-panel" role="tabpanel" aria-labelledby="tab-collection" tabindex="-1"
+        hidden>
         <div class="ap-wrap co">
           <div class="co-head">
             <h2 class="ap-title">Featured works</h2>
-            <a id="co-viewall" class="co-viewall" href="#products" data-tab-link="products">View <span id="co-viewall-name">this artist</span>'s works and collection <span aria-hidden="true">&rarr;</span></a>
+            <a id="co-viewall" class="co-viewall" href="#products" data-tab-link="products">View <span
+                id="co-viewall-name">this artist</span>'s works and collection <span
+                aria-hidden="true">&rarr;</span></a>
           </div>
-          <p class="ap-sub" id="co-sub">Every published piece, including work that has already found a home. Select a piece to look closer.</p>
+          <p class="ap-sub" id="co-sub">Every published piece, including work that has already found a home. Select a
+            piece to look closer.</p>
 
           <p id="co-status" role="status" class="muted"></p>
           <p id="co-error" class="form-message form-message--error" role="alert"></p>
@@ -252,12 +298,14 @@
           <ul id="co-mosaic" class="mosaic"></ul>
           <ul id="co-skeletons" class="mosaic mosaic--skeleton" aria-hidden="true"></ul>
 
-          <p class="more-row"><button type="button" id="co-more" class="btn btn-secondary" hidden>Show more works</button></p>
+          <p class="more-row"><button type="button" id="co-more" class="btn btn-secondary" hidden>Show more
+              works</button></p>
         </div>
       </section>
 
       <!-- ================= COMMISSIONS ================= -->
-      <section id="panel-commissions" class="ap-panel" role="tabpanel" aria-labelledby="tab-commissions" tabindex="-1" hidden>
+      <section id="panel-commissions" class="ap-panel" role="tabpanel" aria-labelledby="tab-commissions" tabindex="-1"
+        hidden>
         <div class="ap-wrap cm">
           <h2 class="ap-title">Request a commission</h2>
           <p class="ap-sub" id="cm-sub">Write your idea and share what you have in mind.</p>
@@ -267,18 +315,21 @@
               <div id="cm-closed" class="cm-notice" hidden>
                 <h3>Not taking commissions right now</h3>
                 <p id="cm-closed-text"></p>
-                <p><a class="ap-btn ap-btn--dark" href="#products" data-tab-link="products">Browse ready-made products</a></p>
+                <p><a class="ap-btn ap-btn--dark" href="#products" data-tab-link="products">Browse ready-made
+                    products</a></p>
               </div>
 
               <div id="cm-role-note" class="cm-notice" hidden>
                 <h3>Buyer accounts only</h3>
-                <p>Artist and admin accounts cannot send commission requests. Log in with a buyer account to commission this artist.</p>
+                <p>Artist and admin accounts cannot send commission requests. Log in with a buyer account to commission
+                  this artist.</p>
               </div>
 
               <form id="cm-form" class="cm-card" novalidate hidden>
                 <div class="cm-field">
                   <label for="cm-title">Commission title</label>
-                  <input type="text" id="cm-title" maxlength="120" placeholder="e.g. Woven hat with our family home" aria-describedby="cm-title-error" autocomplete="off" />
+                  <input type="text" id="cm-title" maxlength="120" placeholder="e.g. Woven hat with our family home"
+                    aria-describedby="cm-title-error" autocomplete="off" />
                   <p id="cm-title-error" class="field-error" role="alert"></p>
                 </div>
 
@@ -287,7 +338,8 @@
                     <label for="cm-budget">Budget</label>
                     <div class="cm-input-prefix">
                       <span aria-hidden="true">₱</span>
-                      <input type="number" id="cm-budget" min="1" max="1000000" step="0.01" inputmode="decimal" placeholder="e.g. 5000" aria-describedby="cm-budget-hint cm-budget-error" />
+                      <input type="number" id="cm-budget" min="1" max="1000000" step="0.01" inputmode="decimal"
+                        placeholder="e.g. 5000" aria-describedby="cm-budget-hint cm-budget-error" />
                     </div>
                     <p id="cm-budget-hint" class="cm-hint"></p>
                     <p id="cm-budget-error" class="field-error" role="alert"></p>
@@ -310,14 +362,17 @@
                   </div>
                   <div class="cm-field">
                     <label for="cm-size">Size <span class="cm-optional">(optional)</span></label>
-                    <input type="text" id="cm-size" maxlength="200" placeholder="e.g. 30 x 40 cm" aria-describedby="cm-size-error" autocomplete="off" />
+                    <input type="text" id="cm-size" maxlength="200" placeholder="e.g. 30 x 40 cm"
+                      aria-describedby="cm-size-error" autocomplete="off" />
                     <p id="cm-size-error" class="field-error" role="alert"></p>
                   </div>
                 </div>
 
                 <div class="cm-field">
                   <label for="cm-description">Describe your idea</label>
-                  <textarea id="cm-description" rows="5" maxlength="2000" placeholder="What should it look like? Colors, materials, who it is for, anything that matters to you..." aria-describedby="cm-description-count cm-description-error"></textarea>
+                  <textarea id="cm-description" rows="5" maxlength="2000"
+                    placeholder="What should it look like? Colors, materials, who it is for, anything that matters to you..."
+                    aria-describedby="cm-description-count cm-description-error"></textarea>
                   <div class="cm-meta">
                     <p id="cm-description-error" class="field-error" role="alert"></p>
                     <p id="cm-description-count" class="cm-count" aria-live="off">0 / 2000</p>
@@ -325,10 +380,17 @@
                 </div>
 
                 <div class="cm-field">
-                  <span class="cm-label" id="cm-images-label">Reference images <span class="cm-optional">(optional, up to 5)</span></span>
+                  <span class="cm-label" id="cm-images-label">Reference images <span class="cm-optional">(optional, up
+                      to 5)</span></span>
                   <label for="cm-images" class="cm-drop" id="cm-drop">
-                    <input type="file" id="cm-images" accept="image/jpeg,image/png,image/webp" multiple aria-describedby="cm-images-error" />
-                    <svg class="cm-drop-icon" aria-hidden="true" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+                    <input type="file" id="cm-images" accept="image/jpeg,image/png,image/webp" multiple
+                      aria-describedby="cm-images-error" />
+                    <svg class="cm-drop-icon" aria-hidden="true" viewBox="0 0 24 24" width="30" height="30" fill="none"
+                      stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 16V4" />
+                      <path d="M7 9l5-5 5 5" />
+                      <path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />
+                    </svg>
                     <span class="cm-drop-title">Drag and drop images here, or <u>browse</u></span>
                     <span class="cm-drop-help">JPG, PNG or WebP, up to 5 MB each</span>
                   </label>
@@ -340,7 +402,8 @@
                   <summary>Delivery and extra notes <span class="cm-optional">(optional)</span></summary>
                   <div class="cm-field">
                     <label for="cm-delivery">Delivery location</label>
-                    <input type="text" id="cm-delivery" maxlength="100" placeholder="e.g. Quezon City, Metro Manila" aria-describedby="cm-delivery-error" autocomplete="off" />
+                    <input type="text" id="cm-delivery" maxlength="100" placeholder="e.g. Quezon City, Metro Manila"
+                      aria-describedby="cm-delivery-error" autocomplete="off" />
                     <p id="cm-delivery-error" class="field-error" role="alert"></p>
                   </div>
                   <div class="cm-field">
@@ -353,13 +416,18 @@
                 <p id="cm-message" class="form-message form-message--error" role="alert"></p>
 
                 <div class="cm-foot">
-                  <p id="cm-foot-note" class="cm-foot-note">Your request goes to the artist for review. Nothing is charged until you both agree.</p>
+                  <p id="cm-foot-note" class="cm-foot-note">Your request goes to the artist for review. Nothing is
+                    charged until you both agree.</p>
                   <button type="submit" id="cm-submit" class="cm-submit">Submit request</button>
                 </div>
               </form>
 
               <div id="cm-success" class="cm-success" role="status" hidden>
-                <svg class="cm-success-mark" aria-hidden="true" viewBox="0 0 52 52" width="64" height="64"><circle cx="26" cy="26" r="24" fill="none" stroke="currentColor" stroke-width="3"/><path d="M15 27l8 8 15-17" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <svg class="cm-success-mark" aria-hidden="true" viewBox="0 0 52 52" width="64" height="64">
+                  <circle cx="26" cy="26" r="24" fill="none" stroke="currentColor" stroke-width="3" />
+                  <path d="M15 27l8 8 15-17" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"
+                    stroke-linejoin="round" />
+                </svg>
                 <h3 id="cm-success-title">Request sent</h3>
                 <p id="cm-success-text"></p>
                 <p class="cm-success-actions">
@@ -400,8 +468,10 @@
             <p id="story-shipping-text" class="ap-cta-note"></p>
           </div>
           <div class="ap-cta-actions">
-            <span id="cta-message-row" hidden><a id="cta-message" class="ap-btn ap-btn--dark" href="#">Send a message</a></span>
-            <span id="cta-commission-row" hidden><a id="cta-commission" class="ap-btn ap-btn--light" href="#commissions" data-tab-link="commissions">Request a commission</a></span>
+            <span id="cta-message-row" hidden><a id="cta-message" class="ap-btn ap-btn--dark" href="#">Send a
+                message</a></span>
+            <span id="cta-commission-row" hidden><a id="cta-commission" class="ap-btn ap-btn--light" href="#commissions"
+                data-tab-link="commissions">Request a commission</a></span>
           </div>
         </div>
       </section>
@@ -422,17 +492,27 @@
   <dialog id="co-lightbox" class="lb" aria-labelledby="lb-title">
     <div class="lb-inner">
       <button type="button" class="lb-close" id="lb-close" aria-label="Close">
-        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2.2" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
       </button>
       <div class="lb-stage">
         <figure class="lb-figure" id="lb-figure">
           <img id="lb-image" alt="" />
         </figure>
         <button type="button" class="lb-nav lb-nav--prev" id="lb-prev" aria-label="Previous piece">
-          <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
         </button>
         <button type="button" class="lb-nav lb-nav--next" id="lb-next" aria-label="Next piece">
-          <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg>
+          <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 6 15 12 9 18" />
+          </svg>
         </button>
       </div>
 
@@ -454,4 +534,5 @@
 
   <script type="module" src="../js/pages/artistProfile.js"></script>
 </body>
+
 </html>

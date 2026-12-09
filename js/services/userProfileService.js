@@ -88,3 +88,24 @@ export async function saveMyUserProfile({ bio, location, phone, interests, avata
   }
   return { error: null };
 }
+
+// Save ONLY the contact phone number (used by the artist's Manage Profile page).
+// The other private details (bio, location, interests, photo) are left exactly as they are.
+// Returns { error }.
+export async function saveMyContactPhone(phone) {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { error: "You are not logged in." };
+
+  const { error } = await supabase
+    .from("user_profiles")
+    .upsert(
+      { user_id: user.id, phone: phone || null, updated_at: new Date().toISOString() },
+      { onConflict: "user_id" }
+    );
+
+  if (error) {
+    console.error("Saving contact number failed:", error.message);
+    return { error: "Could not save your contact number. Please try again." };
+  }
+  return { error: null };
+}

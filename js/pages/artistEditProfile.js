@@ -1,10 +1,18 @@
 // ============================================================
-// Artist side: edit the public profile (portfolio) that buyers see.
+// Artist side: MANAGE PROFILE. The logged-in artist edits their own profile here.
+// It reads and writes the same data the public portfolio page (artist-profile.html) displays:
+//   - display name           -> profiles.full_name
+//   - portfolio information  -> artist_profiles (photo, intro, story, links, commissions, shipping)
+//   - private contact number -> user_profiles.phone (never shown publicly)
 // ============================================================
 import { setupPage } from "../components/pageSetup.js";
-import { isSafeImageUrl } from "../components/artworkCard.js";
+import { applyAvatar, DEFAULT_AVATAR } from "../components/avatar.js";
 import { getMyArtistProfile, saveMyArtistProfile } from "../services/artistProfileService.js";
+import { updateMyName } from "../services/profileService.js";
+import { getMyUserProfile, saveMyContactPhone } from "../services/userProfileService.js";
 import {
+  validateFullName,
+  validateOptionalPhone,
   validateBio,
   validateLocation,
   validateSpecialty,
@@ -20,10 +28,11 @@ import {
   validateStartingPrice,
   validateTurnaroundDays,
 } from "../utils/validators.js";
-import { ROLES, ROUTES } from "../config/constants.js";
+import { ROLES, ROUTES, getArtistPublicUrl } from "../config/constants.js";
 
 const form = document.getElementById("artist-profile-form");
 const saveButton = document.getElementById("save-button");
+const cancelButton = document.getElementById("cancel-button");
 const formMessage = document.getElementById("form-message");
 const formSuccess = document.getElementById("form-success");
 const commissionInput = document.getElementById("commission");
@@ -32,6 +41,8 @@ const commissionInput = document.getElementById("commission");
 const field = (id) => ({ input: document.getElementById(id), error: document.getElementById(id + "-error") });
 const fields = {
   avatar: field("avatar"),
+  fullName: field("full-name"),
+  phone: field("phone"),
   tagline: field("tagline"),
   specialty: field("specialty"),
   yearsActive: field("years-active"),
@@ -63,17 +74,70 @@ function showFieldError(item, message) {
   if (message) item.input.setAttribute("aria-invalid", "true");
 }
 
-// Show the current photo (or the "no photo" text).
+// ---------- Photo ----------
+const avatarImage = document.getElementById("current-avatar");
+const avatarStatus = document.getElementById("avatar-status");
+const previewAvatar = document.getElementById("pv-avatar");
+let savedAvatarUrl = null;   // the photo that is saved right now (null = the default picture)
+let chosenPreviewUrl = null; // temporary address for a photo chosen but not saved yet
+
+// Show the saved photo (or the default Sarihaya picture) in the photo card and the preview card.
 function showAvatar(url) {
-  const image = document.getElementById("current-avatar");
-  const hasPhoto = isSafeImageUrl(url);
-  if (hasPhoto) image.src = url;
-  image.hidden = !hasPhoto;
-  document.getElementById("no-avatar").hidden = hasPhoto;
+  const hasPhoto = applyAvatar(avatarImage, url, "Your current profile photo", "Default profile picture");
+  savedAvatarUrl = hasPhoto ? url : null;
+  applyAvatar(previewAvatar, url, "", "");
+  avatarStatus.textContent = hasPhoto ? "This is your current photo." : "Using the default picture.";
+  avatarStatus.classList.remove("is-new");
+}
+
+// Show a photo that was just chosen, before it is saved.
+function setupAvatarPreview() {
+  const input = fields.avatar.input;
+  const drop = document.getElementById("avatar-drop");
+
+  input.addEventListener("change", () => {
+    if (chosenPreviewUrl) URL.revokeObjectURL(chosenPreviewUrl);
+    chosenPreviewUrl = null;
+    const file = input.files[0];
+
+    if (!file || !file.type.startsWith("image/")) {
+      showAvatar(savedAvatarUrl); // nothing chosen (or not a picture): back to the saved photo
+      updateChecklist();
+      return;
+    }
+    chosenPreviewUrl = URL.createObjectURL(file);
+    avatarImage.onerror = null;
+    avatarImage.src = chosenPreviewUrl;
+    avatarImage.alt = "Preview of the photo you chose";
+    avatarImage.classList.remove("is-default-avatar");
+    previewAvatar.onerror = null;
+    previewAvatar.src = chosenPreviewUrl;
+    avatarStatus.textContent = "New photo chosen: " + file.name + ". Press Save Profile to use it.";
+    avatarStatus.classList.add("is-new");
+    updateChecklist();
+  });
+
+  ["dragenter", "dragover"].forEach((name) => drop.addEventListener(name, () => drop.classList.add("is-over")));
+  ["dragleave", "drop"].forEach((name) => drop.addEventListener(name, () => drop.classList.remove("is-over")));
 }
 
 // A saved value or an empty text for a form box.
 const text = (value) => (value === null || value === undefined ? "" : value);
+
+// Saved account details (name, email, private contact number).
+let savedName = "";
+let savedPhone = "";
+let accountEmail = "";
+
+async function loadAccountDetails() {
+  fields.fullName.input.value = savedName;
+  document.getElementById("email").value = accountEmail;
+
+  const { details } = await getMyUserProfile();
+  savedPhone = details && details.phone ? details.phone : "";
+  fields.phone.input.value = savedPhone;
+  refreshExtras();
+}
 
 // Fill the form with the saved profile.
 async function loadProfile() {
@@ -84,6 +148,8 @@ async function loadProfile() {
   }
   if (!profile) {
     fields.shippingFee.input.value = "0";
+    showAvatar(null);
+    refreshExtras();
     return; // nothing saved yet
   }
 
@@ -104,6 +170,98 @@ async function loadProfile() {
   fields.commissionDays.input.value = text(profile.commission_turnaround_days);
   fields.shippingFee.input.value = profile.shipping_fee === null || profile.shipping_fee === undefined ? "0" : profile.shipping_fee;
   showAvatar(profile.avatar_url);
+  setupCountersRefresh();
+  refreshExtras();
+}
+
+// ---------- Character counters ----------
+function setupCounters() {
+  document.querySelectorAll("[data-count-for]").forEach((counter) => {
+    const input = document.getElementById(counter.dataset.countFor);
+    if (!input) return;
+    const update = () => {
+      const max = Number(input.maxLength);
+      const used = input.value.length;
+      counter.textContent = used + " / " + max;
+      counter.classList.toggle("is-near", used >= max * 0.9);
+    };
+    input.addEventListener("input", update);
+    update();
+  });
+}
+
+// Counters only listen to typing, so after the saved values are filled in they need a nudge.
+function setupCountersRefresh() {
+  document.querySelectorAll("[data-count-for]").forEach((counter) => {
+    const input = document.getElementById(counter.dataset.countFor);
+    if (input) input.dispatchEvent(new Event("input"));
+  });
+}
+
+// ---------- Live preview ("How buyers see you") ----------
+let artistName = "";
+
+function setPreviewLine(id, value, placeholder) {
+  const element = document.getElementById(id);
+  element.textContent = value || placeholder;
+  element.classList.toggle("is-placeholder", !value);
+}
+
+function updatePreview() {
+  artistName = fields.fullName.input.value.trim();
+  setPreviewLine("pv-name", artistName, "Your name");
+  setPreviewLine("pv-specialty", fields.specialty.input.value.trim(), "Your art style");
+  setPreviewLine("pv-location", fields.location.input.value.trim(), "Your location");
+  setPreviewLine("pv-tagline", fields.tagline.input.value.trim(), "Your one-line introduction will show here.");
+
+  const open = commissionInput.checked;
+  const commissionTag = document.getElementById("pv-commission");
+  commissionTag.textContent = open ? "Open for commissions" : "Not taking commissions";
+  commissionTag.classList.toggle("is-open", open);
+  document.getElementById("commission-fields").classList.toggle("is-off", !open);
+
+  const fee = Number(fields.shippingFee.input.value);
+  const shippingTag = document.getElementById("pv-shipping");
+  shippingTag.textContent = !fields.shippingFee.input.value.trim() || fee === 0
+    ? "Free shipping"
+    : "Shipping ₱" + fee.toLocaleString("en-PH", { maximumFractionDigits: 2 });
+}
+
+// ---------- Checklist ----------
+const CHECKLIST = [
+  { label: "Profile photo", done: () => Boolean(chosenPreviewUrl || savedAvatarUrl) },
+  { label: "One-line introduction", done: () => Boolean(fields.tagline.input.value.trim()) },
+  { label: "Art style or medium", done: () => Boolean(fields.specialty.input.value.trim()) },
+  { label: "Location", done: () => Boolean(fields.location.input.value.trim()) },
+  { label: "About me", done: () => Boolean(fields.bio.input.value.trim()) },
+  { label: "Creative journey", done: () => Boolean(fields.journey.input.value.trim()) },
+];
+
+function updateChecklist() {
+  const list = document.getElementById("pp-checklist");
+  const results = CHECKLIST.map((item) => ({ label: item.label, done: item.done() }));
+  const doneCount = results.filter((item) => item.done).length;
+
+  list.replaceChildren(...results.map((item) => {
+    const row = document.createElement("li");
+    if (item.done) row.className = "is-done";
+    const state = document.createElement("span");
+    state.className = "pp-check-state";
+    state.textContent = item.done ? "Done" : "To do";
+    const label = document.createElement("span");
+    label.className = "pp-check-label";
+    label.textContent = item.label;
+    row.append(state, label);
+    return row;
+  }));
+
+  document.getElementById("pp-progress-text").textContent = doneCount + " of " + results.length + " done";
+  document.getElementById("pp-progress-bar").style.width = Math.round((doneCount / results.length) * 100) + "%";
+}
+
+function refreshExtras() {
+  updatePreview();
+  updateChecklist();
 }
 
 async function handleSave(event) {
@@ -113,6 +271,8 @@ async function handleSave(event) {
   const value = (item) => item.input.value.trim();
   const values = {
     avatarFile: fields.avatar.input.files[0],
+    fullName: value(fields.fullName),
+    phone: value(fields.phone),
     tagline: value(fields.tagline),
     specialty: value(fields.specialty),
     yearsActive: value(fields.yearsActive),
@@ -134,6 +294,8 @@ async function handleSave(event) {
   // 1. Validate before uploading anything
   const problems = {
     avatar: validateOptionalImageFile(values.avatarFile),
+    fullName: validateFullName(values.fullName),
+    phone: validateOptionalPhone(values.phone),
     tagline: validateTagline(values.tagline),
     specialty: validateSpecialty(values.specialty),
     yearsActive: validateYearsActive(values.yearsActive),
@@ -160,12 +322,24 @@ async function handleSave(event) {
 
   // 2. Save
   saveButton.disabled = true;
+  cancelButton.disabled = true;
   saveButton.textContent = "Saving...";
 
-  const { error } = await saveMyArtistProfile(values);
+  // Name and contact number are only sent when they changed. The portfolio details are always saved.
+  let error = null;
+  if (values.fullName !== savedName) {
+    ({ error } = await updateMyName(values.fullName));
+    if (!error) { savedName = values.fullName; artistName = savedName; }
+  }
+  if (!error) ({ error } = await saveMyArtistProfile(values));
+  if (!error && values.phone !== savedPhone) {
+    ({ error } = await saveMyContactPhone(values.phone));
+    if (!error) savedPhone = values.phone;
+  }
 
   saveButton.disabled = false;
-  saveButton.textContent = "Save Profile";
+  cancelButton.disabled = false;
+  saveButton.textContent = "Save Changes";
 
   if (error) {
     formMessage.textContent = error;
@@ -173,7 +347,9 @@ async function handleSave(event) {
   }
 
   fields.avatar.input.value = ""; // clear the file chooser
-  formSuccess.textContent = "Your public profile was saved.";
+  if (chosenPreviewUrl) URL.revokeObjectURL(chosenPreviewUrl);
+  chosenPreviewUrl = null;
+  formSuccess.textContent = "Your profile was saved. Your public profile now shows these changes.";
   await loadProfile(); // refresh so the new photo shows
 }
 
@@ -182,10 +358,23 @@ async function init() {
   const profile = await setupPage([ROLES.ARTIST], ROUTES.artistEditProfile);
   if (!profile) return;
 
-  document.getElementById("view-public-link").href =
-    ROUTES.artistProfile + "?id=" + encodeURIComponent(profile.id);
+  // Navigation only: the public profile is display-only, and this page is where it is managed
+  document.getElementById("view-public-link").href = getArtistPublicUrl(profile.id);
+  document.getElementById("account-settings-link").href = ROUTES.profile;
+  cancelButton.addEventListener("click", () => { window.location.href = ROUTES.artistDashboard; });
+
+  savedName = profile.full_name || "";
+  accountEmail = profile.email || "";
+  artistName = savedName;
 
   form.addEventListener("submit", handleSave);
+  form.addEventListener("input", refreshExtras);
+  form.addEventListener("change", refreshExtras);
+  setupAvatarPreview();
+  setupCounters();
+  showAvatar(null); // the default picture shows straight away, until the saved photo is loaded
+  refreshExtras();
+  await loadAccountDetails();
   await loadProfile();
 }
 

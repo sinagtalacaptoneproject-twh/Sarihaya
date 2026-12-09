@@ -174,7 +174,7 @@ async function loadRecommendations(items) {
 
   recommendList.replaceChildren(...picks.map(createDiscoverCard({
     onAddToCart: createQuickAdd(profile),
-    onSavedChange: () => {},
+    onSavedChange: () => { },
   })));
   completeSet.hidden = picks.length === 0;
 }
@@ -186,32 +186,32 @@ async function loadCart() {
   const { items, error } = await getCart();
   if (token !== loadToken) return;
 
-async function handleRemove(item, row, button) {
-  button.disabled = true;
-  $("cart-error").textContent = "";
-  const { error } = await ownChange(() => removeCartItem(item.id));
-  if (error) {
-    button.disabled = false;
-    $("cart-error").textContent = error;
-    return;
+  async function handleRemove(item, row, button) {
+    button.disabled = true;
+    $("cart-error").textContent = "";
+    const { error } = await ownChange(() => removeCartItem(item.id));
+    if (error) {
+      button.disabled = false;
+      $("cart-error").textContent = error;
+      return;
+    }
+
+    items = items.filter((entry) => entry.id !== item.id);
+    row.classList.add("is-leaving");
+    window.setTimeout(() => {
+      row.remove();
+      updateLayout();
+      renderSuggestions();
+    }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 280);
+
+    showToast(item.title + " was removed.", {
+      actionText: "Undo",
+      onAction: async () => {
+        const { error: undoError } = await addToCart({ artworkId: item.artwork_id, quantity: item.quantity, stock: item.stock });
+        if (undoError) showToast(undoError);
+      },
+    });
   }
-
-  items = items.filter((entry) => entry.id !== item.id);
-  row.classList.add("is-leaving");
-  window.setTimeout(() => {
-    row.remove();
-    updateLayout();
-    renderSuggestions();
-  }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 280);
-
-  showToast(item.title + " was removed.", {
-    actionText: "Undo",
-    onAction: async () => {
-      const { error: undoError } = await addToCart({ artworkId: item.artwork_id, quantity: item.quantity, stock: item.stock });
-      if (undoError) showToast(undoError);
-    },
-  });
-}
 
   if (items.length === 0) {
     status.textContent = "";

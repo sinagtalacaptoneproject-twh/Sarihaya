@@ -9,7 +9,7 @@
 // Messaging the artist needs a login; so does sending a commission request.
 // ============================================================
 import { setupPublicPage } from "../components/pageSetup.js";
-import { isSafeImageUrl } from "../components/artworkCard.js";
+import { applyAvatar } from "../components/avatar.js";
 import { createPager } from "../components/pager.js";
 import { createRating } from "../components/rating.js";
 import { createReviewItem } from "../components/reviewParts.js";
@@ -53,6 +53,7 @@ function showHeader(artist, profile) {
   $("artist-name").textContent = name;
   $("crumb-name").textContent = name;
   $("crumb-artists").href = ROUTES.artists;
+  showOwnerBar(artist, profile);
   setText("artist-specialty", artist.specialty ? artist.specialty : "Artist and shop owner");
   setText("artist-location", artist.location ? "Based in " + artist.location : "");
 
@@ -66,12 +67,8 @@ function showHeader(artist, profile) {
 
   $("artist-commission").textContent = artist.open_for_commission ? "Open for commissions" : "Not taking commissions right now";
 
-  if (isSafeImageUrl(artist.avatar_url)) {
-    const avatar = $("artist-avatar");
-    avatar.src = artist.avatar_url;
-    avatar.alt = "Profile photo of " + name;
-    avatar.hidden = false;
-  }
+  // The artist's photo, or the default profile picture when they have not added one
+  applyAvatar($("artist-avatar"), artist.avatar_url, "Profile photo of " + name);
 
   // Message: buyers go to the chat, visitors log in first, artists and admins do not see it
   canContact = !profile || profile.role === ROLES.BUYER;
@@ -94,6 +91,18 @@ function showHeader(artist, profile) {
 
   $("cta-text").textContent = "Message " + name + (artist.open_for_commission ? ", follow the studio or request something made just for you." : " or follow the studio.");
   setupFollow(artist);
+}
+
+// When an artist opens THEIR OWN public page, it shows exactly what visitors see (display only).
+// The only extra is a small bar with a link to Manage Profile, and the buyer-only actions are hidden.
+function showOwnerBar(artist, profile) {
+  const isOwner = Boolean(profile && profile.role === ROLES.ARTIST && profile.id === artist.id);
+  if (!isOwner) return;
+  document.body.classList.add("ap-owner");
+  $("owner-bar").hidden = false;
+  $("owner-manage-link").href = ROUTES.artistEditProfile;
+  $("crumb-artists").href = ROUTES.artistDashboard;
+  $("crumb-artists").textContent = "Dashboard";
 }
 
 // "Follow" is a personal bookmark kept in this browser only (there is no followers table yet).
@@ -226,12 +235,12 @@ function showStories(artist) {
       title: "Work made for you",
       text: artist.open_for_commission
         ? [
-            "Open for custom commissions.",
-            artist.commission_note,
-            artist.commission_starting_price !== null && artist.commission_starting_price !== undefined
-              ? "Starting from " + formatPrice(artist.commission_starting_price) + "." : "",
-            artist.commission_turnaround_days ? "Usually takes about " + artist.commission_turnaround_days + " days." : "",
-          ].filter(Boolean).join(" ")
+          "Open for custom commissions.",
+          artist.commission_note,
+          artist.commission_starting_price !== null && artist.commission_starting_price !== undefined
+            ? "Starting from " + formatPrice(artist.commission_starting_price) + "." : "",
+          artist.commission_turnaround_days ? "Usually takes about " + artist.commission_turnaround_days + " days." : "",
+        ].filter(Boolean).join(" ")
         : "",
     },
   ].filter((story) => story.text && story.text.trim());
@@ -386,8 +395,13 @@ function setupTabs() {
 }
 
 async function init() {
-  // Highlight "Artists" in the menu while viewing a portfolio
-  const profile = await setupPublicPage(ROUTES.artists);
+  const id = new URLSearchParams(window.location.search).get("id");
+
+  // Highlight "Artists" in the menu while viewing a portfolio. An artist may open their OWN page
+  // (highlighted as "Public Profile"); other artists' pages still send artists to their dashboard.
+  const profile = await setupPublicPage(ROUTES.artists, {
+    ownArtistPage: { artistId: id, currentHref: ROUTES.artistProfile },
+  });
 
   $("back-link").href = ROUTES.artists;
   $("story-dialog-close").addEventListener("click", () => dialog.close());
@@ -396,7 +410,6 @@ async function init() {
   const status = $("artist-status");
   const errorMessage = $("artist-error");
 
-  const id = new URLSearchParams(window.location.search).get("id");
   if (!isValidUuid(id)) {
     status.textContent = "";
     errorMessage.textContent = "This artist could not be found.";
