@@ -1,15 +1,17 @@
 // ============================================================
 // Home page (PUBLIC): hero, categories, featured artworks and artists.
 // Anyone can browse; logging in is only needed for actions (cart, messages...).
+// Featured crafts and makers come from the database; the category shortcuts keep their fixed pictures.
 // ============================================================
 import { setupPublicPage } from "../components/pageSetup.js";
-import { createArtworkCard } from "../components/artworkCard.js";
-import { createArtistCard } from "../components/artistCard.js";
-import { getPublishedArtworks, getArtists } from "../services/artworkService.js";
-import { ROUTES } from "../config/constants.js";
+import { isSafeImageUrl } from "../components/artworkCard.js";
+import { getPublishedArtworks, getArtists, getArtworkThumbUrl } from "../services/artworkService.js";
+import { ROUTES, getCategoryLabel } from "../config/constants.js";
+import { formatPrice } from "../utils/formatters.js";
+import { isSaved, toggleSaved } from "../utils/wishlist.js";
 
-const FEATURED_ARTWORKS = 8;
-const FEATURED_ARTISTS = 4;
+const FEATURED_ARTWORKS = 4;
+const FEATURED_MAKERS = 3;
 
 const LANDING_CATEGORIES = [
   { label: "Pottery", category: "pottery", image: "pottery.svg" },
@@ -46,21 +48,10 @@ function showCategories() {
   list.replaceChildren(...items);
 }
 
-const FEATURED_DESCRIPTION =
-  "Every piece tells a story. Inspired by the beauty of Filipino culture and everyday life, each creation is handmade with care by a talented Filipino artist.";
-
-// Order matches your tuned nth-child(1) to (4) CSS rules:
-// 1: Wooden Hat | 2: Filipino Painting | 3: Wooden Bracelet | 4: Wooden Basket
-const FEATURED_ITEMS = [
-  { title: "Woven Hat", categoryLabel: "Weaving & Textile", category: "weaving", artist: "Amelito Tong", image: "woodenhat.svg" },
-  { title: "Filipino Painting", categoryLabel: "Arts & Prints", category: "painting", artist: "Elio Martinez", image: "filipinopainting.svg" },
-  { title: "Wooden Bracelet", categoryLabel: "Jewelry", category: "jewelry", artist: "Aika Ferrer", image: "woodenbracelet.svg" },
-  { title: "Woven Basket", categoryLabel: "Weaving & Textile", category: "weaving", artist: "Crystal Jean Torres", image: "woodenbasket.svg" },
-];
-
-function showFeatured() {
-  const categoryList = document.getElementById("category-list");
-  const categorySection = categoryList.closest("section, .category-section") || categoryList.parentElement;
+// ---------- Featured Crafts (best-selling published artworks) ----------
+async function showFeatured() {
+  const { artworks } = await getPublishedArtworks({ limit: FEATURED_ARTWORKS, sort: "best-selling" });
+  if (artworks.length === 0) return;
 
   const section = document.createElement("section");
   section.className = "section category-section feature-section";
@@ -83,25 +74,32 @@ function showFeatured() {
   const list = document.createElement("ul");
   list.className = "feature-grid";
 
-  FEATURED_ITEMS.forEach(({ title, categoryLabel, category, artist, image }) => {
+  artworks.forEach((artwork) => {
+    const detailUrl = ROUTES.productDetail + "?id=" + encodeURIComponent(artwork.id);
+    const title = artwork.title;
+
     const item = document.createElement("li");
     item.className = "feature-item";
 
     const link = document.createElement("a");
-    link.className = "feature-card";
-    link.href = ROUTES.shop + "?category=" + encodeURIComponent(category);
+    link.className = "feature-card feature-card--photo";
+    link.href = detailUrl;
 
     // Picture area, with the FEATURED badge on the upper left
     const media = document.createElement("div");
     media.className = "feature-card-media";
-    const img = document.createElement("img");
-    img.src = new URL("../../assets/images/Landing Page/" + image, import.meta.url).pathname;
-    img.alt = "";
-    img.loading = "lazy";
+    const imageUrl = getArtworkThumbUrl(artwork);
+    if (isSafeImageUrl(imageUrl)) {
+      const img = document.createElement("img");
+      img.src = imageUrl;
+      img.alt = artwork.alt_text || "";
+      img.loading = "lazy";
+      media.appendChild(img);
+    }
     const badge = document.createElement("span");
     badge.className = "feature-badge";
     badge.textContent = "Featured";
-    media.append(img, badge);
+    media.appendChild(badge);
 
     // Text area under the picture
     const body = document.createElement("div");
@@ -109,7 +107,7 @@ function showFeatured() {
 
     const categoryText = document.createElement("p");
     categoryText.className = "feature-card-category";
-    categoryText.textContent = categoryLabel;
+    categoryText.textContent = getCategoryLabel(artwork.category);
 
     const name = document.createElement("h3");
     name.className = "feature-card-title";
@@ -117,51 +115,44 @@ function showFeatured() {
 
     const by = document.createElement("p");
     by.className = "feature-card-artist";
-    by.textContent = "by " + artist;
+    by.textContent = "by " + (artwork.artist_name || "Unknown artist");
 
-    const description = document.createElement("p");
-    description.className = "feature-card-desc";
-    description.textContent = FEATURED_DESCRIPTION;
+    const price = document.createElement("p");
+    price.className = "feature-card-desc";
+    price.textContent = formatPrice(artwork.price);
 
-    body.append(categoryText, name, by, description);
+    body.append(categoryText, name, by, price);
     link.append(media, body);
 
-    // Heart button: sibling of the link so it stays on top and clickable
+    // Heart button: sibling of the link so it stays on top and clickable. Saved in this browser (same list as Discover).
     const heart = document.createElement("button");
     heart.type = "button";
     heart.className = "feature-heart";
-    heart.setAttribute("aria-label", "Add " + title + " to favorites");
-    heart.setAttribute("aria-pressed", "false");
     const icon = document.createElement("span");
     icon.setAttribute("aria-hidden", "true");
-    icon.textContent = "♡";
     heart.appendChild(icon);
-    heart.addEventListener("click", () => {
-      const on = heart.getAttribute("aria-pressed") !== "true";
+    const paintHeart = (on) => {
       heart.setAttribute("aria-pressed", String(on));
       heart.setAttribute("aria-label", (on ? "Remove " : "Add ") + title + (on ? " from favorites" : " to favorites"));
       icon.textContent = on ? "♥" : "♡";
-    });
+    };
+    paintHeart(isSaved(artwork.id));
+    heart.addEventListener("click", () => paintHeart(toggleSaved(artwork.id)));
 
     item.append(link, heart);
     list.appendChild(item);
   });
 
   section.append(header, list);
-  categorySection.after(section);
+  document.querySelector(".category-section").after(section);
 }
 
-const MAKERS = [
-  { name: "Amelito Tong", role: "Weaver and Shop Owner" },
-  { name: "Aika Ferrer", role: "Weaver and Painter" },
-  { name: "Elio Martinez", role: "Artists and Painter" },
-];
+// ---------- Meet the Makers (most popular artists with published work) ----------
+async function showMakers() {
+  const { artists } = await getArtists({ limit: FEATURED_MAKERS, sort: "popular" });
+  if (artists.length === 0) return;
 
-// "Meet the Makers" band. Added right after the Featured Crafts section.
-function showMakers() {
-  const anchor =
-    document.querySelector(".feature-section") ||
-    document.getElementById("category-list").closest("section, .category-section");
+  const anchor = document.querySelector(".feature-section") || document.querySelector(".category-section");
 
   const section = document.createElement("section");
   section.className = "makers-section";
@@ -181,7 +172,7 @@ function showMakers() {
   const title = document.createElement("h2");
   title.id = "makers-heading";
   title.className = "makers-title";
-  title.textContent = "Every artists has a story.";
+  title.textContent = "Every artist has a story.";
 
   const text = document.createElement("p");
   text.className = "makers-text";
@@ -209,35 +200,49 @@ function showMakers() {
   actions.append(story, catalog);
   intro.append(eyebrow, title, text, actions);
 
-  // Right side: the three artist cards
+  // Right side: one card per artist
   const list = document.createElement("ul");
   list.className = "makers-grid";
 
-  MAKERS.forEach(({ name, role }) => {
+  artists.forEach((artist) => {
+    const displayName = artist.full_name || "Unnamed artist";
+
     const item = document.createElement("li");
 
     const card = document.createElement("a");
-    card.className = "maker-card";
-    card.href = ROUTES.artists;
+    card.className = "maker-card maker-card--photo";
+    card.href = ROUTES.artistProfile + "?id=" + encodeURIComponent(artist.id);
 
     const media = document.createElement("div");
     media.className = "maker-card-media";
-    const img = document.createElement("img");
-    img.src = new URL("../../assets/images/Landing Page/profilepicture.svg", import.meta.url).pathname;
-    img.alt = "";
-    img.loading = "lazy";
-    media.appendChild(img);
+    if (isSafeImageUrl(artist.avatar_url)) {
+      const img = document.createElement("img");
+      img.src = artist.avatar_url;
+      img.alt = "";
+      img.loading = "lazy";
+      media.appendChild(img);
+    } else {
+      // No photo yet: the artist's first letter
+      media.classList.add("maker-card-media--initial");
+      media.textContent = displayName.charAt(0).toUpperCase();
+    }
 
     const body = document.createElement("div");
     body.className = "maker-card-body";
 
     const nameText = document.createElement("h3");
     nameText.className = "maker-card-name";
-    nameText.textContent = name;
+    nameText.textContent = displayName;
 
-    const roleText = document.createElement("p");
-    roleText.className = "maker-card-role";
-    roleText.textContent = role;
+    body.appendChild(nameText);
+
+    const role = artist.specialty || artist.tagline;
+    if (role) {
+      const roleText = document.createElement("p");
+      roleText.className = "maker-card-role";
+      roleText.textContent = role;
+      body.appendChild(roleText);
+    }
 
     const studio = document.createElement("span");
     studio.className = "maker-card-link";
@@ -248,7 +253,7 @@ function showMakers() {
     studioArrow.textContent = "→";
     studio.appendChild(studioArrow);
 
-    body.append(nameText, roleText, studio);
+    body.appendChild(studio);
     card.append(media, body);
     item.appendChild(card);
     list.appendChild(item);
@@ -342,8 +347,9 @@ async function init() {
   }
 
   showCategories();
-  showFeatured();
-  showMakers();
+  // Database-driven sections, placed in order once loaded
+  await showFeatured();
+  await showMakers();
   showCommission();
 }
 
