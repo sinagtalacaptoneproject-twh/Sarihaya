@@ -89,23 +89,90 @@ export async function saveMyUserProfile({ bio, location, phone, interests, avata
   return { error: null };
 }
 
-// Save ONLY the contact phone number (used by the artist's Manage Profile page).
-// The other private details (bio, location, interests, photo) are left exactly as they are.
-// Returns { error }.
-export async function saveMyContactPhone(phone) {
+// ---------- Saved delivery address (filled in at checkout next time) ----------
+// Kept apart from the profile details above so that a problem here never breaks the profile page.
+// Private to the user, like the rest of user_profiles.
+const DELIVERY_COLUMNS = "delivery_name, delivery_phone, delivery_address_line, delivery_city, delivery_province, delivery_postal_code";
+
+// The saved address, or null if there is none. Returns { address, error } where
+// address = { recipientName, contactPhone, addressLine, city, province, postalCode }.
+export async function getMyDeliveryAddress() {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { address: null, error: "You are not logged in." };
+
+  const { data, error } = await supabase
+    .from("user_profiles")
+    .select(DELIVERY_COLUMNS)
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (error) {
+    console.error("Could not load saved address:", error.message);
+    return { address: null, error: "Could not load your saved address." };
+  }
+  if (!data || !data.delivery_address_line) return { address: null, error: null };
+
+  return {
+    address: {
+      recipientName: data.delivery_name || "",
+      contactPhone: data.delivery_phone || "",
+      addressLine: data.delivery_address_line || "",
+      city: data.delivery_city || "",
+      province: data.delivery_province || "",
+      postalCode: data.delivery_postal_code || "",
+    },
+    error: null,
+  };
+}
+
+// Remember this address for the next order. Only the address columns are written, so the rest of the
+// profile (photo, bio...) is not touched. Returns { error }.
+export async function saveMyDeliveryAddress({ recipientName, contactPhone, addressLine, city, province, postalCode }) {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { error: "You are not logged in." };
+
+  const { error } = await supabase.from("user_profiles").upsert(
+    {
+      user_id: user.id,
+      delivery_name: recipientName,
+      delivery_phone: contactPhone,
+      delivery_address_line: addressLine,
+      delivery_city: city,
+      delivery_province: province,
+      delivery_postal_code: postalCode,
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: "user_id" }
+  );
+
+  if (error) {
+    console.error("Could not save address:", error.message);
+    return { error: "Could not save your address for next time." };
+  }
+  return { error: null };
+}
+
+// Forget the saved address. Returns { error }.
+export async function clearMyDeliveryAddress() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "You are not logged in." };
 
   const { error } = await supabase
     .from("user_profiles")
-    .upsert(
-      { user_id: user.id, phone: phone || null, updated_at: new Date().toISOString() },
-      { onConflict: "user_id" }
-    );
+    .update({
+      delivery_name: null,
+      delivery_phone: null,
+      delivery_address_line: null,
+      delivery_city: null,
+      delivery_province: null,
+      delivery_postal_code: null,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("user_id", user.id);
 
   if (error) {
-    console.error("Saving contact number failed:", error.message);
-    return { error: "Could not save your contact number. Please try again." };
+    console.error("Could not remove saved address:", error.message);
+    return { error: "Could not remove your saved address. Please try again." };
   }
   return { error: null };
 }

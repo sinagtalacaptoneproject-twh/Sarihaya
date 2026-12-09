@@ -19,6 +19,15 @@
     updated_at  timestamptz not null default now()
   );
 
+  -- 1b. Saved delivery address, filled in at checkout the next time (also optional and private).
+  alter table public.user_profiles
+    add column if not exists delivery_name         text check (delivery_name is null or char_length(delivery_name) between 2 and 100),
+    add column if not exists delivery_phone        text check (delivery_phone is null or char_length(delivery_phone) between 7 and 30),
+    add column if not exists delivery_address_line text check (delivery_address_line is null or char_length(delivery_address_line) between 5 and 200),
+    add column if not exists delivery_city         text check (delivery_city is null or char_length(delivery_city) between 2 and 100),
+    add column if not exists delivery_province     text check (delivery_province is null or char_length(delivery_province) between 2 and 100),
+    add column if not exists delivery_postal_code  text check (delivery_postal_code is null or delivery_postal_code ~ '^[0-9]{4}$');
+
   -- 2. Row Level Security: each user works ONLY with their own row (even admins cannot read it)
   alter table public.user_profiles enable row level security;
 

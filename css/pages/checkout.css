@@ -61,7 +61,7 @@
 .co-field { min-width: 0; margin: 0; }
 .co-field label { display: block; margin: 0 0 0.3rem; font-size: 0.78rem; font-weight: 700; }
 .co-hint { font-weight: 400; color: var(--co-muted); }
-.co-field input, .co-field textarea {
+.co-field input, .co-field textarea, .co-field select {
   width: 100%;
   min-height: 44px;
   padding: 0.55rem 0.9rem;
@@ -75,9 +75,9 @@
 }
 .co-field textarea { resize: vertical; min-height: 64px; }
 .co-field input::placeholder, .co-field textarea::placeholder { color: #8f8077; }
-.co-field input:hover, .co-field textarea:hover { border-color: var(--co-ink); }
-.co-field input:focus, .co-field textarea:focus { border-color: #dc2626; box-shadow: 0 0 0 4px rgba(242, 182, 30, 0.4); outline: none; }
-.co-field input[aria-invalid="true"] { border-color: var(--color-error); background: #fff6f6; animation: co-shake 0.35s; }
+.co-field input:hover, .co-field textarea:hover, .co-field select:hover { border-color: var(--co-ink); }
+.co-field input:focus, .co-field textarea:focus, .co-field select:focus { border-color: #dc2626; box-shadow: 0 0 0 4px rgba(242, 182, 30, 0.4); outline: none; }
+.co-field input[aria-invalid="true"], .co-field select[aria-invalid="true"] { border-color: var(--color-error); background: #fff6f6; animation: co-shake 0.35s; }
 .co-field .field-error { margin-top: 0.3rem; font-size: 0.8rem; }
 
 /* ---------- Payment ---------- */
@@ -182,6 +182,17 @@
 @keyframes co-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @keyframes co-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes co-spin { to { transform: rotate(360deg); } }
+/* The province dropdown keeps the same look as the text boxes */
+.co-field select { appearance: none; -webkit-appearance: none; padding-right: 2.2rem; cursor: pointer;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%23111827' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 0.9rem center / 12px 8px; }
+.co-field select[aria-invalid="true"] { background-color: #fff6f6; }
+
+/* "Save this address" row */
+.co-save { margin-top: 0.1rem; }
+.co-check { display: flex; align-items: center; gap: 0.6rem; min-height: 44px; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
+.co-check input { width: 22px; height: 22px; flex: none; margin: 0; accent-color: #dc2626; cursor: pointer; }
+.co-link { padding: 0; font: inherit; font-weight: 700; color: #b91c1c; text-decoration: underline; background: none; border: 0; cursor: pointer; }
+
 @keyframes co-shake { 25% { transform: translateX(-4px); } 50% { transform: translateX(4px); } 75% { transform: translateX(-2px); } }
 
 /* ---------- Tablet / phone ---------- */
