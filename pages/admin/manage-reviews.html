@@ -17,14 +17,36 @@
 
     <header id="site-header" class="site-header"></header>
 
+    <!-- Hidden until the login/role check passes -->
     <main id="main" class="container" hidden>
         <h1>Manage Reviews</h1>
-        <p><a href="dashboard.html">Back to Admin Dashboard</a></p>
-        <p class="form-message form-message--success" role="status">This page is not built yet. Planned: list reviews
-            and remove ones that break the rules.</p>
+        <p><a id="back-link" href="dashboard.html">Back to Admin Dashboard</a></p>
+        <p>Remove reviews that break the rules. Removing a review is permanent, and the artwork's rating updates
+            automatically.</p>
+
+        <form id="filter-form" class="filter-bar" role="search">
+            <div class="field">
+                <label for="rating">Rating</label>
+                <select id="rating" name="rating">
+                    <option value="">All ratings</option>
+                    <option value="5">5 stars</option>
+                    <option value="4">4 stars</option>
+                    <option value="3">3 stars</option>
+                    <option value="2">2 stars</option>
+                    <option value="1">1 star</option>
+                </select>
+            </div>
+        </form>
+
+        <p id="list-status" role="status">Loading reviews...</p>
+        <p id="list-error" class="form-message form-message--error" role="alert"></p>
+
+        <ul id="review-list" class="application-list"></ul>
+        <p class="more-row"><button type="button" id="more-button" class="btn btn-secondary" hidden>Show more</button>
+        </p>
     </main>
 
-    <script type="module" src="../../js/pages/adminPlaceholder.js"></script>
+    <script type="module" src="../../js/pages/adminReviews.js"></script>
 </body>
 
 </html>

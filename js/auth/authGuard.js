@@ -39,7 +39,12 @@ export function getSafeNext(raw) {
 export async function getOptionalProfile() {
   const session = await getSession();
   if (!session) return null;
-  return await getMyProfile();
+  const profile = await getMyProfile();
+  if (profile && profile.suspended) {
+    await logoutUser(); // a suspended account is treated as logged out
+    return null;
+  }
+  return profile;
 }
 
 // Use on pages that require login. Redirects to login (and back afterwards) if there is no session.
@@ -67,6 +72,12 @@ export async function requireRole(allowedRoles) {
   if (!profile) {
     await logoutUser();
     window.location.replace(ROUTES.login + "?reason=no-profile");
+    return null;
+  }
+
+  if (profile.suspended) {
+    await logoutUser();
+    window.location.replace(ROUTES.login + "?reason=suspended");
     return null;
   }
 

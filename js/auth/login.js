@@ -23,6 +23,9 @@ const googleButton = document.getElementById("google-button");
 const NO_PROFILE_MESSAGE =
   "Your account has no profile yet. Please contact the Sarihaya administrator.";
 
+const SUSPENDED_MESSAGE =
+  "This account has been suspended. Please contact the Sarihaya administrator.";
+
 // Clear all messages and invalid markers.
 function clearMessages() {
   emailError.textContent = "";
@@ -62,6 +65,11 @@ async function redirectByRole() {
   if (!profile) {
     await logoutUser();
     formMessage.textContent = NO_PROFILE_MESSAGE;
+    return false;
+  }
+  if (profile.suspended) {
+    await logoutUser();
+    formMessage.textContent = SUSPENDED_MESSAGE;
     return false;
   }
   window.location.replace(getDestination(profile.role));
@@ -130,6 +138,8 @@ async function init() {
   }
   if (reason === "no-profile") {
     formMessage.textContent = NO_PROFILE_MESSAGE;
+  } else if (reason === "suspended") {
+    formMessage.textContent = SUSPENDED_MESSAGE;
   } else if (reason === "password-reset") {
     formSuccess.textContent = "Your password was updated. Please log in with your new password.";
   }

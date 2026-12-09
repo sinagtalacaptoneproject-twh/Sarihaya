@@ -17,14 +17,39 @@
 
     <header id="site-header" class="site-header"></header>
 
+    <!-- Hidden until the login/role check passes -->
     <main id="main" class="container" hidden>
         <h1>Manage Artworks</h1>
-        <p><a href="dashboard.html">Back to Admin Dashboard</a></p>
-        <p class="form-message form-message--success" role="status">This page is not built yet. Planned: list all
-            artworks including drafts, unpublish or remove artworks that break the rules.</p>
+        <p><a id="back-link" href="dashboard.html">Back to Admin Dashboard</a></p>
+        <p>Unpublish artworks that break the rules: they leave the shop and the artist cannot publish them again until
+            you restore them. Removing is permanent, and artworks that were ordered cannot be removed.</p>
+
+        <form id="filter-form" class="filter-bar" role="search">
+            <div class="field">
+                <label for="search">Search by title</label>
+                <input type="search" id="search" name="search" maxlength="100" autocomplete="off" />
+            </div>
+            <div class="field">
+                <label for="status">Status</label>
+                <select id="status" name="status">
+                    <option value="">All statuses</option>
+                    <option value="published">Published</option>
+                    <option value="draft">Draft</option>
+                    <option value="hidden">Hidden by admin</option>
+                </select>
+            </div>
+            <div class="field"><button type="submit" class="btn btn-primary">Search</button></div>
+        </form>
+
+        <p id="list-status" role="status">Loading artworks...</p>
+        <p id="list-error" class="form-message form-message--error" role="alert"></p>
+
+        <ul id="artwork-list" class="application-list"></ul>
+        <p class="more-row"><button type="button" id="more-button" class="btn btn-secondary" hidden>Show more</button>
+        </p>
     </main>
 
-    <script type="module" src="../../js/pages/adminPlaceholder.js"></script>
+    <script type="module" src="../../js/pages/adminArtworks.js"></script>
 </body>
 
 </html>

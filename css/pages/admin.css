@@ -90,3 +90,54 @@
 .application .btn {
     margin: 0.25rem 0.5rem 0.25rem 0;
 }
+
+/* ---------- Filters and labels on the Manage pages ---------- */
+.filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-2);
+    margin: var(--space-3) 0 var(--space-2);
+}
+
+.filter-bar .field {
+    margin-bottom: 0;
+    min-width: 12rem;
+}
+
+.filter-bar .field:first-child {
+    flex: 1 1 14rem;
+}
+
+.badge-status {
+    display: inline-block;
+    padding: 0.15rem 0.7rem;
+    border-radius: var(--radius-pill);
+    font-weight: 700;
+    font-size: 0.85rem;
+    background: var(--color-bg-soft);
+    color: var(--color-navy);
+}
+
+.badge-status--bad {
+    background: var(--color-error-bg);
+    color: var(--color-error);
+}
+
+.badge-status--good {
+    background: var(--color-success-bg);
+    color: var(--color-success);
+}
+
+.admin-details {
+    margin: 0.4rem 0 var(--space-1);
+}
+
+.admin-details summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.review-text {
+    white-space: pre-wrap;
+}
