@@ -1,5 +1,5 @@
 // ============================================================
-// Cart page (buyers and artists): review items, change quantity, remove items, then check out.
+// Cart page (buyers only): review items, change quantity, remove items, then check out.
 // Quantity changes are saved as soon as the person presses − / + (or types a number and leaves the box).
 // "Complete the set" suggests more pieces, first from the artists already in the cart.
 // ============================================================
@@ -312,7 +312,7 @@ async function loadCart() {
 
 async function init() {
   // Admins do not shop: they are redirected to their own page
-  profile = await setupPage([ROLES.BUYER, ROLES.ARTIST]);
+  profile = await setupPage([ROLES.BUYER]);
   if (!profile) return;
 
   $("shop-link").href = ROUTES.shop;

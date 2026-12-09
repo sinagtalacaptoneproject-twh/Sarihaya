@@ -48,6 +48,15 @@ const ICONS = {
     '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>',
 };
 
+// Compare two addresses by their path only, ignoring ".html", "index" and trailing slashes,
+// so /pages/artist/my-artworks (dev server) and /pages/artist/my-artworks.html count as the same page.
+function samePage(a, b) {
+  if (!a || !b) return false;
+  const clean = (address) =>
+    new URL(address, window.location.origin).pathname.replace(/\/index\.html$/, "/").replace(/\.html$/, "").replace(/\/+$/, "");
+  return clean(a) === clean(b);
+}
+
 // profile: the logged-in user's profile, or null for a visitor.
 // currentHref: which menu link to mark as the current page (defaults to the page's own address).
 // options.hideAccount: leave out the account icon (used on the Log in / Create account pages,
@@ -107,7 +116,7 @@ export function renderSiteHeader(profile, currentHref = window.location.pathname
   links.forEach((link) => {
     const item = el("li");
     const anchor = el("a", { href: link.href }, link.label);
-    if (link.href === currentHref) anchor.setAttribute("aria-current", "page");
+    if (samePage(link.href, currentHref)) anchor.setAttribute("aria-current", "page");
     if (link.kind) anchors[link.kind] = anchor;
     item.appendChild(anchor);
     list.appendChild(item);

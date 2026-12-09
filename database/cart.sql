@@ -18,7 +18,7 @@ create index if not exists cart_items_user_idx on public.cart_items (user_id);
 
 -- 2. Helper: may the logged-in user put this artwork (in this quantity) in a cart?
 --    Yes only if: the artwork is published, enough is in stock, it is NOT their own artwork,
---    and they are a buyer or artist (admins do not shop).
+--    and they are a buyer (artists and admins do not shop).
 --    (security definer, so it can check artworks that buyers are not allowed to read directly)
 create or replace function public.can_cart_artwork(p_artwork_id uuid, p_quantity integer)
 returns boolean
@@ -36,7 +36,7 @@ as $$
     )
     and exists (
       select 1 from public.profiles p
-      where p.id = (select auth.uid()) and p.role in ('buyer', 'artist')
+      where p.id = (select auth.uid()) and p.role = 'buyer'
     );
 $$;
 

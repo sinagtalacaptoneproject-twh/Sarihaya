@@ -1,0 +1,301 @@
+/* ============================================================
+   My Artworks (pages/artist/my-artworks.html)
+   Same look as the Artist Dashboard: navy header panel, soft cards, pill badges,
+   gold / ink buttons. Uses the tokens in variable.css. Every colour pair meets WCAG AA.
+   ============================================================ */
+
+/* Vertical spacing between the header, status line and grid (gap can't be overridden by a child's margin) */
+.mya {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+/* ---------- Header panel (same navy panel + abaka pattern as the dashboard) ---------- */
+.mya-head {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: clamp(1.5rem, 4vw, 2.25rem);
+    color: #fff;
+    background: #0f172a;
+    /* same navy as the footer */
+    border-radius: var(--radius);
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.mya-head::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: -45%;
+    right: -4%;
+    width: 340px;
+    height: 340px;
+    background: url("../../assets/images/Artist%20Page/abakaRed.svg") center / contain no-repeat;
+    opacity: 0.35;
+    pointer-events: none;
+}
+
+.mya-head h1 {
+    margin: 0 0 0.3rem;
+    color: #fff;
+}
+
+.mya-head p {
+    margin: 0;
+    max-width: 46ch;
+    color: #cbd5e1;
+}
+
+/* 11:1 on the navy */
+.mya-head .btn {
+    flex: none;
+}
+
+/* ---------- Status lines ---------- */
+.mya-status {
+    margin: 0 0 -0.5rem;
+    color: var(--color-text-muted);
+    font-weight: 500;
+}
+
+/* sits a little closer to the grid it describes */
+.mya-status:empty {
+    display: none;
+}
+
+/* ---------- Grid of artwork cards ---------- */
+.my-artworks-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: var(--space-3);
+}
+
+.my-artworks-list:empty {
+    display: none;
+}
+
+.my-artwork {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.my-artwork:hover,
+.my-artwork:focus-within {
+    border-color: var(--color-ink);
+    box-shadow: var(--shadow);
+}
+
+/* Drafts look quieter so published work stands out */
+.my-artwork--draft {
+    border-style: dashed;
+    border-color: var(--color-border);
+}
+
+.my-artwork--draft .my-artwork-media img {
+    filter: grayscale(0.35);
+    opacity: 0.85;
+}
+
+/* Picture area: fixed shape so every card lines up, no matter the image size */
+.my-artwork-media {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    background: var(--color-gold-soft);
+    overflow: hidden;
+}
+
+.my-artwork-media img,
+.my-artwork-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+}
+
+.my-artwork-noimage {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: var(--space-2);
+    text-align: center;
+    font-weight: 600;
+    color: var(--color-warning);
+    /* 7.9:1 on the soft gold */
+}
+
+/* Status badge sits on the picture (always words, never colour alone) */
+.my-artwork-media .mya-pill {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    box-shadow: 0 1px 4px rgba(17, 24, 39, 0.15);
+}
+
+.my-artwork-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: var(--space-2) var(--space-2) 0;
+}
+
+.my-artwork-title {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 1.1rem;
+    font-weight: 700;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.my-artwork-price {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--color-price);
+}
+
+.my-artwork-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.6rem;
+    margin: 0;
+}
+
+.my-artwork-stock {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+}
+
+/* ---------- Pills ---------- */
+.mya-pill {
+    display: inline-block;
+    padding: 0.2rem 0.8rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    line-height: 1.4;
+    white-space: nowrap;
+    border-radius: var(--radius-pill);
+}
+
+.mya-pill--published {
+    color: var(--color-success);
+    background: var(--color-success-bg);
+}
+
+.mya-pill--draft {
+    color: var(--color-ink);
+    background: #fff;
+    border: 2px solid var(--color-ink);
+    padding: 0.1rem 0.7rem;
+}
+
+.mya-pill--low {
+    color: var(--color-warning);
+    background: var(--color-gold-soft);
+}
+
+.mya-pill--out {
+    color: var(--color-error);
+    background: var(--color-error-bg);
+}
+
+/* ---------- Actions ---------- */
+.my-artwork-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: auto 0 0;
+    padding: var(--space-2);
+}
+
+.my-artwork-actions .btn {
+    min-height: 40px;
+    padding: 0.4rem 1.1rem;
+    font-size: 0.95rem;
+}
+
+.my-artwork-actions .btn-edit {
+    flex: 1 1 100%;
+}
+
+.my-artwork-actions .btn-toggle {
+    flex: 1 1 0;
+}
+
+/* Delete: quiet until needed, clearly red on hover/focus */
+.my-artwork-actions .btn-delete {
+    flex: 1 1 0;
+    color: var(--color-error);
+    border-color: var(--color-error);
+}
+
+.my-artwork-actions .btn-delete:hover:not(:disabled) {
+    color: #fff;
+    background: var(--color-error);
+}
+
+.mya .more-row {
+    margin: 0;
+}
+
+/* ---------- Empty state ---------- */
+.mya-empty {
+    padding: var(--space-4) var(--space-3);
+    text-align: center;
+    background: var(--color-bg-soft);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius);
+}
+
+.mya-empty h2 {
+    margin-bottom: 0.4rem;
+}
+
+.mya-empty p {
+    color: var(--color-text-muted);
+}
+
+.mya-empty .btn {
+    margin-top: var(--space-1);
+}
+
+@media (max-width: 520px) {
+    .my-artworks-list {
+        grid-template-columns: 1fr;
+    }
+
+    .mya-head .btn {
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .my-artwork {
+        transition: none;
+    }
+}

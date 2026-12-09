@@ -39,9 +39,18 @@ function createRequestItem(request) {
     item.appendChild(cancel);
   }
 
-  if (request.status === "accepted") {
+  if (["accepted", "in_progress", "completed"].includes(request.status)) {
+    const updates = document.createElement("a");
+    updates.className = "btn btn-primary";
+    updates.href = ROUTES.commissionUpdates + "?id=" + encodeURIComponent(request.id);
+    updates.textContent = "View progress updates";
+    updates.setAttribute("aria-label", "View progress updates for " + request.title);
+    item.appendChild(updates);
+  }
+
+  if (request.status === "accepted" || request.status === "in_progress") {
     const chat = document.createElement("a");
-    chat.className = "btn btn-primary";
+    chat.className = "btn btn-secondary";
     chat.href = ROUTES.chat + "?artist=" + encodeURIComponent(request.artist_id);
     chat.textContent = "Open the conversation";
     item.appendChild(chat);
