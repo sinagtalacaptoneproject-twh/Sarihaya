@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -10,31 +11,51 @@
   <link rel="stylesheet" href="../../css/components/navbar.css" />
   <link rel="stylesheet" href="../../css/pages/reviews.css" />
 </head>
+
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
 
   <header id="site-header" class="site-header"></header>
 
   <!-- Hidden until the page script has checked who is logged in -->
-  <main id="main" class="container" hidden>
-    <h1>Reviews</h1>
-    <p>What customers say about your artworks. A friendly, honest reply shows buyers that you care.</p>
+  <main id="main" class="container ar" hidden>
+    <section class="ar-head" aria-labelledby="ar-title">
+      <div class="ar-head-text">
+        <h1 id="ar-title" tabindex="-1">Reviews</h1>
+        <p>What customers say about your artworks. A friendly, honest reply shows buyers that you care.</p>
+      </div>
 
-    <div class="field filter-field">
-      <label for="review-filter">Show</label>
-      <select id="review-filter" name="review-filter">
-        <option value="all">All reviews</option>
-        <option value="waiting">Waiting for my reply</option>
-      </select>
+      <dl class="ar-stats" id="ar-stats" aria-label="Review summary">
+        <div class="ar-stat">
+          <dt>Average rating</dt>
+          <dd><span class="ar-stat-num" id="stat-average">-</span><span class="ar-stat-stars" id="stat-stars"
+              aria-hidden="true"></span></dd>
+        </div>
+        <div class="ar-stat">
+          <dt>Total reviews</dt>
+          <dd><span class="ar-stat-num" id="stat-total">-</span></dd>
+        </div>
+        <div class="ar-stat ar-stat--alert" id="stat-waiting-box">
+          <dt>Waiting for your reply</dt>
+          <dd><span class="ar-stat-num" id="stat-waiting">-</span></dd>
+        </div>
+      </dl>
+    </section>
+
+    <div class="ar-tabs" role="group" aria-label="Filter reviews" id="review-filter">
+      <button type="button" class="ar-tab is-active" data-filter="all" aria-pressed="true">All reviews</button>
+      <button type="button" class="ar-tab" data-filter="waiting" aria-pressed="false">Waiting for my reply</button>
+      <button type="button" class="ar-tab" data-filter="replied" aria-pressed="false">Replied</button>
     </div>
 
-    <p id="list-status" role="status">Loading reviews...</p>
+    <p id="list-status" class="ar-status" role="status">Loading reviews...</p>
     <p id="list-error" class="form-message form-message--error" role="alert"></p>
 
-    <ul id="review-list" class="review-list"></ul>
+    <ul id="review-list" class="ar-list"></ul>
     <p class="more-row"><button type="button" id="more-button" class="btn btn-secondary" hidden>Show more</button></p>
   </main>
 
   <script type="module" src="../../js/pages/artistReviews.js"></script>
 </body>
+
 </html>
