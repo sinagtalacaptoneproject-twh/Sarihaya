@@ -46,6 +46,16 @@ function createRequestItem(request) {
     item.appendChild(decline);
   }
 
+  // Accepted commissions get a progress timeline (post updates, move the stage)
+  if (["accepted", "in_progress", "completed"].includes(request.status)) {
+    const updates = document.createElement("a");
+    updates.className = "btn btn-primary";
+    updates.href = ROUTES.commissionUpdates + "?id=" + encodeURIComponent(request.id);
+    updates.textContent = request.status === "completed" ? "View updates" : "Post progress update";
+    updates.setAttribute("aria-label", updates.textContent + " for " + request.title);
+    item.appendChild(updates);
+  }
+
   return item;
 }
 

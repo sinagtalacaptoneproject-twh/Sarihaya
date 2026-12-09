@@ -124,7 +124,7 @@ async function fetchPage({ from, limit }) {
 
 async function init() {
   // Admins do not shop: they are sent to their own page
-  const profile = await setupPage([ROLES.BUYER, ROLES.ARTIST]);
+  const profile = await setupPage([ROLES.BUYER]);
   if (!profile) return;
 
   $("shop-link").href = ROUTES.shop;
