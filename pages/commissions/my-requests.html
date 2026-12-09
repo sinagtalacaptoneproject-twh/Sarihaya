@@ -16,9 +16,12 @@
   <header id="site-header" class="site-header"></header>
 
   <!-- Hidden until the login/role check passes -->
-  <main id="main" class="container" hidden>
-    <h1>My commission requests</h1>
-    <p>Requests you sent to artists. When an artist accepts, you will also get a message in your Messages.</p>
+  <main id="main" hidden>
+    <div class="page-banner"><div class="page-banner__inner">
+      <h1>My commissions</h1>
+      <p>Requests you sent to artists. When an artist accepts, you will also get a message in your Messages.</p>
+    </div></div>
+    <div class="container">
 
     <p id="sent-message" class="form-message form-message--success" role="status"></p>
     <p id="list-status" role="status">Loading your requests...</p>
@@ -27,6 +30,7 @@
     <ul id="request-list" class="request-list"></ul>
 
     <p><a id="artists-link" href="#">Find an artist open for commissions</a></p>
+    </div>
   </main>
 
   <script type="module" src="../../js/pages/myCommissions.js"></script>

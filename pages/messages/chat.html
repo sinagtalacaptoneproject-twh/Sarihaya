@@ -15,34 +15,60 @@
 
   <header id="site-header" class="site-header"></header>
 
-  <!-- Hidden until the login/role check passes -->
-  <main id="main" class="container" hidden>
-    <p><a id="back-link" href="#">Back to Messages</a></p>
+  <!-- Hidden until the login/role check passes. inbox.html and chat.html are the same page. -->
+  <main id="main" hidden>
+    <div class="page-banner"><div class="page-banner__inner">
+      <h1>Messages</h1>
+      <p>Chat with artists about orders, custom pieces and delivery.</p>
+    </div></div>
 
-    <img id="chat-avatar" class="chat-avatar" alt="" hidden />
-    <h1 id="chat-title">Conversation</h1>
+    <div class="container">
+      <p id="inbox-status" class="visually-hidden" role="status">Loading your messages...</p>
+      <p id="inbox-error" class="form-message form-message--error" role="alert"></p>
 
-    <p id="chat-status" role="status">Loading conversation...</p>
-    <p id="chat-error" class="form-message form-message--error" role="alert"></p>
+      <div id="msg-layout" class="msg-layout">
+        <aside class="msg-side" aria-labelledby="side-title">
+          <h2 id="side-title">Conversations</h2>
+          <ul id="conversation-list" class="conversation-list"></ul>
+          <p id="inbox-hint" class="inbox-hint" hidden></p>
+        </aside>
 
-    <section id="chat-area" hidden>
-      <ul id="message-list" class="message-list" role="log" aria-label="Messages" aria-live="polite"></ul>
-      <p id="no-messages" hidden>No messages yet. Say hello!</p>
+        <section class="chat-card" aria-label="Conversation">
+          <div id="chat-empty" class="chat-empty">Choose a conversation to start chatting.</div>
 
-      <form id="message-form" novalidate>
-        <div class="field">
-          <label for="message-body">Your message</label>
-          <textarea id="message-body" name="message-body" rows="4" maxlength="2000" aria-describedby="message-error"></textarea>
-          <p id="message-error" class="field-error" role="alert"></p>
-        </div>
+          <div id="chat-panel" class="chat-panel" hidden>
+            <div class="chat-head">
+              <button type="button" id="back-link" class="btn chat-back">All messages</button>
+              <span id="chat-initial" class="chat-avatar chat-avatar--fallback" aria-hidden="true"></span>
+              <img id="chat-avatar" class="chat-avatar" alt="" hidden />
+              <div class="chat-who">
+                <h2 id="chat-title">Conversation</h2>
+                <p id="chat-sub"></p>
+              </div>
+              <a id="visit-shop" class="btn" href="#" hidden>Visit shop</a>
+            </div>
 
-        <p id="form-message" class="form-message form-message--error" role="alert"></p>
+            <p id="chat-error" class="form-message form-message--error" role="alert"></p>
 
-        <button type="submit" id="send-button" class="btn btn-primary">Send Message</button>
-      </form>
-    </section>
+            <ul id="message-list" class="message-list" role="log" aria-label="Messages" aria-live="polite"></ul>
+            <p id="no-messages" class="no-messages" hidden>No messages yet. Say hello!</p>
+
+            <form id="message-form" novalidate>
+              <div class="field">
+                <label for="message-body">Your message</label>
+                <textarea id="message-body" name="message-body" rows="1" maxlength="2000" placeholder="Write a message..." aria-describedby="message-error"></textarea>
+                <p id="message-error" class="field-error" role="alert"></p>
+              </div>
+              <button type="submit" id="send-button" class="btn btn-primary">Send</button>
+              <p id="form-message" class="form-message form-message--error" role="alert"></p>
+            </form>
+            <p class="chat-privacy">Only you and the other person can read this conversation.</p>
+          </div>
+        </section>
+      </div>
+    </div>
   </main>
 
-  <script type="module" src="../../js/pages/chat.js"></script>
+  <script type="module" src="../../js/pages/messages.js"></script>
 </body>
 </html>

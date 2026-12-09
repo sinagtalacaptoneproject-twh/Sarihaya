@@ -17,9 +17,12 @@
   <header id="site-header" class="site-header"></header>
 
   <!-- Hidden until the login/role check passes -->
-  <main id="main" class="container" hidden>
-    <h1 id="page-title">Commission updates</h1>
-    <p id="page-intro">Follow the progress of your accepted commissions here. This is separate from Messages.</p>
+  <main id="main" hidden>
+    <div class="page-banner"><div class="page-banner__inner">
+      <h1 id="page-title">Commission updates</h1>
+      <p id="page-intro">Follow the progress of your accepted commissions here. This is separate from Messages.</p>
+    </div></div>
+    <div class="container">
 
     <p id="page-status" role="status">Loading...</p>
     <p id="page-error" class="form-message form-message--error" role="alert"></p>
@@ -64,6 +67,7 @@
         <button type="submit" id="update-button" class="btn btn-primary">Post update</button>
       </form>
     </section>
+    </div>
   </main>
 
   <script type="module" src="../../js/pages/commissionUpdates.js"></script>
