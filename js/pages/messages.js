@@ -22,6 +22,8 @@ import { validateMessage, isValidUuid } from "../utils/validators.js";
 import { ROLES, ROUTES } from "../config/constants.js";
 
 const POLL_MS = 8000;
+// Phones show a compact chat like a messaging app (time only, no names in every bubble)
+const phoneQuery = window.matchMedia("(max-width: 640px)");
 const PREVIEW_LENGTH = 80;
 const $ = (id) => document.getElementById(id);
 
@@ -178,9 +180,11 @@ function createMessageItem(message) {
   const meta = document.createElement("p");
   meta.className = "message-meta";
   const time = new Date(message.created_at).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
-  if (mine) {
-    // Two ticks once the other person has read it, one tick while it is only sent
-    meta.textContent = time + " · " + (message.read_at ? "Read ✓✓" : "Sent ✓");
+  const ticks = message.read_at ? "Read ✓✓" : "Sent ✓"; // two ticks once the other person has read it
+  if (phoneQuery.matches) {
+    meta.textContent = mine ? time + " " + ticks : time;
+  } else if (mine) {
+    meta.textContent = time + " · " + ticks;
   } else {
     meta.textContent = current.name + " · " + time;
   }
@@ -255,6 +259,7 @@ async function openConversation(chat) {
   chatEmpty.hidden = true;
   chatPanel.hidden = false;
   layout.classList.add("is-chat-open");
+  document.body.classList.add("chat-open"); // phones: full-screen chat with the back arrow on top
   messageList.replaceChildren();
   noMessages.hidden = true;
   if (chat.id) window.history.replaceState(null, "", ROUTES.chat + "?id=" + encodeURIComponent(chat.id));
@@ -269,6 +274,7 @@ function closeChat() {
   chatPanel.hidden = true;
   chatEmpty.hidden = false;
   layout.classList.remove("is-chat-open");
+  document.body.classList.remove("chat-open");
   document.title = "Messages | Sarihaya";
   window.history.replaceState(null, "", ROUTES.inbox);
   renderList(true);
@@ -367,6 +373,9 @@ async function init() {
   renderList(true);
 
   $("back-link").addEventListener("click", closeChat);
+  // The back arrow in the phone header goes back to the list of conversations
+  const phoneBack = document.querySelector(".m-back-btn");
+  if (phoneBack) phoneBack.addEventListener("click", closeChat);
   form.addEventListener("submit", handleSend);
   // Enter sends, Shift+Enter adds a new line
   bodyInput.addEventListener("keydown", (event) => {
