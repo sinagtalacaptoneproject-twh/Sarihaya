@@ -142,11 +142,16 @@ async function handleUpload(event) {
   submitButton.disabled = true;
   submitButton.textContent = "Uploading...";
 
-  const { error } = await createArtwork({
-    ...values,
-    tags: parseTags(values.tagsText),
-    images: picker.getItems(),
-  });
+  const { error } = await createArtwork(
+    {
+      ...values,
+      tags: parseTags(values.tagsText),
+      images: picker.getItems(),
+    },
+    (done, total) => {
+      submitButton.textContent = done < total ? "Uploading picture " + (done + 1) + " of " + total + "..." : "Saving...";
+    }
+  );
 
   if (error) {
     formMessage.textContent = error;

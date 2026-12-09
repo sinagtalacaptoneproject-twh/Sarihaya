@@ -272,14 +272,23 @@ export async function getLowStockArtworks() {
 
 // Check, upload and register images for an artwork. Each item is { file, altText }.
 // For every picture two files are saved: the full picture and a small preview for fast lists.
-// Returns { error }. On failure the files uploaded so far are removed.
+// onProgress (optional) is called as onProgress(doneCount, totalCount) after each picture.
+// Returns { error }. On failure everything this call added (image rows AND files) is removed again,
+// so an artwork that already had pictures never ends up with rows that point to deleted files.
 // startPosition is where the first new image goes in the gallery (0 = cover).
-async function uploadGalleryImages(userId, artworkId, items, startPosition) {
+async function uploadGalleryImages(userId, artworkId, items, startPosition, onProgress) {
   // 1. Check every file and re-save it as a clean WebP/JPEG (removes hidden camera data)
   const prepared = await prepareImagesForUpload(items.map((item) => item.file));
   if (prepared.error) return { error: prepared.error };
 
   const uploadedPaths = [];
+  const registeredIds = [];
+
+  // Undo this call's work: the image rows first, then the files they pointed to.
+  async function rollback() {
+    if (registeredIds.length > 0) await supabase.from("artwork_images").delete().in("id", registeredIds);
+    if (uploadedPaths.length > 0) await supabase.storage.from(BUCKET).remove(uploadedPaths);
+  }
 
   for (let index = 0; index < prepared.files.length; index += 1) {
     const file = prepared.files[index];
@@ -287,7 +296,7 @@ async function uploadGalleryImages(userId, artworkId, items, startPosition) {
     // 2. A small preview of the same picture
     const thumb = await makeThumbnail(file);
     if (thumb.error) {
-      if (uploadedPaths.length > 0) await supabase.storage.from(BUCKET).remove(uploadedPaths);
+      await rollback();
       return { error: thumb.error };
     }
 
@@ -303,26 +312,32 @@ async function uploadGalleryImages(userId, artworkId, items, startPosition) {
 
       if (uploadError) {
         console.error("Image upload failed:", uploadError.message);
-        if (uploadedPaths.length > 0) await supabase.storage.from(BUCKET).remove(uploadedPaths);
+        await rollback();
         return { error: getFriendlyStorageError(uploadError) };
       }
       uploadedPaths.push(filePath);
     }
 
     // 3. Register the image (the database checks both files exist in this artist's folder)
-    const { error: rowError } = await supabase.from("artwork_images").insert({
-      artwork_id: artworkId,
-      path,
-      thumb_path: thumbPath,
-      alt_text: items[index].altText,
-      position: startPosition + index,
-    });
+    const { data: row, error: rowError } = await supabase
+      .from("artwork_images")
+      .insert({
+        artwork_id: artworkId,
+        path,
+        thumb_path: thumbPath,
+        alt_text: items[index].altText,
+        position: startPosition + index,
+      })
+      .select("id")
+      .single();
 
-    if (rowError) {
-      console.error("Saving image failed:", rowError.message);
-      await supabase.storage.from(BUCKET).remove(uploadedPaths);
+    if (rowError || !row) {
+      console.error("Saving image failed:", rowError ? rowError.message : "no row");
+      await rollback();
       return { error: friendlyDbError(rowError, "Could not save the image. Please try again.") };
     }
+    registeredIds.push(row.id);
+    if (onProgress) onProgress(index + 1, prepared.files.length);
   }
   return { error: null };
 }
@@ -330,9 +345,10 @@ async function uploadGalleryImages(userId, artworkId, items, startPosition) {
 // Create an artwork with its images.
 // artwork = { title, description, price, stock, category, tags, materials, dimensions, weightGrams,
 //             status, images: [{ file, altText }] }.   The first image is the cover.
+// onProgress (optional): called as onProgress(donePictures, totalPictures) while pictures upload.
 // The artwork is saved as a draft first, images are added, and only then is it published.
 // Returns { error }.
-export async function createArtwork(artwork) {
+export async function createArtwork(artwork, onProgress) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "You are not logged in." };
 
@@ -361,7 +377,7 @@ export async function createArtwork(artwork) {
   }
 
   // 2. Upload and register the images
-  const upload = await uploadGalleryImages(user.id, created.id, artwork.images, 0);
+  const upload = await uploadGalleryImages(user.id, created.id, artwork.images, 0, onProgress);
   if (upload.error) {
     await supabase.from("artworks").delete().eq("id", created.id); // do not leave an empty draft behind
     return { error: upload.error };
@@ -379,11 +395,11 @@ export async function createArtwork(artwork) {
 }
 
 // Add more images to an existing artwork. items = [{ file, altText }]. Returns { error }.
-export async function addArtworkImages(artworkId, items, existingCount) {
+export async function addArtworkImages(artworkId, items, existingCount, onProgress) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "You are not logged in." };
 
-  return uploadGalleryImages(user.id, artworkId, items, existingCount);
+  return uploadGalleryImages(user.id, artworkId, items, existingCount, onProgress);
 }
 
 // Change the description of an image (for screen readers). Returns { error }.
