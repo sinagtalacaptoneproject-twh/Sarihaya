@@ -43,7 +43,8 @@ Status: DONE = built, PARTLY = built in a simpler form, NOT YET = still to build
 | Order | Online payment | NOT YET (see below) |
 | Profile | Customer profile (photo, details) | DONE |
 | Profile | "My purchases" summary on the profile | PARTLY (My Orders page) |
-| Profile | Settings (account, password, notifications, privacy, text size, language) | PARTLY (name, photo, text size; the rest NOT YET) |
+| Profile | Settings (account, password, notifications, privacy, text size, language) | PARTLY (name, photo, text size, privacy, Help Center; notifications and language NOT YET) |
+| Help | Help chatbot (Home page Help button and Profile > Help Center) | DONE (rule-based, answers live in the database; see below) |
 | Profile | Artist dashboard (orders, products, commission requests, rating) | PARTLY (stock alerts, counts, orders, commissions, reviews; a sales chart is NOT YET) |
 
 ## Decisions and limits to remember
@@ -75,3 +76,14 @@ Status: DONE = built, PARTLY = built in a simpler form, NOT YET = still to build
 * Search waits until typing stops, and a slow old answer can never replace a newer one.
 * The database has indexes for the Shop filters and sorts, and a prepared search column.
 * Off-screen cards are not drawn until needed.
+
+## Help chatbot
+* No AI. Every answer is a row in `chatbot_rules` (database/chatbot.sql). The browser matches the typed words
+  against each rule's keywords (js/utils/chatMatcher.js): whole words and phrases, wildcards like `track*`, one typing
+  mistake allowed in longer words, exclude words, and a visitor / buyer / artist audience per rule.
+* Where it appears: a floating Help button on the Home page, and the Help Center row on the Profile page
+  (profile.html#help opens it directly).
+* Topic buttons and follow-up buttons make it usable without typing. Some answers add a live line for the logged in
+  person (order counts, seller application status).
+* Questions it cannot answer are saved without any name in `chatbot_unanswered` for admins to read.
+* Not built: an admin screen for editing answers (use the Supabase Table Editor for now).

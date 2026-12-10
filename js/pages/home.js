@@ -9,6 +9,7 @@ import { createQuickAdd } from "../components/quickAdd.js";
 import { createRating } from "../components/rating.js";
 import { createAvatarImage } from "../components/avatar.js";
 import { getPublishedArtworks, getArtists } from "../services/artworkService.js";
+import { mountChatLauncher } from "../components/chatLauncher.js";
 import { ROUTES } from "../config/constants.js";
 
 const FEATURED_ARTWORKS = 4;
@@ -316,6 +317,9 @@ async function init() {
   document.getElementById("hero-shop").href = ROUTES.shop;
   document.getElementById("hero-artists").href = ROUTES.artists;
   document.getElementById("categories-see-all").href = ROUTES.shop;
+
+  // The floating Help button (the chat itself only loads when someone opens it)
+  mountChatLauncher(profile);
 
   // A friendly greeting for logged-in users
   if (profile) {

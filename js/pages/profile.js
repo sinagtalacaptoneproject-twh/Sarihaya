@@ -336,6 +336,41 @@ function setupDialogs() {
   });
 }
 
+// ---------- Help Center (the help chatbot) ----------
+// The chat code and its rules are loaded the first time someone opens the Help Center.
+// profile.html#help opens it straight away (handy for links from other pages).
+function setupHelpCenter(profile) {
+  const dialog = document.getElementById("help-dialog");
+  const host = document.getElementById("help-chat");
+  let chat = null;
+  let loading = false;
+
+  async function mountChat() {
+    if (chat || loading) return;
+    loading = true;
+    try {
+      const { createChatbot } = await import("../components/chatbot.js");
+      chat = createChatbot({ profile });
+      host.replaceChildren(chat.element);
+      chat.start();
+    } catch (error) {
+      console.error("Could not open the Help Center:", error);
+      host.textContent = "The Help Center can’t open right now. Please try again in a few minutes.";
+    } finally {
+      loading = false;
+    }
+  }
+
+  document.querySelectorAll('[data-open="help-dialog"]').forEach((button) => {
+    button.addEventListener("click", mountChat); // (setupDialogs opens the sheet)
+  });
+
+  if (window.location.hash === "#help" && profile.role !== ROLES.ADMIN) {
+    openDialog(dialog);
+    mountChat();
+  }
+}
+
 // Phone app bar: back button and the small quick-links menu.
 function setupAppBar() {
   document.getElementById("back-button").addEventListener("click", () => {
@@ -534,6 +569,7 @@ async function init() {
   setupTextSize();
   setupLogoutButton("profile-logout");
   setupAddressSheet();
+  setupHelpCenter(profile);
   form.addEventListener("submit", handleSave);
 
   // These can load after the page is already showing

@@ -1,0 +1,1437 @@
+{
+ "topics": [
+  {
+   "id": "t0",
+   "title": "Shopping & payment",
+   "sort_order": 10
+  },
+  {
+   "id": "t1",
+   "title": "Orders & delivery",
+   "sort_order": 20
+  },
+  {
+   "id": "t2",
+   "title": "Commissions",
+   "sort_order": 30
+  },
+  {
+   "id": "t3",
+   "title": "Selling on Sarihaya",
+   "sort_order": 40
+  },
+  {
+   "id": "t4",
+   "title": "My account",
+   "sort_order": 50
+  },
+  {
+   "id": "t5",
+   "title": "About & contact",
+   "sort_order": 60
+  }
+ ],
+ "rules": [
+  {
+   "id": "r0",
+   "topic_id": "t0",
+   "parent_id": null,
+   "title": "How do I find artworks?",
+   "keywords": [
+    "find artworks",
+    "find an artwork",
+    "find art",
+    "search",
+    "browse",
+    "discover",
+    "categories",
+    "category",
+    "looking for",
+    "where can i buy"
+   ],
+   "exclude_words": [],
+   "answer": "Choose Discover in the menu. You can search by name, filter by category and price, show only artists who are open for commissions, and sort by newest, top rated, best selling or price.",
+   "links": [
+    {
+     "label": "Go to Discover",
+     "route": "shop"
+    }
+   ],
+   "action": null,
+   "audiences": [
+    "visitor",
+    "buyer"
+   ],
+   "show_in_menu": true,
+   "show_topics": false,
+   "priority": 0,
+   "sort_order": 10
+  },
+  {
+   "id": "r1",
+   "topic_id": "t0",
+   "parent_id": null,
+   "title": "How do I buy an artwork?",
+   "keywords": [
+    "buy",
+    "purchase",
+    "checkout",
+    "check out",
+    "add to cart",
+    "cart",
+    "place an order",
+    "place order",
+    "how to order",
+    "how do i order",
+    "bumili",
+    "paano bumili",
+    "paano mag order",
+    "paano umorder",
+    "mag order"
+   ],
+   "exclude_words": [],
+   "answer": "Open an artwork and tap Add to cart. Then open your cart and choose Checkout. Add your delivery address, choose how to pay and place your order.\n\nEach artist ships their own items, so you may get a separate order for each artist.",
+   "links": [
+    {
+     "label": "Open my cart",
+     "route": "cart"
+    },
+    {
+     "label": "Browse artworks",
+     "route": "shop"
+    }
+   ],
+   "action": null,
+   "audiences": [
+    "visitor",
+    "buyer"
+   ],
+   "show_in_menu": true,
+   "show_topics": false,
+   "priority": 0,
+   "sort_order": 20
+  },
+  {
+   "id": "r2",
+   "topic_id": "t0",
+   "parent_id": null,
+   "title": "What payment methods can I use?",
+   "keywords": [
+    "pay",
+    "paying",
+    "payment",
+    "payments",
+    "payment method",
+    "payment methods",
+    "bayad",
+    "magbayad",
+    "cod",
+    "cash on delivery",
+    "how to pay"
+   ],
+   "exclude_words": [],
+   "answer": "At checkout you can choose between two ways to pay:\n• Cash on delivery\n• Direct payment to the artist\n\nOnline payment, such as GCash or cards, is not available yet.",
+   "links": [],
+   "action": null,
+   "audiences": [
+    "visitor",
+    "buyer"
+   ],
+   "show_in_menu": true,
+   "show_topics": false,
+   "priority": 0,
+   "sort_order": 30
+  },
+  {
+   "id": "r3",
+   "topic_id": "t0",
+   "parent_id": "r2",
+   "title": "Can I pay with GCash or a card?",
+   "keywords": [
+    "gcash",
+    "maya",
+    "paymaya",
+    "pay with gcash",
+    "pay with a card",
+    "pay by card",
+    "use gcash",
+    "use a card",
+    "card",
+    "cards",
+    "credit card",
+    "credit cards",
+    "debit card",
+    "debit cards",
+    "online payment",
+    "bank transfer",
+    "paypal"
+   ],
+   "exclude_words": [],
+   "answer": "Not yet. Online payment is not available at the moment. For now you can choose cash on delivery or direct payment to the artist at checkout.",
+   "links": [],
+   "action": null,
+   "audiences": [
+    "visitor",
+    "buyer"
+   ],
+   "show_in_menu": false,
+   "show_topics": false,
+   "priority": 0,
+   "sort_order": 40
+  },
+  {
+   "id": "r4",
+   "topic_id": "t0",
+   "parent_id": "r2",
+   "title": "How does direct payment work?",
+   "keywords": [
+    "direct payment",
+    "direct transfer",
+    "pay the artist",
+    "pay artist",
+    "pay directly"
+   ],
+   "exclude_words": [],
+   "answer": "With direct payment, you pay the artist yourself. The artist marks your order as paid after they receive your payment. If you need the artist's payment details, send them a message.",
+   "links": [
+    {
+     "label": "Open Messages",
+     "route": "inbox"
+    }
+   ],
+   "action": null,
+   "audiences": [
+    "visitor",
+    "buyer"
+   ],
+   "show_in_menu": false,
+   "show_topics": false,
+   "priority": 0,
+   "sort_order": 50
+  },
+  {
+   "id": "r5",
+   "topic_id": "t0",
+   "parent_id": "r2",
+   "title": "Why is my order not marked as paid?",
+   "keywords": [
+    "marked as paid",
+    "not marked as paid",
+    "mark as paid",
+    "not paid",
+    "paid status",
+    "already paid",
+    "i paid",
+    "paid"
+   ],
+   "exclude_words": [],
+   "answer": "The artist marks an order as paid after receiving your payment. If you already paid, message the artist so they can update your order.",
+   "links": [
+    {
+     "label": "Open Messages",
+     "route": "inbox"
+    }
+   ],
+   "action": null,
+   "audiences": [
+    "visitor",
+    "buyer"
+   ],
+   "show_in_menu": false,
+   "show_topics": false,
+   "priority": 0,
+   "sort_order": 60
+  },
+  {
+   "id": "r6",
+   "topic_id": "t0",
+   "parent_id": null,
+   "title": "How much is shipping?",
+   "keywords": [
+    "shipping",
+    "shipping fee",
+    "shipping cost",
+    "delivery fee",
+    "delivery charge",
+    "free shipping",
+    "padala",
+    "magkano ang shipping"
+   ],
+   "exclude_words": [],
+   "answer": "Each artist sets one flat shipping fee for each order. If the fee is 0, shipping is free. You can see your total at checkout before you place your order.\n\nIf you buy from more than one artist, each artist ships separately, so each order has its own fee.",
+   "links": [],
+   "action": null,
+   "audiences": [
+    "visitor",
+    "buyer"
+   ],
+   "show_in_menu": true,
+   "show_topics": false,
+   "priority": 0,
+   "sort_order": 70
+  },
+  {
+   "id": "r7",
+   "topic_id": "t1",
+   "parent_id": null,
+   "title": "How do I track my order?",
+   "keywords": [
+    "track*",
+    "where is my order",
+    "order status",
+    "order progress",
+    "my order",
+    "my orders",
+    "my purchases",
+    "nasaan na ang order",
+    "saan na ang order"
+   ],
+   "exclude_words": [],
+   "answer": "Go to Profile, then My Purchases, or open My Orders. Each order shows its progress from Order placed to Delivered. Tap an order to see every step.",
+   "links": [
+    {
+     "label": "Open My Orders",
+     "route": "myOrders"
+    }
+   ],
+   "action": "order_counts",
+   "audiences": [
+    "visitor",
+    "buyer"
+   ],
+   "show_in_menu": true,
+   "show_topics": false,
+   "priority": 0,
+   "sort_order": 80
+  },
+  {
+   "id": "r8",
+   "topic_id": "t1",
+   "parent_id": "r7",
+   "title": "What do the order statuses mean?",
+   "keywords": [
+    "statuses",
+    "status mean",
+    "what does placed mean",
+    "what does confirmed mean",
+    "what does shipped mean",
+    "what does preparing mean",
+    "order steps",
+    "progress steps"
+   ],
+   "exclude_words": [],
+   "answer": "Your order moves through these steps:\n1. Order placed: your order was sent to the artist.\n2. Confirmed: the artist accepted your order.\n3. Preparing: the artist is getting it ready.\n4. Shipped: your order is on its way.\n5. Delivered: you received your order.\n\nAn order can also be Cancelled. That means it will not be delivered.",
+   "links": [],
+   "action": null,
+   "audiences": [
+    "visitor",
+    "buyer"
+   ],
+   "show_in_menu": false,
+   "show_topics": false,
+   "priority": 0,
+   "sort_order": 90
+  },
+  {
+   "id": "r9",
+   "topic_id": "t1",
+   "parent_id": "r7",
+   "title": "How do I confirm that I received my order?",
+   "keywords": [
+    "received my order",
+    "i received",
+    "order arrived",
+    "order received",
+    "it arrived",
+    "i got my order",
+    "confirm received",
+    "dumating na",
+    "natanggap"
+   ],
+   "exclude_words": [],
+   "answer": "Open the order in My Orders and tap I received my order. The order is then marked Delivered, and you can leave a review.",
+   "links": [
+    {
+     "label": "Orders to receive",
+     "route": "myOrders",
+     "query": "tab=to-receive"
+    }
+   ],
+   "action": null,
+   "audiences": [
+    "visitor",
+    "buyer"
+   ],
+   "show_in_menu": false,
+   "show_topics": false,
+   "priority": 0,
+   "sort_order": 100
+  },
+  {
+   "id": "r10",
+   "topic_id": "t1",
+   "parent_id": null,
+   "title": "Can I cancel my order?",
+   "keywords": [
+    "cancel*",
+    "cancel order",
+    "cancel my order",
+    "cancel an order",
+    "kanselahin"
+   ],
+   "exclude_words": [
+    "commission",
+    "commissions",
+    "request",
+    "requests"
+   ],
+   "answer": "You can cancel an order yourself while its status is still Order placed, before the artist confirms it. Open the order in My Orders and tap Cancel order.\n\nIf the artist already confirmed it, please message the artist.",
+   "links": [
+    {
+     "label": "Open My Orders",
+     "route": "myOrders"
+    },
+    {
+     "label": "Open Messages",
+     "route": "inbox"
+    }
+   ],
+   "action": null,
+   "audiences": [
+    "visitor",
+    "buyer"
+   ],
+   "show_in_menu": true,
+   "show_topics": false,
+   "priority": 0,
+   "sort_order": 110
+  },
+  {
+   "id": "r11",
+   "topic_id": "t1",
+   "parent_id": null,
+   "title": "How long will delivery take?",
+   "keywords": [
+    "how long will delivery take",
+    "how long does delivery take",
+    "how long is delivery",
+    "how long does shipping take",
+    "delivery time",
+    "has not arrived",
+    "not arrived",
+    "hasn t arrived",
+    "haven t received",
+    "not received",
+    "still waiting",
+    "when will it arrive",
+    "when will my order arrive",
+    "when will i receive",
+    "ilang araw",
+    "gaano katagal",
+    "delayed",
+    "arrive"
+   ],
+   "exclude_words": [],
+   "answer": "Delivery time depends on the artist and where you live. Handmade pieces can also take time to prepare.\n\nYou can follow your order in My Orders. For an estimate, message the artist.",
+   "links": [
+    {
+     "label": "Open My Orders",
+     "route": "myOrders"
+    },
+    {
+     "label": "Open Messages",
+     "route": "inbox"
+    }
+   ],
+   "action": null,
+   "audiences": [
+    "visitor",
+    "buyer"
+   ],
+   "show_in_menu": true,
+   "show_topics": false,
+   "priority": 0,
+   "sort_order": 120
+  },
+  {
+   "id": "r12",
+   "topic_id": "t1",
+   "parent_id": null,
+   "title": "Returns and damaged items",
+   "keywords": [
+    "return*",
+    "refund*",
+    "exchange",
+    "money back",
+    "damaged",
+    "broken",
+    "wrong item",
+    "not what i ordered",
+    "defective",
+    "replacement",
+    "sira"
+   ],
+   "exclude_words": [],
+   "answer": "Returns and refunds are not handled automatically in the app yet. If your item arrived damaged or is not what you ordered, message the artist as soon as you can and include a photo. Together you can agree on a solution.",
+   "links": [
+    {
+     "label": "Open Messages",
+     "route": "inbox"
+    }
+   ],
+   "action": null,
+   "audiences": [
+    "visitor",
+    "buyer"
+   ],
+   "show_in_menu": true,
+   "show_topics": false,
+   "priority": 0,
+   "sort_order": 130
+  },
+  {
+   "id": "r13",
+   "topic_id": "t1",
+   "parent_id": null,
+   "title": "How do I leave a review?",
+   "keywords": [
+    "review*",
+    "rate",
+    "rating",
+    "ratings",
+    "leave a review",
+    "write a review",
+    "feedback",
+    "stars"
+   ],
+   "exclude_words": [],
+   "answer": "After your order is Delivered, open My Orders and choose To review. Rate the piece with stars and write a short review. Only people who bought the piece can review it.",
+   "links": [
+    {
+     "label": "Orders to review",
+     "route": "myOrders",
+     "query": "tab=to-review"
+    }
+   ],
+   "action": null,
+   "audiences": [
+    "visitor",
+    "buyer"
+   ],
+   "show_in_menu": true,
+   "show_topics": false,
+   "priority": 0,
+   "sort_order": 140
+  },
+  {
+   "id": "r14",
+   "topic_id": "t2",
+   "parent_id": null,
+   "title": "How do I request a commission?",
+   "keywords": [
+    "commission",
+    "commissions",
+    "custom order",
+    "custom artwork",
+    "custom made",
+    "request a commission",
+    "ipagawa",
+    "customize",
+    "made to order",
+    "personalized"
+   ],
+   "exclude_words": [],
+   "answer": "Choose an artist who is open for commissions and start a request from their profile. Describe your idea, add your budget and deadline, and attach reference pictures if you have them.\n\nThe artist will accept or decline, and you will get a message in Messages.",
+   "links": [
+    {
+     "label": "Meet the artists",
+     "route": "artists"
+    }
+   ],
+   "action": null,
+   "audiences": [
+    "visitor",
+    "buyer"
+   ],
+   "show_in_menu": true,
+   "show_topics": false,
+   "priority": 0,
+   "sort_order": 150
+  },
+  {
+   "id": "r15",
+   "topic_id": "t2",
+   "parent_id": null,
+   "title": "How do I check my commission request?",
+   "keywords": [
+    "my commission",
+    "my commissions",
+    "commission status",
+    "commission request",
+    "commission requests",
+    "commission updates",
+    "my request",
+    "my requests",
+    "status of my commission"
+   ],
+   "exclude_words": [],
+   "answer": "Open Profile, then My Commission Requests. Each request shows its status: Waiting for the artist, Accepted, In progress, Completed, Declined or Cancelled.\n\nWhen the artist answers, you also get a message in Messages.",
+   "links": [
+    {
+     "label": "My Commission Requests",
+     "route": "myCommissions"
+    }
+   ],
+   "action": null,
+   "audiences": [
+    "visitor",
+    "buyer"
+   ],
+   "show_in_menu": true,
+   "show_topics": false,
+   "priority": 0,
+   "sort_order": 160
+  },
+  {
+   "id": "r16",
+   "topic_id": "t2",
+   "parent_id": null,
+   "title": "Can I cancel a commission request?",
+   "keywords": [
+    "cancel commission",
+    "cancel my commission",
+    "cancel a commission",
+    "cancel commission request",
+    "cancel my commission request",
+    "cancel a commission request",
+    "cancel my request",
+    "cancel request",
+    "cancel a request"
+   ],
+   "exclude_words": [],
+   "answer": "You can cancel a request while it is still waiting for the artist. Open My Commission Requests and cancel it there. Once the artist has accepted, message the artist instead.",
+   "links": [
+    {
+     "label": "My Commission Requests",
+     "route": "myCommissions"
+    },
+    {
+     "label": "Open Messages",
+     "route": "inbox"
+    }
+   ],
+   "action": null,
+   "audiences": [
+    "visitor",
+    "buyer"
+   ],
+   "show_in_menu": true,
+   "show_topics": false,
+   "priority": 0,
+   "sort_order": 170
+  },
+  {
+   "id": "r17",
+   "topic_id": "t2",
+   "parent_id": null,
+   "title": "How do I answer commission requests?",
+   "keywords": [
+    "commission",
+    "commissions",
+    "commission request",
+    "commission requests",
+    "accept commission",
+    "decline commission",
+    "commission inbox",
+    "answer commission"
+   ],
+   "exclude_words": [],
+   "answer": "Open Commission Requests from your Artist Dashboard. Accept or decline each request and add a short note. The customer is told in Messages.",
+   "links": [
+    {
+     "label": "Open Commission Requests",
+     "route": "artistCommissionInbox"
+    }
+   ],
+   "action": null,
+   "audiences": [
+    "artist"
+   ],
+   "show_in_menu": true,
+   "show_topics": false,
+   "priority": 0,
+   "sort_order": 180
+  },
+  {
+   "id": "r18",
+   "topic_id": "t3",
+   "parent_id": null,
+   "title": "How do I become a seller?",
+   "keywords": [
+    "sell*",
+    "seller",
+    "become a seller",
+    "become an artist",
+    "apply",
+    "apply as an artist",
+    "open a shop",
+    "join as an artist",
+    "artist account",
+    "magbenta"
+   ],
+   "exclude_words": [],
+   "answer": "Go to Profile and choose Become a Seller. Fill in the form, add proof of disability such as a PWD ID or a certificate, and add photos of your work. An administrator will review your application.\n\nOnce it is approved, your account becomes an artist account.",
+   "links": [
+    {
+     "label": "Apply to sell",
+     "route": "sellerApply"
+    }
+   ],
+   "action": null,
+   "audiences": [
+    "visitor",
+    "buyer"
+   ],
+   "show_in_menu": true,
+   "show_topics": false,
+   "priority": 0,
+   "sort_order": 190
+  },
+  {
+   "id": "r19",
+   "topic_id": "t3",
+   "parent_id": "r18",
+   "title": "Who can sell on Sarihaya?",
+   "keywords": [
+    "who can sell",
+    "requirements",
+    "requirement",
+    "eligible",
+    "eligibility",
+    "qualify",
+    "pwd",
+    "pwd id",
+    "disability"
+   ],
+   "exclude_words": [],
+   "answer": "Sarihaya is a home for Filipino artists with disabilities. To apply, you send proof of disability, such as a PWD ID or a certificate. An administrator checks every application.",
+   "links": [],
+   "action": null,
+   "audiences": [
+    "visitor",
+    "buyer"
+   ],
+   "show_in_menu": false,
+   "show_topics": false,
+   "priority": 0,
+   "sort_order": 200
+  },
+  {
+   "id": "r20",
+   "topic_id": "t3",
+   "parent_id": null,
+   "title": "What is the status of my seller application?",
+   "keywords": [
+    "application status",
+    "status of my application",
+    "seller application",
+    "my application",
+    "approval",
+    "approved",
+    "how long does approval take",
+    "how long is approval",
+    "pending application",
+    "rejected",
+    "not approved"
+   ],
+   "exclude_words": [],
+   "answer": "An administrator reviews every seller application. You can also see its status on your Profile page, in the Seller Application row. I cannot tell you how long a review will take.",
+   "links": [
+    {
+     "label": "Open Profile",
+     "route": "profile"
+    }
+   ],
+   "action": "seller_status",
+   "audiences": [
+    "visitor",
+    "buyer"
+   ],
+   "show_in_menu": true,
+   "show_topics": false,
+   "priority": 0,
+   "sort_order": 210
+  },
+  {
+   "id": "r21",
+   "topic_id": "t3",
+   "parent_id": null,
+   "title": "How do I add an artwork?",
+   "keywords": [
+    "add artwork",
+    "add an artwork",
+    "upload artwork",
+    "upload an artwork",
+    "post artwork",
+    "new artwork",
+    "list an item",
+    "upload",
+    "publish artwork",
+    "publish"
+   ],
+   "exclude_words": [],
+   "answer": "Open My Artworks from your Artist Dashboard and choose Add artwork. Fill in the details, price and stock, and add up to 6 pictures. When it is ready, publish it so customers can see it.",
+   "links": [
+    {
+     "label": "Add an artwork",
+     "route": "addArtwork"
+    },
+    {
+     "label": "My Artworks",
+     "route": "myArtworks"
+    }
+   ],
+   "action": null,
+   "audiences": [
+    "artist"
+   ],
+   "show_in_menu": true,
+   "show_topics": false,
+   "priority": 0,
+   "sort_order": 220
+  },
+  {
+   "id": "r22",
+   "topic_id": "t3",
+   "parent_id": null,
+   "title": "How do I handle my orders?",
+   "keywords": [
+    "orders",
+    "incoming orders",
+    "confirm order",
+    "confirm an order",
+    "ship order",
+    "mark as shipped",
+    "mark as paid",
+    "prepare order",
+    "handle orders",
+    "new orders"
+   ],
+   "exclude_words": [],
+   "answer": "Open Orders from your Artist Dashboard. Confirm a new order, then mark it as Preparing and Shipped as you go. When you receive the payment, mark the order as paid.",
+   "links": [
+    {
+     "label": "Open Orders",
+     "route": "artistOrders"
+    }
+   ],
+   "action": null,
+   "audiences": [
+    "artist"
+   ],
+   "show_in_menu": true,
+   "show_topics": false,
+   "priority": 0,
+   "sort_order": 230
+  },
+  {
+   "id": "r23",
+   "topic_id": "t3",
+   "parent_id": null,
+   "title": "How do I get paid?",
+   "keywords": [
+    "get paid",
+    "paid",
+    "payment",
+    "payments",
+    "payout",
+    "earnings",
+    "how customers pay",
+    "how can customers pay",
+    "mark as paid"
+   ],
+   "exclude_words": [],
+   "answer": "Customers pay by cash on delivery or by paying you directly. Online payment is not available yet. When you receive a payment, open the order in Orders and mark it as paid.",
+   "links": [
+    {
+     "label": "Open Orders",
+     "route": "artistOrders"
+    }
+   ],
+   "action": null,
+   "audiences": [
+    "artist"
+   ],
+   "show_in_menu": true,
+   "show_topics": false,
+   "priority": 0,
+   "sort_order": 240
+  },
+  {
+   "id": "r24",
+   "topic_id": "t3",
+   "parent_id": null,
+   "title": "How do I set my shipping fee?",
+   "keywords": [
+    "shipping",
+    "shipping fee",
+    "set shipping",
+    "flat shipping",
+    "free shipping",
+    "delivery fee"
+   ],
+   "exclude_words": [],
+   "answer": "Your shipping fee is part of your public artist profile. It is one flat fee for each order. Enter 0 if you want to offer free shipping.",
+   "links": [
+    {
+     "label": "Edit my artist profile",
+     "route": "artistEditProfile"
+    }
+   ],
+   "action": null,
+   "audiences": [
+    "artist"
+   ],
+   "show_in_menu": true,
+   "show_topics": false,
+   "priority": 0,
+   "sort_order": 250
+  },
+  {
+   "id": "r25",
+   "topic_id": "t3",
+   "parent_id": null,
+   "title": "How do I reply to a review?",
+   "keywords": [
+    "review*",
+    "reply",
+    "reply to review",
+    "rating",
+    "ratings"
+   ],
+   "exclude_words": [],
+   "answer": "Open Reviews from your Artist Dashboard. You can read your reviews and post one public reply to each review.",
+   "links": [
+    {
+     "label": "Open Reviews",
+     "route": "artistReviews"
+    }
+   ],
+   "action": null,
+   "audiences": [
+    "artist"
+   ],
+   "show_in_menu": true,
+   "show_topics": false,
+   "priority": 0,
+   "sort_order": 260
+  },
+  {
+   "id": "r26",
+   "topic_id": "t4",
+   "parent_id": null,
+   "title": "I forgot my password",
+   "keywords": [
+    "password",
+    "forgot password",
+    "forgot my password",
+    "reset password",
+    "change password",
+    "nakalimutan",
+    "nakalimutan ang password",
+    "can t log in",
+    "cant log in",
+    "cannot log in",
+    "unable to log in"
+   ],
+   "exclude_words": [],
+   "answer": "On the log in page, choose Forgot password. Enter your email and we will send you a link to choose a new password.\n\nIf you are already logged in, go to Profile, then Privacy & Security, and tap Change my password.",
+   "links": [
+    {
+     "label": "Reset my password",
+     "route": "forgotPassword"
+    }
+   ],
+   "action": null,
+   "audiences": [
+    "visitor",
+    "buyer",
+    "artist"
+   ],
+   "show_in_menu": true,
+   "show_topics": false,
+   "priority": 0,
+   "sort_order": 270
+  },
+  {
+   "id": "r27",
+   "topic_id": "t4",
+   "parent_id": null,
+   "title": "How do I change my name or photo?",
+   "keywords": [
+    "profile photo",
+    "profile picture",
+    "change my name",
+    "change name",
+    "change photo",
+    "edit profile",
+    "personal information",
+    "update profile",
+    "display name",
+    "public profile",
+    "portfolio"
+   ],
+   "exclude_words": [],
+   "answer": "Go to Profile and open Personal Information. You can change your display name, photo, location, phone number, favorite art styles and about me. Tap Save Changes.\n\nArtists can edit their public portfolio under Public Artist Profile.",
+   "links": [
+    {
+     "label": "Open Profile",
+     "route": "profile"
+    }
+   ],
+   "action": null,
+   "audiences": [
+    "buyer",
+    "artist"
+   ],
+   "show_in_menu": true,
+   "show_topics": false,
+   "priority": 0,
+   "sort_order": 280
+  },
+  {
+   "id": "r28",
+   "topic_id": "t4",
+   "parent_id": null,
+   "title": "How do I save my delivery address?",
+   "keywords": [
+    "address",
+    "delivery address",
+    "shipping address",
+    "saved address",
+    "my address",
+    "my addresses",
+    "change address",
+    "address book",
+    "tirahan"
+   ],
+   "exclude_words": [],
+   "answer": "Go to Profile, then My Addresses. Save your delivery address once, and it will be filled in for you at checkout. Only you can see it.",
+   "links": [
+    {
+     "label": "Open Profile",
+     "route": "profile"
+    }
+   ],
+   "action": null,
+   "audiences": [
+    "buyer"
+   ],
+   "show_in_menu": true,
+   "show_topics": false,
+   "priority": 0,
+   "sort_order": 290
+  },
+  {
+   "id": "r29",
+   "topic_id": "t4",
+   "parent_id": null,
+   "title": "How do I log in?",
+   "keywords": [
+    "log in",
+    "login",
+    "sign in",
+    "logging in",
+    "how do i log in"
+   ],
+   "exclude_words": [],
+   "answer": "Choose Log in at the top of the page, then enter your email and password. If you do not have an account yet, choose Register.\n\nForgot your password? Use the Forgot password link on the log in page.",
+   "links": [
+    {
+     "label": "Log in",
+     "route": "login"
+    },
+    {
+     "label": "Create an account",
+     "route": "register"
+    },
+    {
+     "label": "Reset my password",
+     "route": "forgotPassword"
+    }
+   ],
+   "action": null,
+   "audiences": [
+    "visitor"
+   ],
+   "show_in_menu": true,
+   "show_topics": false,
+   "priority": 0,
+   "sort_order": 300
+  },
+  {
+   "id": "r30",
+   "topic_id": "t4",
+   "parent_id": null,
+   "title": "How do I create an account?",
+   "keywords": [
+    "register",
+    "sign up",
+    "signup",
+    "create account",
+    "create an account",
+    "new account",
+    "make an account",
+    "gumawa ng account",
+    "mag register",
+    "mag sign up"
+   ],
+   "exclude_words": [],
+   "answer": "Choose Register at the top of the page and fill in the form. New accounts start as customer accounts.\n\nIf you want to sell your art, you can apply from your Profile after you register.",
+   "links": [
+    {
+     "label": "Create an account",
+     "route": "register"
+    },
+    {
+     "label": "Log in",
+     "route": "login"
+    }
+   ],
+   "action": null,
+   "audiences": [
+    "visitor"
+   ],
+   "show_in_menu": true,
+   "show_topics": false,
+   "priority": 0,
+   "sort_order": 310
+  },
+  {
+   "id": "r31",
+   "topic_id": "t4",
+   "parent_id": null,
+   "title": "Who can see my information?",
+   "keywords": [
+    "privacy",
+    "private",
+    "who can see",
+    "is my address private",
+    "address private",
+    "personal data",
+    "is my information safe",
+    "data privacy",
+    "safe",
+    "secure",
+    "security",
+    "my data",
+    "is it safe"
+   ],
+   "exclude_words": [],
+   "answer": "Only you can see your about me, location, phone number and favorite art styles. People you message can see your name and profile photo.\n\nYour saved address is private too. An artist sees it only for orders you place with them.",
+   "links": [],
+   "action": null,
+   "audiences": [
+    "visitor",
+    "buyer",
+    "artist"
+   ],
+   "show_in_menu": true,
+   "show_topics": false,
+   "priority": 0,
+   "sort_order": 320
+  },
+  {
+   "id": "r32",
+   "topic_id": "t4",
+   "parent_id": null,
+   "title": "How do I make the text bigger?",
+   "keywords": [
+    "text size",
+    "bigger text",
+    "larger text",
+    "make text bigger",
+    "make the text bigger",
+    "big text",
+    "font size",
+    "small text",
+    "text too small",
+    "too small",
+    "hard to read",
+    "accessibility",
+    "accessible",
+    "zoom",
+    "magnify",
+    "large print"
+   ],
+   "exclude_words": [],
+   "answer": "Go to Profile, then Accessibility Settings, and choose Normal, Large or Extra large text. Your choice is saved on this device.",
+   "links": [
+    {
+     "label": "Open Profile",
+     "route": "profile"
+    }
+   ],
+   "action": null,
+   "audiences": [
+    "visitor",
+    "buyer",
+    "artist"
+   ],
+   "show_in_menu": true,
+   "show_topics": false,
+   "priority": 0,
+   "sort_order": 330
+  },
+  {
+   "id": "r33",
+   "topic_id": "t5",
+   "parent_id": null,
+   "title": "What is Sarihaya?",
+   "keywords": [
+    "what is sarihaya",
+    "about sarihaya",
+    "about us",
+    "our story",
+    "who are you",
+    "who made this",
+    "ano ang sarihaya"
+   ],
+   "exclude_words": [],
+   "answer": "Sarihaya is an online marketplace for handmade crafts and original artworks made by Filipino artists with disabilities. Every purchase supports a Filipino artist.",
+   "links": [
+    {
+     "label": "Read our story",
+     "route": "about"
+    }
+   ],
+   "action": null,
+   "audiences": [
+    "visitor",
+    "buyer",
+    "artist"
+   ],
+   "show_in_menu": true,
+   "show_topics": false,
+   "priority": 0,
+   "sort_order": 340
+  },
+  {
+   "id": "r34",
+   "topic_id": "t5",
+   "parent_id": null,
+   "title": "How do I message an artist?",
+   "keywords": [
+    "message*",
+    "chat",
+    "contact artist",
+    "contact the artist",
+    "contact seller",
+    "contact the seller",
+    "message the seller",
+    "talk to the artist",
+    "talk to artist",
+    "send a message",
+    "inbox",
+    "kausapin"
+   ],
+   "exclude_words": [],
+   "answer": "Open an artist's profile or one of your orders and start a chat. All your chats are in Messages, where new replies show up too.",
+   "links": [
+    {
+     "label": "Open Messages",
+     "route": "inbox"
+    }
+   ],
+   "action": null,
+   "audiences": [
+    "visitor",
+    "buyer",
+    "artist"
+   ],
+   "show_in_menu": true,
+   "show_topics": false,
+   "priority": 0,
+   "sort_order": 350
+  },
+  {
+   "id": "r35",
+   "topic_id": "t5",
+   "parent_id": null,
+   "title": "How can I contact Sarihaya?",
+   "keywords": [
+    "contact",
+    "contact us",
+    "customer service",
+    "customer support",
+    "support",
+    "human",
+    "real person",
+    "staff",
+    "talk to someone",
+    "hotline",
+    "report",
+    "complain*",
+    "help desk"
+   ],
+   "exclude_words": [],
+   "answer": "I can answer common questions about Sarihaya. For a problem with an order or a commission, message the artist in Messages. For anything else, visit our About page.",
+   "links": [
+    {
+     "label": "Open Messages",
+     "route": "inbox"
+    },
+    {
+     "label": "About Sarihaya",
+     "route": "about"
+    }
+   ],
+   "action": null,
+   "audiences": [
+    "visitor",
+    "buyer",
+    "artist"
+   ],
+   "show_in_menu": true,
+   "show_topics": false,
+   "priority": 0,
+   "sort_order": 360
+  },
+  {
+   "id": "r36",
+   "topic_id": null,
+   "parent_id": null,
+   "title": "Hello",
+   "keywords": [
+    "hi",
+    "hello",
+    "hey",
+    "hola",
+    "kumusta",
+    "kamusta",
+    "musta",
+    "good morning",
+    "good afternoon",
+    "good evening",
+    "magandang umaga",
+    "magandang hapon",
+    "magandang gabi"
+   ],
+   "exclude_words": [],
+   "answer": "Hello! I am the Sarihaya help assistant. Choose a topic below or type your question.",
+   "links": [],
+   "action": null,
+   "audiences": [
+    "visitor",
+    "buyer",
+    "artist"
+   ],
+   "show_in_menu": false,
+   "show_topics": true,
+   "priority": -5,
+   "sort_order": 370
+  },
+  {
+   "id": "r37",
+   "topic_id": null,
+   "parent_id": null,
+   "title": "Thank you",
+   "keywords": [
+    "thanks",
+    "thank you",
+    "thank",
+    "salamat",
+    "maraming salamat",
+    "tnx",
+    "ty"
+   ],
+   "exclude_words": [],
+   "answer": "You are welcome! Is there anything else I can help you with?",
+   "links": [],
+   "action": null,
+   "audiences": [
+    "visitor",
+    "buyer",
+    "artist"
+   ],
+   "show_in_menu": false,
+   "show_topics": true,
+   "priority": -5,
+   "sort_order": 380
+  },
+  {
+   "id": "r38",
+   "topic_id": null,
+   "parent_id": null,
+   "title": "Goodbye",
+   "keywords": [
+    "bye",
+    "goodbye",
+    "paalam",
+    "see you",
+    "see ya",
+    "ingat"
+   ],
+   "exclude_words": [],
+   "answer": "Goodbye! Thank you for supporting Filipino artists.",
+   "links": [],
+   "action": null,
+   "audiences": [
+    "visitor",
+    "buyer",
+    "artist"
+   ],
+   "show_in_menu": false,
+   "show_topics": false,
+   "priority": -5,
+   "sort_order": 390
+  },
+  {
+   "id": "r39",
+   "topic_id": null,
+   "parent_id": null,
+   "title": "What can you help with?",
+   "keywords": [
+    "help",
+    "menu",
+    "options",
+    "topics",
+    "what can you do",
+    "tulong",
+    "start over",
+    "main menu"
+   ],
+   "exclude_words": [],
+   "answer": "I can answer questions about shopping, orders, commissions, selling and your account. Choose a topic below or type your question.",
+   "links": [],
+   "action": null,
+   "audiences": [
+    "visitor",
+    "buyer",
+    "artist"
+   ],
+   "show_in_menu": false,
+   "show_topics": true,
+   "priority": -5,
+   "sort_order": 400
+  }
+ ],
+ "messages": [
+  {
+   "key": "welcome",
+   "body": "Hello! I am the Sarihaya help assistant. I give ready-made answers to common questions. Choose a topic below or type your question."
+  },
+  {
+   "key": "topic_intro",
+   "body": "Here is what I can help with about {topic}. Choose a question:"
+  },
+  {
+   "key": "fallback",
+   "body": "Sorry, I do not have an answer for that yet. Try different words, or choose a topic below."
+  },
+  {
+   "key": "login_needed",
+   "body": "Please log in first, then I can look that up for you."
+  }
+ ]
+}
