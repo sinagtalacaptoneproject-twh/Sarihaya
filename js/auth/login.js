@@ -57,13 +57,17 @@ function getDestination(role) {
 // matching page. If there is no profile, sign out and show a message.
 // Returns true if a redirect started.
 async function redirectByRole() {
+  // Show the splash right away so there is no plain white screen while the next page loads
+  window.SarihayaSplash?.show("Logging you in…");
   const profile = await getMyProfile();
 
   if (!profile) {
+    window.SarihayaSplash?.hide();
     await logoutUser();
     formMessage.textContent = NO_PROFILE_MESSAGE;
     return false;
   }
+  window.SarihayaSplash?.rearm(); // the page we are going to shows the splash too
   window.location.replace(getDestination(profile.role));
   return true;
 }
