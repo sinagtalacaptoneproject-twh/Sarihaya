@@ -184,6 +184,7 @@ async function init() {
   picker = setupImagePicker({
     fileInput: fields.images.input,
     listElement: document.getElementById("image-list"),
+    messageElement: document.getElementById("images-error"),
     firstIsCover: true,
   });
 
