@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="../../css/base.css" />
   <link rel="stylesheet" href="../../css/components/forms.css" />
   <link rel="stylesheet" href="../../css/components/navbar.css" />
-  <link rel="stylesheet" href="../../css/pages/artist-commissions.css" />
+  <link rel="stylesheet" href="../../css/pages/commissions.css" />
 </head>
 
 <body>
@@ -18,37 +18,24 @@
   <header id="site-header" class="site-header"></header>
 
   <!-- Hidden until the login/role check passes -->
-  <main id="main" class="container ac" hidden>
-    <section class="ac-head" aria-labelledby="ac-title">
-      <h1 id="ac-title" tabindex="-1">Commission requests</h1>
-      <p>Customers ask you to create custom artworks here. If you accept, the customer is told in their Messages
-        that you are willing to cooperate, and you can talk about the details in the chat.</p>
-      <p class="ac-head-note">You control whether you receive requests with "I am open for commissions" in your
-        <a data-profile-link href="#">profile</a>.
-      </p>
-    </section>
-
-    <div class="ac-tabs" role="group" aria-label="Filter requests" id="request-filter">
-      <button type="button" class="ac-tab is-active" data-filter="all" aria-pressed="true">All <span
-          class="ac-tab-count" data-count="all">0</span></button>
-      <button type="button" class="ac-tab" data-filter="pending" aria-pressed="false">Waiting for you <span
-          class="ac-tab-count" data-count="pending">0</span></button>
-      <button type="button" class="ac-tab" data-filter="active" aria-pressed="false">In progress <span
-          class="ac-tab-count" data-count="active">0</span></button>
-      <button type="button" class="ac-tab" data-filter="completed" aria-pressed="false">Completed <span
-          class="ac-tab-count" data-count="completed">0</span></button>
-      <button type="button" class="ac-tab" data-filter="closed" aria-pressed="false">Declined or cancelled <span
-          class="ac-tab-count" data-count="closed">0</span></button>
+  <main id="main" hidden>
+    <div class="page-banner">
+      <div class="page-banner__inner">
+        <h1>Commission requests</h1>
+        <p>Customers ask you to create custom artworks here. If you accept, the customer is told in their Messages
+          that you are willing to cooperate, and you can talk about the details in the chat.</p>
+      </div>
     </div>
+    <div class="container">
+      <p>You control whether you receive requests with "I am open for commissions" in your
+        <a id="profile-editor-link" href="#">public profile</a>.
+      </p>
 
-    <p id="list-status" class="ac-status" role="status">Loading requests...</p>
-    <p id="list-error" class="form-message form-message--error" role="alert"></p>
+      <p id="list-status" role="status">Loading requests...</p>
+      <p id="list-error" class="form-message form-message--error" role="alert"></p>
+      <p id="answer-success" class="form-message form-message--success" role="status"></p>
 
-    <ul id="request-list" class="ac-list"></ul>
-
-    <div id="empty-state" class="ac-empty" hidden>
-      <h2 id="empty-title">No requests here</h2>
-      <p id="empty-text"></p>
+      <ul id="request-list" class="request-list"></ul>
     </div>
   </main>
 

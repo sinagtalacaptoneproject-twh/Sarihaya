@@ -5,7 +5,7 @@
 //   - logged-in users see: Cart, Messages, Profile, Log Out (plus dashboards for artists/admins)
 // Fills <header id="site-header"> and adds a footer at the end of the page.
 // ============================================================
-import { ROUTES, ROLES, SITE_NAME, getArtistPublicUrl } from "../config/constants.js";
+import { ROUTES, ROLES, SITE_NAME } from "../config/constants.js";
 import { isSafeImageUrl } from "./artworkCard.js";
 import { getMyUserProfile } from "../services/userProfileService.js";
 import { getMyArtistProfile } from "../services/artistProfileService.js";
@@ -73,17 +73,6 @@ function samePage(a, b) {
   const clean = (address) =>
     new URL(address, window.location.origin).pathname.replace(/\/index\.html$/, "/").replace(/\.html$/, "").replace(/\/+$/, "");
   return clean(a) === clean(b);
-}
-
-// Where "Profile" goes. Artists manage their own profile on the Manage Profile page;
-// customers and admins use the account page.
-function profileHref(profile) {
-  return profile && profile.role === ROLES.ARTIST ? ROUTES.artistEditProfile : ROUTES.profile;
-}
-
-// Where "Public Profile" goes: the artist's own public portfolio (display only).
-function publicProfileHref(profile) {
-  return profile && profile.role === ROLES.ARTIST ? getArtistPublicUrl(profile.id) : ROUTES.artists;
 }
 
 // ---------- Profile photo in the header avatars ----------
@@ -154,7 +143,7 @@ function buildMobileChrome(profile, currentHref, options, links) {
     ];
   tabs.push({
     label: signedIn ? "Profile" : "Log in",
-    href: signedIn ? profileHref(profile) : ROUTES.login,
+    href: signedIn ? ROUTES.profile : ROUTES.login,
     icon: ICONS.user,
     ariaLabel: signedIn ? "Profile, signed in as " + displayName : "Log in or create account",
     isAccount: true,
@@ -323,7 +312,7 @@ export function renderSiteHeader(profile, currentHref = window.location.pathname
       { label: "Orders", href: ROUTES.artistOrders, kind: "orders" },
       { label: "Commission Requests", href: ROUTES.artistCommissionInbox, kind: "commissions" },
       { label: "Reviews", href: ROUTES.artistReviews, kind: "reviews" },
-      { label: "Public Profile", href: publicProfileHref(profile) },
+      { label: "Public Profile", href: ROUTES.artistEditProfile },
     ]
     : [
       { label: "Home", href: ROUTES.home },
@@ -419,7 +408,7 @@ export function renderSiteHeader(profile, currentHref = window.location.pathname
     if (profile.role === ROLES.BUYER) {
       accountMenu.appendChild(el("a", { class: "header-menu-link", href: ROUTES.myCommissions }, "My Commissions"));
     }
-    accountMenu.appendChild(el("a", { class: "header-menu-link", href: profileHref(profile) }, "Profile"));
+    accountMenu.appendChild(el("a", { class: "header-menu-link", href: ROUTES.profile }, "Profile"));
     accountMenu.appendChild(el("button", { type: "button", id: "logout-button", class: "btn btn-secondary header-menu-logout" }, "Log Out"));
   } else {
     accountMenu.appendChild(el("a", { class: "btn btn-secondary header-menu-btn", href: ROUTES.login }, "Log in"));
@@ -647,9 +636,9 @@ export function renderSiteFooter(profile = null) {
     const yourAccount = footerColumn("Your account", [
       ["Commission Requests", ROUTES.artistCommissionInbox],
       ["Reviews", ROUTES.artistReviews],
-      ["Public Profile", publicProfileHref(profile)],
+      ["Public Profile", ROUTES.artistEditProfile],
       ["Messages", ROUTES.inbox],
-      ["Profile", profileHref(profile)],
+      ["Profile", ROUTES.profile],
     ]);
     inner.classList.add("footer-inner--artist");
     inner.append(about, yourShop, yourAccount);

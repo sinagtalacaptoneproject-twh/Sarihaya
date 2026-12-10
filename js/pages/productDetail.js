@@ -5,7 +5,6 @@
 // ============================================================
 import { setupPublicPage } from "../components/pageSetup.js";
 import { isSafeImageUrl } from "../components/artworkCard.js";
-import { applyAvatar } from "../components/avatar.js";
 import { createDiscoverCard } from "../components/discoverCard.js";
 import { createQuickAdd } from "../components/quickAdd.js";
 import { showToast } from "../components/toast.js";
@@ -38,7 +37,7 @@ function showGallery(artwork, images) {
     ? images.map((image) => ({ url: getArtworkImageUrl(image.path), alt: image.alt_text }))
     : artwork.image_path ? [{ url: getArtworkImageUrl(artwork.image_path), alt: artwork.alt_text }] : []
   ).filter((picture) => isSafeImageUrl(picture.url))
-    .map((picture) => ({ url: picture.url, alt: picture.alt || artwork.title }));
+   .map((picture) => ({ url: picture.url, alt: picture.alt || artwork.title }));
 
   if (pictures.length === 0) {
     const empty = document.createElement("li");
@@ -253,7 +252,7 @@ function showSpecs(artwork) {
 // ---------- Buying ----------
 
 function setupBuySection(artwork, profile) {
-  if (profile && profile.role !== ROLES.BUYER) return; // admins and artists do not shop
+  if (profile && profile.role === ROLES.ADMIN) return; // admins do not shop
   const section = $("cart-section");
   section.hidden = false;
 
@@ -454,9 +453,13 @@ async function showArtistCard(artwork, profile) {
   if (Number(artist.review_count) > 0) meta.push("★ " + Number(artist.rating_avg).toFixed(1));
   $("artist-card-meta").textContent = meta.join(" · ");
 
-  // The artist's photo, or the default profile picture when they have not added one
-  applyAvatar($("artist-avatar"), artist.avatar_url, "Profile photo of " + name);
-  $("artist-avatar-fallback").hidden = true;
+  if (isSafeImageUrl(artist.avatar_url)) {
+    const avatar = $("artist-avatar");
+    avatar.src = artist.avatar_url;
+    avatar.alt = "Profile photo of " + name;
+    avatar.hidden = false;
+    $("artist-avatar-fallback").hidden = true;
+  }
 
   $("visit-shop").href = ROUTES.artistProfile + "?id=" + encodeURIComponent(artwork.artist_id);
 
@@ -511,9 +514,7 @@ async function showRelated(artwork, profile) {
 
 async function init() {
   // Highlight "Discover" in the menu while viewing an artwork
-  // Artists may open their OWN artworks from their public profile (read only); the owner is checked below.
-  const profile = await setupPublicPage(ROUTES.shop, { artistsMayView: true });
-  const isArtistViewer = Boolean(profile && profile.role === ROLES.ARTIST);
+  const profile = await setupPublicPage(ROUTES.shop);
 
   $("crumb-shop").href = ROUTES.shop;
 
@@ -539,12 +540,6 @@ async function init() {
     return;
   }
 
-  // An artist can only view their own artworks here; someone else's go back to the dashboard
-  if (isArtistViewer && artwork.artist_id !== profile.id) {
-    window.location.replace(ROUTES.artistDashboard);
-    return;
-  }
-
   showHeading(artwork);
   showSpecs(artwork);
   setupBuySection(artwork, profile);
@@ -557,7 +552,7 @@ async function init() {
 
   showReviews(artwork);
   showArtistCard(artwork, profile);
-  if (!isArtistViewer) showRelated(artwork, profile); // related works lead to other artists, so artists skip them
+  showRelated(artwork, profile);
 }
 
 init();

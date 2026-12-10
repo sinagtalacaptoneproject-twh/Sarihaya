@@ -55,7 +55,7 @@ export function createPager({ listElement, statusElement, moreButton, errorEleme
     moreButton.hidden = !result.hasMore;
 
     statusElement.textContent = shown === 0
-      ? (typeof emptyText === "function" ? emptyText() : emptyText)
+      ? emptyText
       : (countText ? countText(shown, result.hasMore) : "Showing " + shown + (result.hasMore ? " so far." : "."));
   }
 
@@ -83,7 +83,7 @@ export function createPager({ listElement, statusElement, moreButton, errorEleme
     nextFrom = shown;
     moreButton.hidden = !result.hasMore;
     statusElement.textContent = shown === 0
-      ? (typeof emptyText === "function" ? emptyText() : emptyText)
+      ? emptyText
       : (countText ? countText(shown, result.hasMore) : "Showing " + shown + (result.hasMore ? " so far." : "."));
   }
 

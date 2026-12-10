@@ -33,7 +33,7 @@ export async function getArtworkReviews({ artworkId, from = 0, limit = 8 }) {
 
 // One page of reviews for all of an artist's artworks, newest first. options: { artistId, onlyUnanswered, from, limit }.
 // Returns { reviews, hasMore, error }.
-export async function getArtistReviews({ artistId, onlyUnanswered = false, onlyAnswered = false, from = 0, limit = 8 }) {
+export async function getArtistReviews({ artistId, onlyUnanswered = false, from = 0, limit = 8 }) {
   let query = supabase
     .from("public_reviews")
     .select(PUBLIC_COLUMNS)
@@ -43,7 +43,6 @@ export async function getArtistReviews({ artistId, onlyUnanswered = false, onlyA
     .range(from, from + limit);
 
   if (onlyUnanswered) query = query.is("artist_reply", null);
-  if (onlyAnswered) query = query.not("artist_reply", "is", null);
 
   const { data, error } = await query;
   if (error) {
@@ -51,26 +50,6 @@ export async function getArtistReviews({ artistId, onlyUnanswered = false, onlyA
     return { reviews: [], hasMore: false, error: "Could not load reviews. Please try again later." };
   }
   return { reviews: data.slice(0, limit), hasMore: data.length > limit, error: null };
-}
-
-// Small pictures for a list of reviewed artworks, as an object: { artworkId: { image_path, thumb_path } }.
-// A missing picture is not an error: the review simply shows without one.
-export async function getReviewedArtworkPictures(artworkIds) {
-  const ids = [...new Set(artworkIds.filter(Boolean))];
-  if (ids.length === 0) return {};
-
-  const { data, error } = await supabase
-    .from("artworks")
-    .select("id, image_path, thumb_path")
-    .in("id", ids);
-
-  if (error) {
-    console.error("Could not load artwork pictures:", error.message);
-    return {};
-  }
-  const pictures = {};
-  data.forEach((row) => { pictures[row.id] = row; });
-  return pictures;
 }
 
 // Average rating and number of reviews across all of an artist's artworks (for the dashboard).

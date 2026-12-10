@@ -99,5 +99,21 @@ check("PH postal: Mindanao 7000+ and others below", val.validatePostalCode("8000
 check("PH street: real address passes, junk fails", val.validateAddressLine("Blk 5 Lot 12 Sampaguita St., Brgy. San Isidro") === "" && ["aaaaaaa", "12345", "Poblacion", "???????"].every((t) => val.validateAddressLine(t) !== ""));
 check("PH city and name: letters only", val.validateCity("Dasmariñas") === "" && val.validateCity("Manila123") !== "" && val.validateRecipientName("Juan dela Cruz Jr.") === "" && val.validateRecipientName("J123") !== "");
 
+// 8. Automatic postal code (PHLPost list) and location lookup
+import { readFileSync } from "node:fs";
+const postal = await import(base + "utils/phPostal.js");
+const zipData = JSON.parse(readFileSync(new URL("../js/data/ph-postal-codes.json", import.meta.url), "utf8"));
+const everyZip = [];
+Object.entries(zipData.provinces).forEach(([province, cities]) => Object.values(cities).forEach((list) => list.forEach(([zip]) => everyZip.push([zip, province]))));
+check("ZIP data: every province has cities", ph.ALL_PROVINCES.every((name) => zipData.provinces[name] && Object.keys(zipData.provinces[name]).length > 0));
+check("ZIP data: 1,600+ places, none rejected by the website's own postal rules", everyZip.length > 1600 && everyZip.every(([zip, province]) => val.validatePostalCode(zip, province) === ""), String(everyZip.length));
+const zipOf = (province, city, street) => { const r = postal.findPostalOptions(zipData, province, city, street); return r ? r.options.map((o) => o.zip).join(",") : null; };
+check("ZIP: big cities", zipOf("Cebu", "Cebu City") === "6000" && zipOf("Davao del Sur", "Davao City") === "8000" && zipOf("Benguet", "Baguio City") === "2600");
+check("ZIP: spelling variants (Sta., ñ, 'City')", zipOf("Laguna", "Sta. Rosa") === "4026" && zipOf("Cavite", "Dasmarinas") === "4114" && zipOf("Laguna", "Calamba City") === zipOf("Laguna", "Calamba"));
+check("ZIP: unknown city gives no answer", zipOf("Cebu", "Narnia") === null && zipOf("Cebu", "") === null);
+check("ZIP: Metro Manila cities with several codes", postal.findPostalOptions(zipData, "Metro Manila", "Quezon City").options.length > 10 && zipOf("Metro Manila", "Taguig", "Bonifacio Global City") === "1635");
+check("ZIP: the barangay picks the code (longest name wins)", zipOf("Metro Manila", "Quezon City", "Blk 3 Brgy. Bagong Silangan") === "1119");
+check("Province from a map service", postal.matchProvince(["Province of Laguna"]) === "Laguna" && postal.matchProvince(["National Capital Region"]) === "Metro Manila" && postal.matchProvince(["Calabarzon", "Cavite"]) === "Cavite" && postal.matchProvince(["Texas"]) === "");
+
 console.log(failures === 0 ? "\nALL TESTS PASSED" : "\n" + failures + " TEST(S) FAILED");
 process.exit(failures === 0 ? 0 : 1);

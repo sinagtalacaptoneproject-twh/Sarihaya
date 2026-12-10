@@ -5,7 +5,6 @@
 // ============================================================
 import { setupPublicPage } from "../components/pageSetup.js";
 import { isSafeImageUrl } from "../components/artworkCard.js";
-import { createAvatarImage } from "../components/avatar.js";
 import { getPublishedArtworks, getArtists, getArtworkThumbUrl } from "../services/artworkService.js";
 import { ROUTES, getCategoryLabel } from "../config/constants.js";
 import { formatPrice } from "../utils/formatters.js";
@@ -216,8 +215,17 @@ async function showMakers() {
 
     const media = document.createElement("div");
     media.className = "maker-card-media";
-    // The artist's photo, or the default profile picture when they have not added one
-    media.appendChild(createAvatarImage(artist.avatar_url, ""));
+    if (isSafeImageUrl(artist.avatar_url)) {
+      const img = document.createElement("img");
+      img.src = artist.avatar_url;
+      img.alt = "";
+      img.loading = "lazy";
+      media.appendChild(img);
+    } else {
+      // No photo yet: the artist's first letter
+      media.classList.add("maker-card-media--initial");
+      media.textContent = displayName.charAt(0).toUpperCase();
+    }
 
     const body = document.createElement("div");
     body.className = "maker-card-body";

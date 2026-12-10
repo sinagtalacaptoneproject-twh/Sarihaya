@@ -8,9 +8,6 @@
 const BASE = new URL("../../", import.meta.url).pathname;
 export const BASE_PATH = BASE; // used to check that "return to" addresses stay inside this site
 
-// Picture shown for anyone (artist or customer) who has not uploaded a profile photo yet.
-export const DEFAULT_AVATAR = BASE + "assets/images/Landing%20Page/profilepicture.svg";
-
 // Brand name shown in the header, footer and page titles. Change it here to rename the site.
 export const SITE_NAME = "Sarihaya";
 
@@ -31,15 +28,15 @@ export const ROUTES = {
   artistOrders: BASE + "pages/artist/orders.html",
   artistReviews: BASE + "pages/artist/reviews.html",
   artists: BASE + "pages/artists.html",
-  artistProfile: BASE + "pages/artist-profile.html", // PUBLIC portfolio: display only (?id=<artist id>)
-  artistEditProfile: BASE + "pages/artist/profile.html", // MANAGE PROFILE: where an artist edits their own profile
+  artistProfile: BASE + "pages/artist-profile.html", // public portfolio page (?id=<artist id>)
+  artistEditProfile: BASE + "pages/artist/profile.html", // where an artist edits their public profile
   profile: BASE + "pages/profile.html",
   sellerApply: BASE + "pages/seller/apply.html",
   editArtwork: BASE + "pages/artist/edit-artwork.html", // ?id=<artwork id>
   adminApplications: BASE + "pages/admin/applications.html",
   commissionRequest: BASE + "pages/commissions/request.html", // ?artist=<artist id>
   myCommissions: BASE + "pages/commissions/my-requests.html",
-  commissionUpdates: BASE + "pages/commissions/updates.html", // the list; use getCommissionUpdatesUrl(id) for one commission
+  commissionUpdates: BASE + "pages/commissions/updates.html", // ?id=<commission request id>
   artistCommissionInbox: BASE + "pages/artist/commissions.html",
   inbox: BASE + "pages/messages/inbox.html",
   chat: BASE + "pages/messages/chat.html", // ?id=<conversation id> or ?artist=<artist id>
@@ -48,11 +45,6 @@ export const ROUTES = {
   artistDashboard: BASE + "pages/artist/dashboard.html",
   adminDashboard: BASE + "pages/admin/dashboard.html",
 };
-
-// Address of an artist's public portfolio page (display only).
-export function getArtistPublicUrl(artistId) {
-  return ROUTES.artistProfile + "?id=" + encodeURIComponent(artistId);
-}
 
 // The three roles. They must match the "user_role" enum in database/schema.sql.
 export const ROLES = {
@@ -203,9 +195,3 @@ export const JOURNEY_STEPS = [
   { value: "to-receive", label: "To receive" },
   { value: "to-review", label: "To review" },
 ];
-
-// Address of one commission's updates. The id goes in the #hash (not ?id=) because simple dev servers
-// (like "serve") remove ".html" with a redirect that drops everything after "?", which lost the id.
-export function getCommissionUpdatesUrl(requestId) {
-  return ROUTES.commissionUpdates + "#id=" + encodeURIComponent(requestId);
-}

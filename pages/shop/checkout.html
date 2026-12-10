@@ -39,6 +39,15 @@
           <section class="co-card" aria-labelledby="delivery-heading">
             <h2 id="delivery-heading" class="co-card-title">Delivery Address</h2>
 
+            <div class="co-gps">
+              <button type="button" id="use-location" class="btn btn-secondary co-gps-btn">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"></circle><circle cx="12" cy="12" r="8"></circle><line x1="12" y1="1.5" x2="12" y2="4"></line><line x1="12" y1="20" x2="12" y2="22.5"></line><line x1="1.5" y1="12" x2="4" y2="12"></line><line x1="20" y1="12" x2="22.5" y2="12"></line></svg>
+                Use my current location
+              </button>
+              <p id="gps-status" class="co-gps-status" role="status" hidden></p>
+              <p class="co-note">Uses your device&rsquo;s location once to fill in the address. Your location is not saved. Only the coordinates are sent to OpenStreetMap to find the street.</p>
+            </div>
+
             <div class="co-grid">
               <div class="co-field co-span-3">
                 <label for="recipient-name">Full name</label>
@@ -76,6 +85,12 @@
                 <label for="postal-code">Postal code</label>
                 <input type="text" id="postal-code" name="postal-code" autocomplete="postal-code" inputmode="numeric" maxlength="4" placeholder="4 digits" aria-describedby="postal-code-error" />
                 <p id="postal-code-error" class="field-error" role="alert"></p>
+              </div>
+
+              <div class="co-postal-assist co-span-6">
+                <p id="postal-help" class="co-note" role="status" hidden></p>
+                <label for="postal-choice" class="visually-hidden">Choose your area to fill in the postal code</label>
+                <select id="postal-choice" hidden></select>
               </div>
 
               <div class="co-field co-span-6">

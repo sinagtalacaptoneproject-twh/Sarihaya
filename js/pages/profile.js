@@ -5,9 +5,15 @@
 // ============================================================
 import { setupPage } from "../components/pageSetup.js";
 import { isSafeImageUrl } from "../components/artworkCard.js";
-import { applyAvatar } from "../components/avatar.js";
 import { updateMyName } from "../services/profileService.js";
-import { getMyUserProfile, saveMyUserProfile } from "../services/userProfileService.js";
+import {
+  getMyUserProfile,
+  saveMyUserProfile,
+  getMyDeliveryAddress,
+  saveMyDeliveryAddress,
+  clearMyDeliveryAddress,
+} from "../services/userProfileService.js";
+import { fillProvinceOptions, setupAddressAssist } from "../components/addressAssist.js";
 import { getMyLatestApplication } from "../services/sellerApplicationService.js";
 import { getMyOrderCounts } from "../services/orderService.js";
 import { setupLogoutButton } from "../components/logoutbutton.js";
@@ -20,7 +26,15 @@ import {
   validateInterests,
   validateUserBio,
   validateOptionalImageFile,
+  validateRecipientName,
+  validateContactNumber,
+  validateAddressLine,
+  validateCity,
+  validateProvince,
+  validatePostalCode,
+  formatPhPhone,
 } from "../utils/validators.js";
+import { ALL_PROVINCES } from "../config/philippines.js";
 import { TEXT_SIZES, getTextSize, saveTextSize } from "../utils/preferences.js";
 import { ROLES, ROUTES, SITE_NAME, ORDER_TABS } from "../config/constants.js";
 
@@ -54,12 +68,14 @@ function showFieldError(field, message) {
   if (message) field.input.setAttribute("aria-invalid", "true");
 }
 
-// Show the current photo (or the default profile picture) in the sheet AND in the page header.
+// Show the current photo (or the gold silhouette) in the sheet AND in the page header.
 function showAvatar(url) {
   const hasPhoto = isSafeImageUrl(url);
-  [["current-avatar", "no-avatar"], ["hero-avatar", "hero-silhouette"]].forEach(([imageId, silhouetteId]) => {
-    applyAvatar(document.getElementById(imageId), url, "Your profile photo", "Default profile picture");
-    document.getElementById(silhouetteId).style.display = "none"; // the old gold outline is no longer needed
+  [["current-avatar", "no-avatar"], ["hero-avatar", "hero-silhouette"]].forEach(([imageId, emptyId]) => {
+    const image = document.getElementById(imageId);
+    if (hasPhoto) image.src = url;
+    image.hidden = !hasPhoto;
+    document.getElementById(emptyId).style.display = hasPhoto ? "none" : "";
   });
   document.getElementById("remove-avatar-row").hidden = !hasPhoto;
   removeAvatarInput.checked = false;
@@ -154,6 +170,145 @@ async function handleSave(event) {
   await loadDetails(); // refresh so a new photo shows
   closeDialog(document.getElementById("personal-dialog"));
   showToast("Your profile was updated.");
+}
+
+// ---------- My Addresses (the delivery address filled in at checkout) ----------
+const addressForm = document.getElementById("address-form");
+const addrFields = {
+  recipientName: { input: document.getElementById("addr-name"), error: document.getElementById("addr-name-error") },
+  contactPhone: { input: document.getElementById("addr-phone"), error: document.getElementById("addr-phone-error") },
+  addressLine: { input: document.getElementById("addr-line"), error: document.getElementById("addr-line-error") },
+  city: { input: document.getElementById("addr-city"), error: document.getElementById("addr-city-error") },
+  province: { input: document.getElementById("addr-province"), error: document.getElementById("addr-province-error") },
+  postalCode: { input: document.getElementById("addr-postal"), error: document.getElementById("addr-postal-error") },
+};
+const addrMessage = document.getElementById("addr-message");
+const addrSave = document.getElementById("addr-save");
+const addrRemove = document.getElementById("addr-remove");
+
+const addrChecks = {
+  recipientName: () => validateRecipientName(addrFields.recipientName.input.value.trim()),
+  contactPhone: () => validateContactNumber(addrFields.contactPhone.input.value.trim()),
+  addressLine: () => validateAddressLine(addrFields.addressLine.input.value.trim()),
+  city: () => validateCity(addrFields.city.input.value.trim()),
+  province: () => validateProvince(addrFields.province.input.value),
+  postalCode: () => validatePostalCode(addrFields.postalCode.input.value.trim(), addrFields.province.input.value),
+};
+
+function clearAddressErrors() {
+  addrMessage.textContent = "";
+  Object.values(addrFields).forEach(({ input, error }) => {
+    error.textContent = "";
+    input.removeAttribute("aria-invalid");
+  });
+}
+
+function showAddressError(key, message) {
+  addrFields[key].error.textContent = message;
+  if (message) addrFields[key].input.setAttribute("aria-invalid", "true");
+}
+
+// The line under "My Addresses": where it is, or an invitation to add one
+function showAddressSummary(address) {
+  const sub = document.getElementById("address-sub");
+  sub.textContent = address
+    ? [address.city, address.province].filter(Boolean).join(", ") + " (saved)"
+    : "Add your delivery address";
+  addrRemove.hidden = !address;
+}
+
+async function loadAddress(profile) {
+  const [{ address }, { details }] = await Promise.all([getMyDeliveryAddress(), getMyUserProfile()]);
+  addrFields.recipientName.input.value = (address && address.recipientName) || profile.full_name || "";
+  addrFields.contactPhone.input.value = (address && address.contactPhone) || (details && details.phone ? formatPhPhone(details.phone) : "");
+  if (address) {
+    addrFields.addressLine.input.value = address.addressLine;
+    addrFields.city.input.value = address.city;
+    if (ALL_PROVINCES.includes(address.province)) addrFields.province.input.value = address.province;
+    addrFields.postalCode.input.value = address.postalCode;
+  }
+  showAddressSummary(address);
+}
+
+async function handleAddressSave(event) {
+  event.preventDefault();
+  clearAddressErrors();
+
+  let hasProblem = false;
+  Object.keys(addrChecks).forEach((key) => {
+    const message = addrChecks[key]();
+    showAddressError(key, message);
+    if (message) hasProblem = true;
+  });
+  if (hasProblem) return;
+
+  const values = {
+    recipientName: addrFields.recipientName.input.value.trim(),
+    contactPhone: formatPhPhone(addrFields.contactPhone.input.value.trim()),
+    addressLine: addrFields.addressLine.input.value.trim(),
+    city: addrFields.city.input.value.trim(),
+    province: addrFields.province.input.value,
+    postalCode: addrFields.postalCode.input.value.trim(),
+  };
+
+  addrSave.disabled = true;
+  addrSave.textContent = "Saving...";
+  const { error } = await saveMyDeliveryAddress(values);
+  addrSave.disabled = false;
+  addrSave.textContent = "Save Address";
+
+  if (error) {
+    addrMessage.textContent = error;
+    return;
+  }
+  addrFields.contactPhone.input.value = values.contactPhone;
+  showAddressSummary(values);
+  closeDialog(document.getElementById("address-dialog"));
+  showToast("Your address was saved.");
+}
+
+async function handleAddressRemove() {
+  clearAddressErrors();
+  const { error } = await clearMyDeliveryAddress();
+  if (error) {
+    addrMessage.textContent = error;
+    return;
+  }
+  ["addressLine", "city", "postalCode"].forEach((key) => { addrFields[key].input.value = ""; });
+  addrFields.province.input.value = "";
+  showAddressSummary(null);
+  closeDialog(document.getElementById("address-dialog"));
+  showToast("Your saved address was removed.");
+}
+
+function setupAddressSheet() {
+  fillProvinceOptions(addrFields.province.input);
+  setupAddressAssist({
+    fields: addrFields,
+    gpsButton: document.getElementById("addr-use-location"),
+    gpsStatus: document.getElementById("addr-gps-status"),
+    postalHelp: document.getElementById("addr-postal-help"),
+    postalChoice: document.getElementById("addr-postal-choice"),
+    onFilled: clearAddressErrors,
+  });
+  // Tell the person about a problem right when they leave a field (empty fields wait for "Save")
+  Object.keys(addrChecks).forEach((key) => {
+    const { input } = addrFields[key];
+    input.addEventListener(key === "province" ? "change" : "blur", () => {
+      if (key === "contactPhone" && input.value.trim() && !addrChecks.contactPhone()) input.value = formatPhPhone(input.value);
+      if (!input.value.trim()) return;
+      showAddressError(key, "");
+      input.removeAttribute("aria-invalid");
+      showAddressError(key, addrChecks[key]());
+      if (key === "province" && addrFields.postalCode.input.value.trim()) {
+        addrFields.postalCode.error.textContent = "";
+        addrFields.postalCode.input.removeAttribute("aria-invalid");
+        showAddressError("postalCode", addrChecks.postalCode());
+      }
+    });
+  });
+  addressForm.addEventListener("submit", handleAddressSave);
+  addrRemove.addEventListener("click", handleAddressRemove);
 }
 
 // ---------- Sheets (dialogs) ----------
@@ -362,11 +517,13 @@ async function init() {
   setupAvatarPreview();
   setupTextSize();
   setupLogoutButton("profile-logout");
+  setupAddressSheet();
   form.addEventListener("submit", handleSave);
 
   // These can load after the page is already showing
   await Promise.all([
     loadDetails(),
+    loadAddress(profile),
     showSellerRow(profile),
     profile.role === ROLES.ADMIN ? Promise.resolve() : showPurchaseCounts(),
   ]);

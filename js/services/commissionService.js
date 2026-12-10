@@ -163,22 +163,6 @@ export async function respondToCommission(requestId, accept, note) {
   return { conversationId: data, error: null };
 }
 
-// The artist cancels a commission they already accepted (not a completed one). The database also
-// posts the update message in the buyer's Messages. Returns { conversationId, error }.
-export async function cancelCommission(requestId, note) {
-  const { data, error } = await supabase.rpc("cancel_commission", {
-    p_request_id: requestId,
-    p_note: note || null,
-  });
-
-  if (error) {
-    console.error("Could not cancel commission:", error.message);
-    return { conversationId: null, error: "Could not cancel this commission. It may already be completed or cancelled." };
-  }
-  window.dispatchEvent(new Event("commissions-changed"));
-  return { conversationId: data, error: null };
-}
-
 // ---------- Both sides ----------
 
 // Short-lived (5 minute) links to open private reference images. Returns { urls, error }.

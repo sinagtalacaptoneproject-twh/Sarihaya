@@ -34,23 +34,12 @@ export async function setupPage(allowedRoles, currentHref) {
 // Public pages. Returns the user's profile, or null when the visitor is not logged in.
 // The storefront (Home, Discover, Artists, About, artwork pages) is for customers and visitors:
 // artists are sent to their dashboard instead.
-//
-// options.ownArtistPage = { artistId, currentHref }: an artist may open THEIR OWN public portfolio
-// (to see what visitors see). Other artists' pages still send artists to their dashboard.
-// options.artistsMayView: do not redirect artists at all; the page script checks ownership itself
-// (used by the artwork page, where the owner is only known after the artwork has loaded).
-export async function setupPublicPage(currentHref, options = {}) {
+export async function setupPublicPage(currentHref) {
   const profile = await getOptionalProfile();
-  let activeHref = currentHref;
   if (profile && profile.role === ROLES.ARTIST) {
-    const own = options.ownArtistPage;
-    if (own && own.artistId && own.artistId === profile.id) {
-      activeHref = own.currentHref || currentHref;
-    } else if (!options.artistsMayView) {
-      window.location.replace(ROUTES.artistDashboard);
-      return new Promise(() => { }); // never finishes, so the page script stops here while the browser redirects
-    }
+    window.location.replace(ROUTES.artistDashboard);
+    return new Promise(() => { }); // never finishes, so the page script stops here while the browser redirects
   }
-  showPage(profile, activeHref);
+  showPage(profile, currentHref);
   return profile;
 }
