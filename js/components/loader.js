@@ -116,3 +116,37 @@
         if (text) text.innerHTML = 'Still loading… <a href="" style="color:#ffc21a" onclick="location.reload();return false;">Reload</a>';
     }, 10000);
 })();
+
+// ============================================================
+// Page transition (leaving): when a link to another page of this site is clicked, the current
+// page fades out first and then the browser goes to the next page, which fades in (loader.css).
+// ============================================================
+(function () {
+    var DELAY = 220; // ms, same as the fade-out time in loader.css
+    var root = document.documentElement;
+
+    document.addEventListener("click", function (e) {
+        if (e.defaultPrevented || e.button !== 0) return;
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; // new tab / window
+
+        var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+        if (!a || a.target === "_blank" || a.hasAttribute("download")) return;
+        if (a.hasAttribute("data-no-transition")) return;
+
+        var url;
+        try { url = new URL(a.href, location.href); } catch (err) { return; }
+        if (url.origin !== location.origin) return;                       // other website
+        if (url.protocol !== "http:" && url.protocol !== "https:") return; // mailto:, tel:...
+        if (url.pathname === location.pathname && url.search === location.search) return; // same page / #anchor
+        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            DELAY = 150;
+        }
+
+        e.preventDefault();
+        root.classList.add("sh-leaving");
+        window.setTimeout(function () { location.href = url.href; }, DELAY);
+    });
+
+    // Back/forward button: never come back to a page that is still faded out
+    window.addEventListener("pageshow", function () { root.classList.remove("sh-leaving"); });
+})();

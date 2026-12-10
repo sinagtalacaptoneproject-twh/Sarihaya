@@ -119,3 +119,47 @@ html.sh-loading {
     white-space: nowrap;
     border: 0;
 }
+
+/* ============================================================
+   Page transitions: the page fades/slides out when a link is clicked, and the next page
+   fades/slides in. The "leaving" class is added by js/components/loader.js.
+   ============================================================ */
+body {
+    animation: sh-page-enter 0.4s ease-out backwards;
+}
+
+#main:not([hidden]) {
+    animation: sh-main-enter 0.45s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+}
+
+html.sh-leaving body {
+    opacity: 0;
+    transform: translateY(-8px);
+    transition: opacity 0.22s ease-in, transform 0.22s ease-in;
+    pointer-events: none;
+}
+
+@keyframes sh-page-enter {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes sh-main-enter {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+}
+
+/* Reduced-motion setting: keep a gentle fade, drop the movement */
+@media (prefers-reduced-motion: reduce) {
+    #main:not([hidden]) {
+        animation: sh-page-enter 0.3s ease-out backwards;
+    }
+
+    html.sh-leaving body {
+        transform: none;
+        transition: opacity 0.15s ease-in;
+    }
+}
