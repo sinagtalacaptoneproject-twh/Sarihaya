@@ -1,0 +1,217 @@
+/* ============================================================
+   Help chatbot (js/components/chatbot.js and chatLauncher.js)
+   Colors come from css/variable.css. Sizes use rem, so the text size chosen in
+   Profile > Accessibility Settings makes the chat bigger too.
+   ============================================================ */
+
+/* ---------- Chat window (same inside the Home panel and the Profile sheet) ---------- */
+.cb {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  background: var(--color-bg-soft);
+}
+
+.cb-log {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 1rem 1rem 0.6rem;
+}
+
+.cb-loading { margin: 0; color: var(--color-text-muted); }
+
+.cb-row { display: flex; flex-direction: column; gap: 0.5rem; max-width: 92%; }
+.cb-row:focus { outline: none; }
+.cb-row:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 4px; border-radius: 12px; }
+.cb-row--bot { align-items: flex-start; align-self: flex-start; }
+.cb-row--user { align-items: flex-end; align-self: flex-end; }
+
+.cb-bubble {
+  margin: 0;
+  padding: 0.7rem 0.95rem;
+  font-size: 1rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  border-radius: 1.1rem;
+}
+.cb-row--bot .cb-bubble {
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 2px solid var(--color-line);
+  border-bottom-left-radius: 0.35rem;
+}
+.cb-row--user .cb-bubble {
+  color: #fff;
+  background: var(--color-ink);
+  border-bottom-right-radius: 0.35rem;
+}
+.cb-text { margin: 0; white-space: pre-line; }
+.cb-text + .cb-text { margin-top: 0.6rem; }
+
+/* Page links in an answer */
+.cb-links { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.cb-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-size);
+  padding: 0.4rem 1.1rem;
+  font-weight: 700;
+  color: var(--color-ink);
+  text-decoration: none;
+  background: var(--color-accent);
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-pill);
+}
+.cb-link:hover { color: var(--color-ink); background: #ffd04d; }
+
+/* Suggested questions */
+.cb-choices { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.cb-choices-title { flex-basis: 100%; margin: 0.2rem 0 0; font-size: 0.9rem; font-weight: 700; color: var(--color-text-muted); }
+.cb-chip {
+  min-height: var(--tap-size);
+  padding: 0.4rem 1rem;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: left;
+  color: var(--color-navy);
+  cursor: pointer;
+  background: #fff;
+  border: 2px solid var(--color-primary-dark);
+  border-radius: 1.4rem;
+}
+.cb-chip:hover { background: #e3ecff; }
+.cb-chip--quiet { color: var(--color-ink); border-color: var(--color-border); }
+
+/* Typing box */
+.cb-form {
+  flex: none;
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.7rem 1rem 0.4rem;
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-line);
+}
+.cb-input { flex: 1; min-width: 0; border-radius: var(--radius-pill) !important; }
+.cb-send {
+  flex: none;
+  min-height: var(--tap-size);
+  padding: 0.5rem 1.2rem;
+  font: inherit;
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+  background: var(--color-ink);
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-pill);
+}
+.cb-send:hover:not(:disabled) { background: #000; }
+.cb-send:disabled, .cb-input:disabled { opacity: 0.55; cursor: not-allowed; }
+.cb-note {
+  flex: none;
+  margin: 0;
+  padding: 0 1rem calc(0.7rem + env(safe-area-inset-bottom, 0px));
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--color-text-muted);
+  background: var(--color-surface);
+}
+
+/* ---------- Floating Help button and panel (Home page) ---------- */
+.cb-launcher {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 65;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--tap-size);
+  padding: 0.5rem 1.2rem;
+  font: inherit;
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+  background: var(--color-ink);
+  border: 2px solid #fff;
+  border-radius: var(--radius-pill);
+  box-shadow: 0 6px 20px rgba(17, 24, 39, 0.35), 0 0 0 2px var(--color-ink);
+}
+.cb-launcher:hover { background: #000; }
+
+.cb-panel {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 75;
+  display: flex;
+  flex-direction: column;
+  width: min(26rem, calc(100vw - 2rem));
+  height: min(38rem, calc(100vh - 2rem));
+  height: min(38rem, calc(100dvh - 2rem));
+  overflow: hidden;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 2px solid var(--color-ink);
+  border-radius: 1.4rem;
+  box-shadow: 0 14px 44px rgba(17, 24, 39, 0.35);
+}
+.cb-panel:focus { outline: none; }
+.cb-panel[hidden] { display: none; }
+.cb-panel-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 0.7rem 0.6rem 1.1rem;
+  color: #fff;
+  background: var(--color-ink);
+}
+.cb-panel-head h2 { margin: 0; font-size: 1.15rem; letter-spacing: 0.03em; color: #fff; }
+.cb-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap-size);
+  height: var(--tap-size);
+  padding: 0;
+  color: #fff;
+  cursor: pointer;
+  background: transparent;
+  border: 2px solid #fff;
+  border-radius: 50%;
+}
+.cb-close:hover { background: rgba(255, 255, 255, 0.18); }
+.cb-panel-body { flex: 1; min-height: 0; display: flex; flex-direction: column; color: var(--color-text); }
+
+/* On phones the window is a sheet that fills the width and sits above the bottom tab bar */
+@media (max-width: 640px) {
+  .cb-launcher { bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); }
+  .cb-panel {
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: auto;
+    height: min(40rem, 88vh);
+    height: min(40rem, 88dvh);
+    border-width: 2px 0 0;
+    border-radius: 1.4rem 1.4rem 0 0;
+  }
+}
+
+/* ---------- Help Center sheet (Profile page) ---------- */
+.cb-sheet[open] { height: min(92vh, 44rem); height: min(92dvh, 44rem); }
+.cb-host { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
+/* Colors stay readable in high-contrast / forced-color modes */
+@media (forced-colors: active) {
+  .cb-bubble, .cb-chip, .cb-link, .cb-send { border: 2px solid ButtonText; }
+}

@@ -15,7 +15,8 @@ Run these files in the Supabase SQL Editor, in this order. Every file is safe to
 11. orders.sql       (checkout and orders)
 12. reviews.sql      (reviews and ratings)
 13. newsletter.sql (footer email signup)
-14. catalog.sql      (search, speed indexes and the public views: always run this LAST)
+14. chatbot.sql      (help chatbot: topics, answers and keywords; needs schema.sql for admin checks)
+15. catalog.sql      (search, speed indexes and the public views: always run this LAST)
 
 Optional: seed.sql adds three sample artworks. verify_rls.sql checks that users only see their own data.
 
@@ -46,3 +47,17 @@ Optional: seed.sql adds three sample artworks. verify_rls.sql checks that users 
 * Pictures uploaded before small previews existed work as before. New uploads get a preview automatically.
 * Sold counts and ratings are kept up to date by the database. They count from the day you run
   orders.sql and reviews.sql (older deliveries are not counted).
+
+## Help chatbot (rule-based, no AI)
+
+* chatbot.sql creates the chatbot tables and fills them with starting answers. Re-running it never overwrites
+  answers you have edited.
+* To add or change an answer, sign in as an admin and use Supabase Table Editor -> chatbot_rules. The website
+  picks the change up the next time the chat is opened. No code change is needed.
+* Each rule has keywords (see the tips at the top of chatbot.sql), the answer text, up to 3 page links, and who
+  sees it (visitor, buyer, artist). Rules with a parent_id are the follow-up buttons shown after the parent's answer.
+* Questions the bot could not answer are saved (without any name) in chatbot_unanswered. Check them now and then
+  and add answers for the common ones:
+  select message, count(*) from public.chatbot_unanswered group by message order by count(*) desc;
+* Check the seeded answers about returns, delivery time and contacting Sarihaya. They describe what the app does
+  today, so replace them with your real policy and contact details.

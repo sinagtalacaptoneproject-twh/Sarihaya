@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="../css/components/forms.css" />
   <link rel="stylesheet" href="../css/components/navbar.css" />
   <link rel="stylesheet" href="../css/pages/profile.css" />
+  <link rel="stylesheet" href="../css/components/chatbot.css" />
 </head>
 
 <body class="pf-page">
@@ -454,14 +455,16 @@
               </button>
             </li>
             <li data-roles="buyer artist">
-              <div class="pf-row is-soon">
+              <button type="button" class="pf-row" id="help-row" data-open="help-dialog">
                 <span class="pf-chip"><svg width="22" height="22" aria-hidden="true">
                     <use href="#i-help" />
                   </svg></span>
-                <span class="pf-row-text"><span class="pf-row-title">Help Center</span><span class="pf-row-sub">Answers
-                    and ways to reach us</span></span>
-                <span class="pf-pill">Coming soon</span>
-              </div>
+                <span class="pf-row-text"><span class="pf-row-title">Help Center</span><span class="pf-row-sub">Ask our
+                    help assistant</span></span>
+                <svg class="pf-chev" width="22" height="22" aria-hidden="true">
+                  <use href="#i-chev" />
+                </svg>
+              </button>
             </li>
             <li data-roles="buyer artist">
               <a class="pf-row" href="about.html">
@@ -708,6 +711,19 @@
     <div class="pf-sheet-foot">
       <button type="button" class="btn btn-primary btn-block" data-close>Done</button>
     </div>
+  </dialog>
+
+  <!-- ============ Sheet: Help Center (the help chatbot) ============ -->
+  <dialog id="help-dialog" class="pf-sheet cb-sheet" aria-labelledby="help-title">
+    <div class="pf-sheet-head">
+      <h2 id="help-title">Help Center</h2>
+      <button type="button" class="pf-icon-btn" data-close aria-label="Close">
+        <svg width="24" height="24" aria-hidden="true">
+          <use href="#i-close" />
+        </svg>
+      </button>
+    </div>
+    <div id="help-chat" class="cb-host"></div>
   </dialog>
 
   <script type="module" src="../js/pages/profile.js"></script>
