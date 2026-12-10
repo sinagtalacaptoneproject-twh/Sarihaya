@@ -15,7 +15,7 @@
     var KEY = "sarihaya-splash-seen";
     var root = document.documentElement;
     var logoUrl = new URL(
-        "../../assets/images/logo-light.svg",
+        "../../assets/images/logo.svg",
         (document.currentScript && document.currentScript.src) || location.href
     ).href;
 

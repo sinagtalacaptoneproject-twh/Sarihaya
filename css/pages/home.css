@@ -225,7 +225,7 @@
   /* the card's rounded edge is the ONLY thing that clips the picture */
   background: #FFFFFF;
   /* white underneath the picture */
-  border: 2px solid #F5B82E;
+  border: 2px solid #6072FF;
   border-radius: 12px;
   text-decoration: none;
   transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
@@ -233,7 +233,7 @@
 
 .category-card:hover {
   transform: translateY(-4px);
-  border-color: #DE7F00;
+  border-color: #6072FF;
   box-shadow: 0 10px 24px rgba(53, 32, 21, 0.12);
 }
 
@@ -255,24 +255,18 @@
 
 /* 28% amber tint (#DE7F0047) on top of the whole picture */
 .category-card-media::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: rgba(222, 127, 0, 0.28);
-  z-index: 2;
-  pointer-events: none;
+  display: none;
 }
 
 /* The picture keeps the same box as before (card height minus 48px), then zooms past it freely.
    --zoom scales it, --shift-x moves it left (-) or right (+), --shift-y moves it up (-) or down (+) */
 .category-card-media img {
   width: 100%;
-  height: calc(100% - 48px);
+  height: 100%;
   object-fit: contain;
-  display: block;
-  max-width: none;
-  transform-origin: center 42%;
-  transform: translate(var(--shift-x, 0%), var(--shift-y, -6%)) scale(var(--zoom, 1.5));
+  object-position: center;
+  filter: none;
+  transform: scale(1.15);
 }
 
 /* One rule per card, chosen by position (works with .png or .svg).
@@ -893,7 +887,7 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: clamp(1.5rem, 3vw, 2.5rem);
   align-items: stretch;
-  margin-bottom: 0;
+  margin-bottom: clamp(3rem, 6vw, 5rem);   /* space so the cards don't touch the footer */
 }
 
 /* Left card */
@@ -1289,31 +1283,37 @@
 
   .category-card-media {
     position: relative;
-    inset: auto;
     width: 100%;
     aspect-ratio: 1 / 1;
     overflow: hidden;
-    background: #FFC21A;
+    border: 2px solid #6072ff;
     border-radius: 50%;
+    box-sizing: border-box;
+    background: #FFFFFF;
   }
 
   /* The pictures are pale art on white: darken the art, let the white vanish into the yellow,
      then tint the dark parts maroon (the ::after layer) */
   .category-card-media::after {
-    background: #7A2E3A;
-    mix-blend-mode: lighten;
+    display: none;
   }
 
   .category-card-media img {
+    width: 100%;
     height: 100%;
-    mix-blend-mode: multiply;
-    filter: brightness(0.62) contrast(5) grayscale(1);
+    object-fit: contain;
+    object-position: center;
+    display: block;
+    transform-origin: center center;
+    transform: scale(var(--zoom, 1.3));
+    mix-blend-mode: normal;
+    filter: none;
   }
 
-  .category-grid li:nth-child(1) .category-card-media img { --zoom: 1.55; --shift-x: 0%; --shift-y: 4%; }
-  .category-grid li:nth-child(2) .category-card-media img { --zoom: 1.65; --shift-x: 6%; --shift-y: 6%; }
-  .category-grid li:nth-child(3) .category-card-media img { --zoom: 1.5; --shift-x: 4%; --shift-y: 2%; }
-  .category-grid li:nth-child(4) .category-card-media img { --zoom: 1.6; --shift-x: 4%; --shift-y: 0%; }
+  .category-grid li:nth-child(1) .category-card-media img { --zoom: 1.3;}
+  .category-grid li:nth-child(2) .category-card-media img { --zoom: 1.3;}
+  .category-grid li:nth-child(3) .category-card-media img { --zoom: 1.3;}
+  .category-grid li:nth-child(4) .category-card-media img { --zoom: 1.3;}
 
   .category-card-label {
     position: static;

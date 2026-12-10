@@ -98,7 +98,6 @@ label input[type="checkbox"] { width: 1.3rem; height: 1.3rem; margin-right: 0.5r
 }
 
 .pw-toggle svg { width: 1.4rem; height: 1.4rem; }
-.pw-toggle:hover { background: var(--color-gold-soft); }
 .pw-toggle.is-shown { color: var(--color-primary-dark); }   /* 6.7:1 on white: shows the password is visible */
 .pw-toggle:focus-visible { outline: 3px solid var(--color-primary-dark); outline-offset: -3px; }
 

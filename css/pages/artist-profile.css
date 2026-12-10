@@ -489,7 +489,7 @@
 
 .ap-story-banner {
   height: 130px;
-  background: var(--ap-orange) url("../../assets/images/Artist Page/abakaRed.svg") center / cover no-repeat;
+  background: url("../../assets/images/Artist Page/abakaRed.svg") center / cover no-repeat;
 }
 
 .ap-story-body {
