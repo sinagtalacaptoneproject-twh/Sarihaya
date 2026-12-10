@@ -3,6 +3,7 @@
 // ============================================================
 import { supabase } from "../supabase/supabaseClient.js";
 import { ROUTES } from "../config/constants.js";
+import { clearCachedProfile } from "./profileCache.js";
 
 // Log in with email and password.
 // Returns { user, error } where error is a friendly message string or null.
@@ -96,6 +97,7 @@ export async function updatePassword(newPassword) {
 
 // Log out the current user (clears the saved session).
 export async function logoutUser() {
+  clearCachedProfile(); // the remembered profile must not outlive the login
   const { error } = await supabase.auth.signOut();
   return { error: error ? error.message : null };
 }
