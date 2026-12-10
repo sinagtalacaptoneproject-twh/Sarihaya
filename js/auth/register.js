@@ -102,8 +102,10 @@ async function handleRegister(event) {
     return;
   }
 
-  // 3b. Logged in right away: go Home
+  // 3b. Logged in right away: show the splash, then go Home
+  window.SarihayaSplash?.show("Setting up your account…");
   const profile = await getMyProfile();
+  window.SarihayaSplash?.rearm(); // the next page shows the splash too
   window.location.replace(profile ? ROUTES.home : ROUTES.login);
 }
 
@@ -120,7 +122,11 @@ async function init() {
   const session = await getSession();
   if (session) {
     const profile = await getMyProfile();
-    if (profile) window.location.replace(ROUTES.home);
+    if (profile) {
+      window.SarihayaSplash?.show("Welcome back…");
+      window.SarihayaSplash?.rearm();
+      window.location.replace(ROUTES.home);
+    }
   }
 }
 

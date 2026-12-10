@@ -17,7 +17,7 @@ import { getNewOrderCount } from "../services/orderService.js";
 import { getUnansweredReviewCount } from "../services/reviewService.js";
 import { validateEmail } from "../utils/validators.js";
 import { subscribeToNewsletter } from "../services/newsletterService.js";
-import { setupLogoutButton } from "./logoutbutton.js";
+import { setupLogoutButton } from "./logoutButton.js";
 
 const FONTS_URL =
   "https://fonts.googleapis.com/css2?family=Archivo+Black&family=Poppins:wght@400;500;600;700;800&display=swap";

@@ -1,8 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="../../css/components/loader.css" />
+  <script src="../../js/components/loader.js"></script>
   <title>Request a Commission | Sarihaya</title>
   <link rel="stylesheet" href="../../css/variable.css" />
   <link rel="stylesheet" href="../../css/base.css" />
@@ -10,6 +13,7 @@
   <link rel="stylesheet" href="../../css/components/navbar.css" />
   <link rel="stylesheet" href="../../css/pages/commissions.css" />
 </head>
+
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
 
@@ -17,108 +21,116 @@
 
   <!-- Hidden until the login/role check passes -->
   <main id="main" hidden>
-    <div class="page-banner"><div class="page-banner__inner">
-      <a id="back-link" class="back-link" href="#">Back to the artist</a>
-      <h1>Request a commission</h1>
-      <p id="request-intro" role="status">Loading artist...</p>
-    </div></div>
+    <div class="page-banner">
+      <div class="page-banner__inner">
+        <a id="back-link" class="back-link" href="#">Back to the artist</a>
+        <h1>Request a commission</h1>
+        <p id="request-intro" role="status">Loading artist...</p>
+      </div>
+    </div>
 
     <div class="container">
-    <p id="request-error" class="form-message form-message--error" role="alert"></p>
+      <p id="request-error" class="form-message form-message--error" role="alert"></p>
 
-    <form id="commission-form" class="cr-grid" novalidate hidden>
-      <div class="cr-steps">
-      <section class="panel">
-      <h2>Your idea</h2>
-      <p class="panel-hint">Tell the artist what you have in mind. The more detail, the better the first reply.</p>
+      <form id="commission-form" class="cr-grid" novalidate hidden>
+        <div class="cr-steps">
+          <section class="panel">
+            <h2>Your idea</h2>
+            <p class="panel-hint">Tell the artist what you have in mind. The more detail, the better the first reply.
+            </p>
 
-      <div class="field">
-        <label for="title">Title of your commission</label>
-        <input type="text" id="title" name="title" maxlength="120" aria-describedby="title-error" />
-        <p id="title-error" class="field-error" role="alert"></p>
-      </div>
+            <div class="field">
+              <label for="title">Title of your commission</label>
+              <input type="text" id="title" name="title" maxlength="120" aria-describedby="title-error" />
+              <p id="title-error" class="field-error" role="alert"></p>
+            </div>
 
-      <div class="field">
-        <label for="category">Type of artwork</label>
-        <select id="category" name="category" aria-describedby="category-error">
-          <option value="">Choose one...</option>
-        </select>
-        <p id="category-error" class="field-error" role="alert"></p>
-      </div>
+            <div class="field">
+              <label for="category">Type of artwork</label>
+              <select id="category" name="category" aria-describedby="category-error">
+                <option value="">Choose one...</option>
+              </select>
+              <p id="category-error" class="field-error" role="alert"></p>
+            </div>
 
-      <div class="field">
-        <label for="description">Describe what you would like the artist to create</label>
-        <textarea id="description" name="description" rows="6" maxlength="2000" aria-describedby="description-error"></textarea>
-        <p id="description-error" class="field-error" role="alert"></p>
-      </div>
+            <div class="field">
+              <label for="description">Describe what you would like the artist to create</label>
+              <textarea id="description" name="description" rows="6" maxlength="2000"
+                aria-describedby="description-error"></textarea>
+              <p id="description-error" class="field-error" role="alert"></p>
+            </div>
 
-      <div class="field">
-        <label for="size">Size or dimensions (optional, for example 30 x 40 cm)</label>
-        <input type="text" id="size" name="size" maxlength="200" aria-describedby="size-error" />
-        <p id="size-error" class="field-error" role="alert"></p>
-      </div>
+            <div class="field">
+              <label for="size">Size or dimensions (optional, for example 30 x 40 cm)</label>
+              <input type="text" id="size" name="size" maxlength="200" aria-describedby="size-error" />
+              <p id="size-error" class="field-error" role="alert"></p>
+            </div>
 
-      </section>
+          </section>
 
-      <section class="panel">
-      <h2>Budget and schedule</h2>
+          <section class="panel">
+            <h2>Budget and schedule</h2>
 
-      <div class="field-row">
-      <div class="field">
-        <label for="budget">Your budget (PHP)</label>
-        <input type="number" id="budget" name="budget" min="1" max="1000000" step="0.01" inputmode="decimal" aria-describedby="budget-error" />
-        <p id="budget-error" class="field-error" role="alert"></p>
-      </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="budget">Your budget (PHP)</label>
+                <input type="number" id="budget" name="budget" min="1" max="1000000" step="0.01" inputmode="decimal"
+                  aria-describedby="budget-error" />
+                <p id="budget-error" class="field-error" role="alert"></p>
+              </div>
 
-      <div class="field">
-        <label for="deadline">Date you need it by (optional)</label>
-        <input type="date" id="deadline" name="deadline" aria-describedby="deadline-error" />
-        <p id="deadline-error" class="field-error" role="alert"></p>
-      </div>
-      </div>
+              <div class="field">
+                <label for="deadline">Date you need it by (optional)</label>
+                <input type="date" id="deadline" name="deadline" aria-describedby="deadline-error" />
+                <p id="deadline-error" class="field-error" role="alert"></p>
+              </div>
+            </div>
 
-      <div class="field">
-        <label for="delivery">Delivery location (optional, for example Quezon City, Metro Manila)</label>
-        <input type="text" id="delivery" name="delivery" maxlength="100" aria-describedby="delivery-error" />
-        <p id="delivery-error" class="field-error" role="alert"></p>
-      </div>
+            <div class="field">
+              <label for="delivery">Delivery location (optional, for example Quezon City, Metro Manila)</label>
+              <input type="text" id="delivery" name="delivery" maxlength="100" aria-describedby="delivery-error" />
+              <p id="delivery-error" class="field-error" role="alert"></p>
+            </div>
 
-      </section>
+          </section>
 
-      <section class="panel">
-      <h2>Reference images</h2>
+          <section class="panel">
+            <h2>Reference images</h2>
 
-      <div class="field">
-        <label for="images">Add up to 5 pictures that show what you have in mind (optional; JPG, PNG or WebP, up to 5 MB each)</label>
-        <input type="file" id="images" name="images" accept="image/jpeg,image/png,image/webp" multiple aria-describedby="images-error image-list" />
-        <p id="images-error" class="field-error" role="alert"></p>
-        <ul id="image-list" class="file-list" aria-live="polite"></ul>
-      </div>
+            <div class="field">
+              <label for="images">Add up to 5 pictures that show what you have in mind (optional; JPG, PNG or WebP, up
+                to 5 MB each)</label>
+              <input type="file" id="images" name="images" accept="image/jpeg,image/png,image/webp" multiple
+                aria-describedby="images-error image-list" />
+              <p id="images-error" class="field-error" role="alert"></p>
+              <ul id="image-list" class="file-list" aria-live="polite"></ul>
+            </div>
 
-      <div class="field">
-        <label for="notes">Anything else the artist should know? (optional)</label>
-        <textarea id="notes" name="notes" rows="3" maxlength="1000" aria-describedby="notes-error"></textarea>
-        <p id="notes-error" class="field-error" role="alert"></p>
-      </div>
+            <div class="field">
+              <label for="notes">Anything else the artist should know? (optional)</label>
+              <textarea id="notes" name="notes" rows="3" maxlength="1000" aria-describedby="notes-error"></textarea>
+              <p id="notes-error" class="field-error" role="alert"></p>
+            </div>
 
-      </section>
-      </div>
+          </section>
+        </div>
 
-      <aside class="cr-aside" aria-label="What happens next">
-        <h2>What happens next</h2>
-        <ol>
-          <li><strong>The artist reads your request</strong>They decide if they can take it on.</li>
-          <li><strong>You get a message</strong>If they accept, the details are discussed in Messages.</li>
-          <li><strong>Track the progress</strong>Follow updates in Commission updates.</li>
-        </ol>
-        <p class="aside-note">You are not charged when you send a request.</p>
-        <p id="form-message" class="form-message form-message--error" role="alert"></p>
-        <button type="submit" id="send-button" class="btn btn-primary">Send Request</button>
-      </aside>
-    </form>
+        <aside class="cr-aside" aria-label="What happens next">
+          <h2>What happens next</h2>
+          <ol>
+            <li><strong>The artist reads your request</strong>They decide if they can take it on.</li>
+            <li><strong>You get a message</strong>If they accept, the details are discussed in Messages.</li>
+            <li><strong>Track the progress</strong>Follow updates in Commission updates.</li>
+          </ol>
+          <p class="aside-note">You are not charged when you send a request.</p>
+          <p id="form-message" class="form-message form-message--error" role="alert"></p>
+          <button type="submit" id="send-button" class="btn btn-primary">Send Request</button>
+        </aside>
+      </form>
     </div>
   </main>
 
   <script type="module" src="../../js/pages/commissionRequest.js"></script>
 </body>
+
 </html>

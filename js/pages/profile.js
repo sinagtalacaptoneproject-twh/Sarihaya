@@ -10,7 +10,7 @@ import { updateMyName } from "../services/profileService.js";
 import { getMyUserProfile, saveMyUserProfile } from "../services/userProfileService.js";
 import { getMyLatestApplication } from "../services/sellerApplicationService.js";
 import { getMyOrderCounts } from "../services/orderService.js";
-import { setupLogoutButton } from "../components/logoutbutton.js";
+import { setupLogoutButton } from "../components/logoutButton.js";
 import { showToast } from "../components/toast.js";
 import { savedCount } from "../utils/wishlist.js";
 import {
