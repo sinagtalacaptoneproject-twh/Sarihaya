@@ -5,7 +5,7 @@
 //   - logged-in users see: Cart, Messages, Profile, Log Out (plus dashboards for artists/admins)
 // Fills <header id="site-header"> and adds a footer at the end of the page.
 // ============================================================
-import { ROUTES, ROLES, SITE_NAME, getArtistPublicUrl } from "../config/constants.js";
+import { ROUTES, ROLES, SITE_NAME, ADMIN_LINKS, getArtistPublicUrl } from "../config/constants.js";
 import { isSafeImageUrl } from "./artworkCard.js";
 import { getMyUserProfile } from "../services/userProfileService.js";
 import { getMyArtistProfile } from "../services/artistProfileService.js";
@@ -136,22 +136,30 @@ async function loadAvatarPhoto(profile) {
 function buildMobileChrome(profile, currentHref, options, links) {
   const signedIn = Boolean(profile);
   const isArtist = Boolean(profile && profile.role === ROLES.ARTIST);
+  const isAdmin = Boolean(profile && profile.role === ROLES.ADMIN);
   const displayName = signedIn ? profile.full_name || profile.email || "your account" : "";
 
   // Bottom tabs
-  const tabs = isArtist
+  const tabs = isAdmin
     ? [
-      { label: "Dashboard", href: ROUTES.artistDashboard, icon: ICONS.grid },
-      { label: "Artworks", href: ROUTES.myArtworks, icon: ICONS.palette },
-      { label: "Orders", href: ROUTES.artistOrders, icon: ICONS.box },
-      { label: "Requests", href: ROUTES.artistCommissionInbox, icon: ICONS.chat },
+      { label: "Dashboard", href: ROUTES.adminDashboard, icon: ICONS.grid },
+      { label: "Applications", href: ROUTES.adminApplications, icon: ICONS.box },
+      { label: "Users", href: ROUTES.adminUsers, icon: ICONS.user },
+      { label: "Artworks", href: ROUTES.adminArtworks, icon: ICONS.palette },
     ]
-    : [
-      { label: "Home", href: ROUTES.home, icon: ICONS.home },
-      { label: "Discover", href: ROUTES.shop, icon: ICONS.search },
-      { label: "Artist", href: ROUTES.artists, icon: ICONS.palette },
-      { label: "Shop", href: ROUTES.cart, icon: ICONS.cart, ariaLabel: "Cart", isCart: true },
-    ];
+    : isArtist
+      ? [
+        { label: "Dashboard", href: ROUTES.artistDashboard, icon: ICONS.grid },
+        { label: "Artworks", href: ROUTES.myArtworks, icon: ICONS.palette },
+        { label: "Orders", href: ROUTES.artistOrders, icon: ICONS.box },
+        { label: "Requests", href: ROUTES.artistCommissionInbox, icon: ICONS.chat },
+      ]
+      : [
+        { label: "Home", href: ROUTES.home, icon: ICONS.home },
+        { label: "Discover", href: ROUTES.shop, icon: ICONS.search },
+        { label: "Artist", href: ROUTES.artists, icon: ICONS.palette },
+        { label: "Shop", href: ROUTES.cart, icon: ICONS.cart, ariaLabel: "Cart", isCart: true },
+      ];
   tabs.push({
     label: signedIn ? "Profile" : "Log in",
     href: signedIn ? profileHref(profile) : ROUTES.login,
@@ -183,7 +191,7 @@ function buildMobileChrome(profile, currentHref, options, links) {
 
   // Top bar: logo in the middle, menu button on the right
   const topbar = el("div", { class: "m-topbar" });
-  const brand = el("a", { class: "m-brand", href: isArtist ? ROUTES.artistDashboard : ROUTES.home, "aria-label": SITE_NAME + " home" });
+  const brand = el("a", { class: "m-brand", href: isAdmin ? ROUTES.adminDashboard : isArtist ? ROUTES.artistDashboard : ROUTES.home, "aria-label": SITE_NAME + " home" });
   brand.appendChild(el("img", {
     class: "m-brand-logo",
     src: new URL("../../assets/images/logo2.svg", import.meta.url).pathname,
@@ -205,7 +213,7 @@ function buildMobileChrome(profile, currentHref, options, links) {
   // Blue search bar (customers and visitors only)
   let searchbar = null;
   let searchMenuButton = null;
-  if (!isArtist) {
+  if (!isArtist && !isAdmin) {
     searchbar = el("div", { class: "m-searchbar" });
     const form = el("form", { class: "m-search", role: "search", method: "get", action: ROUTES.shop });
     searchMenuButton = el("button", { type: "button", class: "m-search-icon-btn", "aria-label": "Open menu", "aria-controls": "mobile-menu" });
@@ -297,14 +305,16 @@ export function renderSiteHeader(profile, currentHref = window.location.pathname
 
   // ----- Announcement bar -----
   const announcement = el("div", { class: "header-announcement" }, "Every purchase supports a Filipino artist");
+  if (profile && profile.role === ROLES.ADMIN) announcement.hidden = true; // storefront message: not for admins
 
   // ----- Main row: brand, centered nav, right icons/search -----
   const top = el("div", { class: "header-top" });
 
   // Artists only see artist pages, so their logo leads to the dashboard (not the storefront)
   const isArtist = Boolean(profile && profile.role === ROLES.ARTIST);
+  const isAdmin = Boolean(profile && profile.role === ROLES.ADMIN);
 
-  const brand = el("a", { class: "brand", href: isArtist ? ROUTES.artistDashboard : ROUTES.home });
+  const brand = el("a", { class: "brand", href: isAdmin ? ROUTES.adminDashboard : isArtist ? ROUTES.artistDashboard : ROUTES.home });
   const logo = el("img", {
     class: "brand-logo",
     src: new URL("../../assets/images/logo2.svg", import.meta.url).pathname,
@@ -316,25 +326,24 @@ export function renderSiteHeader(profile, currentHref = window.location.pathname
   // ----- Menu links -----
   // Artists see ONLY their own pages (Messages and Profile are in the account menu).
   // Customers, visitors and admins see the storefront links.
-  const links = isArtist
-    ? [
-      { label: "Artist Dashboard", href: ROUTES.artistDashboard, kind: "stock" },
-      { label: "My Artworks", href: ROUTES.myArtworks },
-      { label: "Orders", href: ROUTES.artistOrders, kind: "orders" },
-      { label: "Commission Requests", href: ROUTES.artistCommissionInbox, kind: "commissions" },
-      { label: "Reviews", href: ROUTES.artistReviews, kind: "reviews" },
-      { label: "Public Profile", href: publicProfileHref(profile) },
-    ]
-    : [
-      { label: "Home", href: ROUTES.home },
-      { label: "Discover", href: ROUTES.shop },
-      { label: "Artist", href: ROUTES.artists },
-      { label: "About", href: ROUTES.about },
-    ];
-  if (profile && profile.role === ROLES.ADMIN) {
-    links.push({ label: "Admin Dashboard", href: ROUTES.adminDashboard });
-    links.push({ label: "Seller Applications", href: ROUTES.adminApplications });
-  }
+  // Admins see ONLY the five admin links (no Home, Discover, Artist or About).
+  const links = isAdmin
+    ? ADMIN_LINKS.slice()
+    : isArtist
+      ? [
+        { label: "Artist Dashboard", href: ROUTES.artistDashboard, kind: "stock" },
+        { label: "My Artworks", href: ROUTES.myArtworks },
+        { label: "Orders", href: ROUTES.artistOrders, kind: "orders" },
+        { label: "Commission Requests", href: ROUTES.artistCommissionInbox, kind: "commissions" },
+        { label: "Reviews", href: ROUTES.artistReviews, kind: "reviews" },
+        { label: "Public Profile", href: publicProfileHref(profile) },
+      ]
+      : [
+        { label: "Home", href: ROUTES.home },
+        { label: "Discover", href: ROUTES.shop },
+        { label: "Artist", href: ROUTES.artists },
+        { label: "About", href: ROUTES.about },
+      ];
 
   const nav = el("nav", { class: "main-nav", "aria-label": "Main" });
   const list = el("ul");
@@ -371,7 +380,7 @@ export function renderSiteHeader(profile, currentHref = window.location.pathname
     "aria-controls": "header-search-form",
   });
   searchToggle.innerHTML = ICONS.search;
-  if (!isArtist) actions.appendChild(searchToggle); // artists do not browse the shop, so no search
+  if (!isArtist && !isAdmin) actions.appendChild(searchToggle); // artists and admins do not browse the shop, so no search
 
   const showCartIcon = !profile || profile.role === ROLES.BUYER; // only customers (and visitors) have a cart
   if (showCartIcon) {
@@ -428,7 +437,7 @@ export function renderSiteHeader(profile, currentHref = window.location.pathname
   accountWrap.append(accountToggle, accountMenu);
   if (!options.hideAccount) actions.appendChild(accountWrap);
 
-  if (!isArtist) controls.append(search);
+  if (!isArtist && !isAdmin) controls.append(search);
   controls.append(actions);
   top.append(brand, nav, controls);
   const mobile = buildMobileChrome(profile, currentHref, options, links);
@@ -592,6 +601,7 @@ function createNewsletterForm() {
 // Add the footer at the end of the page (once). profile is null for visitors.
 export function renderSiteFooter(profile = null) {
   if (document.getElementById("site-footer")) return;
+  if (profile && profile.role === ROLES.ADMIN) return; // admins have no storefront footer links
   ensureFooterStyles();
 
   const footer = el("footer", { id: "site-footer", class: "site-footer" });

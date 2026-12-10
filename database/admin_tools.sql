@@ -1,0 +1,117 @@
+-- ============================================================
+-- Sarihaya: admin tools (Manage Users, Manage Artworks, Manage Reviews)
+-- Run AFTER database/schema.sql, artworks.sql, storage.sql, items.sql and reviews.sql.
+-- Safe to run more than once. Nothing here changes what customers or artists can do,
+-- except that an artwork an admin has hidden stays hidden until an admin restores it.
+-- ============================================================
+
+-- 1. Suspending users -----------------------------------------------------------
+-- Users can read their own row but can only edit full_name (see schema.sql), so they can never
+-- change these two columns themselves.
+alter table public.profiles add column if not exists suspended boolean not null default false;
+alter table public.profiles add column if not exists suspended_at timestamptz;
+
+-- Suspend or reactivate an account. Admins only. An admin cannot suspend themselves or another admin.
+create or replace function public.admin_set_user_suspended(target_id uuid, suspend boolean)
+returns void
+language plpgsql
+security definer set search_path = ''
+as $$
+declare
+  target public.profiles;
+begin
+  if not public.is_admin() then
+    raise exception 'Not allowed';
+  end if;
+
+  select * into target from public.profiles where id = target_id for update;
+  if not found then
+    raise exception 'SINAG: User not found';
+  end if;
+  if target.role = 'admin' then
+    raise exception 'SINAG: Admin accounts cannot be suspended here';
+  end if;
+
+  update public.profiles
+  set suspended = suspend,
+      suspended_at = case when suspend then now() else null end
+  where id = target_id;
+end;
+$$;
+
+revoke execute on function public.admin_set_user_suspended(uuid, boolean) from public, anon;
+grant  execute on function public.admin_set_user_suspended(uuid, boolean) to authenticated;
+
+-- 2. Hiding (unpublishing) artworks ---------------------------------------------
+-- An admin hides an artwork with status 'hidden'. Artists only ever use 'draft' and 'published',
+-- so 'hidden' is free to mean "hidden by an administrator".
+create or replace function public.admin_hide_artwork(artwork_id uuid)
+returns void
+language plpgsql
+security definer set search_path = ''
+as $$
+begin
+  if not public.is_admin() then
+    raise exception 'Not allowed';
+  end if;
+  update public.artworks set status = 'hidden' where id = artwork_id;
+  if not found then
+    raise exception 'SINAG: Artwork not found';
+  end if;
+end;
+$$;
+
+-- Give a hidden artwork back to its artist as a draft (the artist can publish it again).
+create or replace function public.admin_restore_artwork(artwork_id uuid)
+returns void
+language plpgsql
+security definer set search_path = ''
+as $$
+begin
+  if not public.is_admin() then
+    raise exception 'Not allowed';
+  end if;
+  update public.artworks set status = 'draft' where id = artwork_id and status = 'hidden';
+  if not found then
+    raise exception 'SINAG: Artwork not found or not hidden';
+  end if;
+end;
+$$;
+
+revoke execute on function public.admin_hide_artwork(uuid) from public, anon;
+revoke execute on function public.admin_restore_artwork(uuid) from public, anon;
+grant  execute on function public.admin_hide_artwork(uuid) to authenticated;
+grant  execute on function public.admin_restore_artwork(uuid) to authenticated;
+
+-- An artist cannot publish an artwork that an admin hid.
+create or replace function public.lock_hidden_artwork()
+returns trigger
+language plpgsql
+security definer set search_path = ''
+as $$
+begin
+  if old.status = 'hidden' and new.status is distinct from 'hidden' and not public.is_admin() then
+    raise exception 'SINAG: This artwork was hidden by an administrator and cannot be changed';
+  end if;
+  return new;
+end;
+$$;
+
+revoke execute on function public.lock_hidden_artwork() from public, anon, authenticated;
+
+drop trigger if exists lock_hidden_artwork on public.artworks;
+create trigger lock_hidden_artwork
+  before update on public.artworks
+  for each row execute function public.lock_hidden_artwork();
+
+-- 3. Admins can delete the picture files of an artwork they remove ---------------
+drop policy if exists "Admins can delete artwork images" on storage.objects;
+create policy "Admins can delete artwork images"
+  on storage.objects for delete to authenticated
+  using (bucket_id = 'artwork-images' and public.is_admin());
+
+-- 4. Reviews: admins can read every review (they could already delete any review) ---
+drop policy if exists "Admins can read all reviews" on public.reviews;
+create policy "Admins can read all reviews"
+  on public.reviews for select to authenticated
+  using (public.is_admin());

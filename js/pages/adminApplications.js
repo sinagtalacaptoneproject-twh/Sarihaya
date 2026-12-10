@@ -3,6 +3,8 @@
 // ============================================================
 import { setupPage } from "../components/pageSetup.js";
 import { createPager } from "../components/pager.js";
+import { el, createAvatar, createBadge, createMeta, createRecordHead, makeButton } from "../components/adminList.js";
+import { confirmDialog, promptDialog } from "../components/adminDialog.js";
 import {
   getApplications,
   getDocumentUrl,
@@ -18,93 +20,102 @@ const status = document.getElementById("apps-status");
 const errorMessage = document.getElementById("apps-error");
 let pager = null;
 
-// Add a "Label: value" line (textContent keeps applicant text safe from HTML injection).
-function addLine(parent, label, value) {
-  const line = document.createElement("p");
-  line.textContent = label + ": " + (value || "-");
-  parent.appendChild(line);
+const STATUS_TONES = { pending: "warn", approved: "good", rejected: "bad" };
+const STATUS_LABELS = { pending: "Pending", approved: "Approved", rejected: "Rejected" };
+
+function linkTo(url, text) {
+  const link = document.createElement("a");
+  link.href = url;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.textContent = text;
+  return link;
+}
+
+// "Verification files" box: private files get a temporary link only when the admin asks for it.
+function createDocsBox(app) {
+  const box = el("div", "docs-box");
+  box.appendChild(el("h3", "", "Verification files"));
+
+  // Proof document
+  const proofRow = el("div", "docs-row");
+  const proofLinks = el("span", "docs-links");
+  const proofButton = makeButton("Load proof document", "btn-secondary btn-sm", "Load proof document for " + app.full_name, async () => {
+    proofButton.disabled = true;
+    const { url, error } = await getDocumentUrl(app.document_path);
+    proofButton.disabled = false;
+    if (error) {
+      errorMessage.textContent = error;
+      return;
+    }
+    errorMessage.textContent = "";
+    proofLinks.replaceChildren(linkTo(url, "Open document (link works for 2 minutes)"));
+  });
+  proofRow.append(proofButton, proofLinks);
+  box.appendChild(proofRow);
+
+  // Sample works
+  if (app.sample_paths && app.sample_paths.length > 0) {
+    const sampleRow = el("div", "docs-row");
+    const sampleLinks = el("span", "docs-links");
+    const sampleButton = makeButton("Load sample works (" + app.sample_paths.length + ")", "btn-secondary btn-sm", "Load sample works for " + app.full_name, async () => {
+      sampleButton.disabled = true;
+      sampleLinks.replaceChildren();
+      for (let i = 0; i < app.sample_paths.length; i++) {
+        const { url } = await getDocumentUrl(app.sample_paths[i]);
+        if (url) sampleLinks.appendChild(linkTo(url, "Sample " + (i + 1) + " (opens for 2 minutes)"));
+      }
+      sampleButton.disabled = false;
+    });
+    sampleRow.append(sampleButton, sampleLinks);
+    box.appendChild(sampleRow);
+  }
+  return box;
 }
 
 // Build one application card with its action buttons.
 function createApplicationItem(app) {
   const item = document.createElement("li");
-  item.className = "application";
+  item.className = "application" + (app.status === "pending" ? " application--pending" : "");
 
-  const title = document.createElement("h2");
-  title.textContent = app.full_name;
-  item.appendChild(title);
+  const email = app.profiles ? app.profiles.email : "";
+  item.appendChild(createRecordHead({
+    lead: createAvatar(app.full_name, { large: true, tone: app.status === "pending" ? "gold" : "" }),
+    title: app.full_name,
+    subtitle: email ? email + " · Submitted " + formatDateTime(app.created_at) : "Submitted " + formatDateTime(app.created_at),
+    badges: [createBadge(STATUS_LABELS[app.status] || app.status, STATUS_TONES[app.status] || "")],
+  }));
 
-  addLine(item, "Status", app.status.toUpperCase());
-  addLine(item, "Email", app.profiles ? app.profiles.email : "");
-  addLine(item, "Submitted", formatDateTime(app.created_at));
-  addLine(item, "Contact number", app.contact_number);
-  addLine(item, "City and province", app.address);
-  addLine(item, "Disability type", getDisabilityLabel(app.disability_type));
-  addLine(item, "PWD ID number", app.pwd_id_number);
-  addLine(item, "Open for commissions", app.open_for_commission ? "Yes" : "No");
-  addLine(item, "Main art category", app.art_category);
-  addLine(item, "Years creating art", app.years_active === null || app.years_active === undefined ? "" : String(app.years_active));
-  addLine(item, "Portfolio link", app.portfolio_url);
-  addLine(item, "About their art", app.about);
+  const body = el("div", "record-body");
+  body.appendChild(createMeta([
+    ["Contact number", app.contact_number],
+    ["City and province", app.address],
+    ["Disability type", getDisabilityLabel(app.disability_type)],
+    ["PWD ID number", app.pwd_id_number],
+    ["Main art category", app.art_category],
+    ["Years creating art", app.years_active === null || app.years_active === undefined ? "" : String(app.years_active)],
+    ["Open for commissions", app.open_for_commission ? "Yes" : "No"],
+    ["Portfolio link", app.portfolio_url],
+    ["About their art", app.about, { wide: true }],
+  ]));
+  body.appendChild(createDocsBox(app));
 
-  // Proof document: a temporary link is created only when the admin asks for it
-  const documentArea = document.createElement("p");
-  const documentButton = document.createElement("button");
-  documentButton.type = "button";
-  documentButton.className = "btn btn-secondary";
-  documentButton.textContent = "Load proof document";
-  documentButton.setAttribute("aria-label", "Load proof document for " + app.full_name);
-  documentButton.addEventListener("click", () => handleLoadDocument(app, documentButton, documentArea));
-  documentArea.appendChild(documentButton);
-  item.appendChild(documentArea);
-
-  // Sample works (private files): temporary links, created only when the admin asks
-  if (app.sample_paths && app.sample_paths.length > 0) {
-    const sampleArea = document.createElement("p");
-    const sampleButton = document.createElement("button");
-    sampleButton.type = "button";
-    sampleButton.className = "btn btn-secondary";
-    sampleButton.textContent = "Load sample works (" + app.sample_paths.length + ")";
-    sampleButton.addEventListener("click", async () => {
-      sampleButton.disabled = true;
-      sampleArea.querySelectorAll("a").forEach((old) => old.remove());
-      for (let i = 0; i < app.sample_paths.length; i++) {
-        const { url } = await getDocumentUrl(app.sample_paths[i]);
-        if (!url) continue;
-        const link = document.createElement("a");
-        link.href = url;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        link.textContent = " Sample " + (i + 1) + " (opens for 2 minutes)";
-        sampleArea.appendChild(link);
-      }
-      sampleButton.disabled = false;
-    });
-    sampleArea.appendChild(sampleButton);
-    item.appendChild(sampleArea);
+  if (app.status !== "pending") {
+    const note = el("div", "review-note");
+    note.appendChild(el("strong", "", "Reviewed " + formatDateTime(app.reviewed_at)));
+    if (app.review_note) note.appendChild(el("span", "", "Reason given: " + app.review_note));
+    if (app.status === "approved") note.className = "docs-box";
+    body.appendChild(note);
   }
+  item.appendChild(body);
 
   if (app.status === "pending") {
-    const approveButton = document.createElement("button");
-    approveButton.type = "button";
-    approveButton.className = "btn btn-primary";
-    approveButton.textContent = "Approve";
-    approveButton.setAttribute("aria-label", "Approve application of " + app.full_name);
-    approveButton.addEventListener("click", () => handleApprove(app, approveButton));
-    item.appendChild(approveButton);
-
-    const rejectButton = document.createElement("button");
-    rejectButton.type = "button";
-    rejectButton.className = "btn btn-secondary";
-    rejectButton.textContent = "Reject";
-    rejectButton.setAttribute("aria-label", "Reject application of " + app.full_name);
-    rejectButton.addEventListener("click", () => handleReject(app, rejectButton));
-    item.appendChild(rejectButton);
-  } else {
-    addLine(item, "Reviewed", formatDateTime(app.reviewed_at));
-    if (app.review_note) addLine(item, "Reason given", app.review_note);
+    const actions = el("div", "record-actions");
+    const approveButton = makeButton("Approve", "btn-primary", "Approve application of " + app.full_name, () => handleApprove(app, approveButton));
+    const rejectButton = makeButton("Reject", "btn-danger-outline", "Reject application of " + app.full_name, () => handleReject(app, rejectButton));
+    actions.append(approveButton, rejectButton);
+    item.appendChild(actions);
   }
-
   return item;
 }
 
@@ -113,61 +124,44 @@ async function fetchPage({ from, limit }) {
   return { items: result.applications, hasMore: result.hasMore, error: result.error };
 }
 
-// Create a temporary link to the private document and show it next to the button.
-async function handleLoadDocument(app, button, area) {
-  button.disabled = true;
-  const { url, error } = await getDocumentUrl(app.document_path);
-  button.disabled = false;
-
-  if (error) {
-    errorMessage.textContent = error;
-    return;
-  }
-  errorMessage.textContent = "";
-
-  const old = area.querySelector("a");
-  if (old) old.remove();
-
-  const link = document.createElement("a");
-  link.href = url;
-  link.target = "_blank";
-  link.rel = "noopener noreferrer";
-  link.textContent = " Open document (link works for 2 minutes)";
-  area.appendChild(link);
-}
-
 async function handleApprove(app, button) {
-  if (!window.confirm("Approve " + app.full_name + " as a seller? They will be able to upload and sell artworks.")) return;
+  const ok = await confirmDialog({
+    title: "Approve " + app.full_name + "?",
+    message: "They will become an artist and be able to upload and sell artworks.",
+    confirmText: "Approve seller",
+  });
+  if (!ok) return;
 
   button.disabled = true;
   const { error } = await approveApplication(app.id);
-
   if (error) {
     errorMessage.textContent = error;
     button.disabled = false;
     return;
   }
+  errorMessage.textContent = "";
   await pager.reset();
 }
 
 async function handleReject(app, button) {
-  const reason = window.prompt("Reason for rejecting " + app.full_name + " (this is shown to the applicant):");
+  const reason = await promptDialog({
+    title: "Reject " + app.full_name + "?",
+    message: "Write a short reason. The applicant will see it.",
+    label: "Reason for rejecting",
+    confirmText: "Reject application",
+    danger: true,
+    validate: validateRejectionReason,
+  });
   if (reason === null) return; // cancelled
-
-  const problem = validateRejectionReason(reason);
-  if (problem) {
-    errorMessage.textContent = problem;
-    return;
-  }
 
   button.disabled = true;
   const { error } = await rejectApplication(app.id, reason.trim());
-
   if (error) {
     errorMessage.textContent = error;
     button.disabled = false;
     return;
   }
+  errorMessage.textContent = "";
   await pager.reset();
 }
 
