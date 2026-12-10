@@ -1,8 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="../../css/components/loader.css" />
+  <script src="../../js/components/loader.js"></script>
   <title>Conversation | Sarihaya</title>
   <link rel="stylesheet" href="../../css/variable.css" />
   <link rel="stylesheet" href="../../css/base.css" />
@@ -10,6 +13,7 @@
   <link rel="stylesheet" href="../../css/components/navbar.css" />
   <link rel="stylesheet" href="../../css/pages/messages.css" />
 </head>
+
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
 
@@ -17,10 +21,12 @@
 
   <!-- Hidden until the login/role check passes. inbox.html and chat.html are the same page. -->
   <main id="main" hidden>
-    <div class="page-banner"><div class="page-banner__inner">
-      <h1>Messages</h1>
-      <p>Chat with artists about orders, custom pieces and delivery.</p>
-    </div></div>
+    <div class="page-banner">
+      <div class="page-banner__inner">
+        <h1>Messages</h1>
+        <p>Chat with artists about orders, custom pieces and delivery.</p>
+      </div>
+    </div>
 
     <div class="container">
       <p id="inbox-status" class="visually-hidden" role="status">Loading your messages...</p>
@@ -56,7 +62,8 @@
             <form id="message-form" novalidate>
               <div class="field">
                 <label for="message-body">Your message</label>
-                <textarea id="message-body" name="message-body" rows="1" maxlength="2000" placeholder="Write a message..." aria-describedby="message-error"></textarea>
+                <textarea id="message-body" name="message-body" rows="1" maxlength="2000"
+                  placeholder="Write a message..." aria-describedby="message-error"></textarea>
                 <p id="message-error" class="field-error" role="alert"></p>
               </div>
               <button type="submit" id="send-button" class="btn btn-primary" aria-label="Send message">Send</button>
@@ -71,4 +78,5 @@
 
   <script type="module" src="../../js/pages/messages.js"></script>
 </body>
+
 </html>

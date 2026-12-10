@@ -1,8 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="../../css/components/loader.css" />
+  <script src="../../js/components/loader.js"></script>
   <title>Checkout | Sarihaya</title>
   <link rel="stylesheet" href="../../css/variable.css" />
   <link rel="stylesheet" href="../../css/base.css" />
@@ -11,6 +14,7 @@
   <link rel="stylesheet" href="../../css/pages/orders.css" />
   <link rel="stylesheet" href="../../css/pages/checkout.css" />
 </head>
+
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
 
@@ -42,25 +46,30 @@
             <div class="co-grid">
               <div class="co-field co-span-3">
                 <label for="recipient-name">Full name</label>
-                <input type="text" id="recipient-name" name="recipient-name" autocomplete="name" maxlength="100" aria-describedby="recipient-name-error" />
+                <input type="text" id="recipient-name" name="recipient-name" autocomplete="name" maxlength="100"
+                  aria-describedby="recipient-name-error" />
                 <p id="recipient-name-error" class="field-error" role="alert"></p>
               </div>
 
               <div class="co-field co-span-3">
                 <label for="contact-phone">Contact number <span class="co-hint">(mobile or landline)</span></label>
-                <input type="tel" id="contact-phone" name="contact-phone" autocomplete="tel" inputmode="tel" maxlength="30" placeholder="0917 123 4567" aria-describedby="contact-phone-error" />
+                <input type="tel" id="contact-phone" name="contact-phone" autocomplete="tel" inputmode="tel"
+                  maxlength="30" placeholder="0917 123 4567" aria-describedby="contact-phone-error" />
                 <p id="contact-phone-error" class="field-error" role="alert"></p>
               </div>
 
               <div class="co-field co-span-6">
-                <label for="address-line">Street address <span class="co-hint">(house number, street, barangay)</span></label>
-                <input type="text" id="address-line" name="address-line" autocomplete="street-address" maxlength="200" aria-describedby="address-line-error" />
+                <label for="address-line">Street address <span class="co-hint">(house number, street,
+                    barangay)</span></label>
+                <input type="text" id="address-line" name="address-line" autocomplete="street-address" maxlength="200"
+                  aria-describedby="address-line-error" />
                 <p id="address-line-error" class="field-error" role="alert"></p>
               </div>
 
               <div class="co-field co-span-2">
                 <label for="city">City / municipality</label>
-                <input type="text" id="city" name="city" autocomplete="address-level2" maxlength="100" aria-describedby="city-error" />
+                <input type="text" id="city" name="city" autocomplete="address-level2" maxlength="100"
+                  aria-describedby="city-error" />
                 <p id="city-error" class="field-error" role="alert"></p>
               </div>
 
@@ -74,13 +83,15 @@
 
               <div class="co-field co-span-2">
                 <label for="postal-code">Postal code</label>
-                <input type="text" id="postal-code" name="postal-code" autocomplete="postal-code" inputmode="numeric" maxlength="4" placeholder="4 digits" aria-describedby="postal-code-error" />
+                <input type="text" id="postal-code" name="postal-code" autocomplete="postal-code" inputmode="numeric"
+                  maxlength="4" placeholder="4 digits" aria-describedby="postal-code-error" />
                 <p id="postal-code-error" class="field-error" role="alert"></p>
               </div>
 
               <div class="co-field co-span-6">
                 <label for="delivery-notes">Notes for the artist <span class="co-hint">(optional)</span></label>
-                <textarea id="delivery-notes" name="delivery-notes" rows="2" maxlength="300" aria-describedby="delivery-notes-error"></textarea>
+                <textarea id="delivery-notes" name="delivery-notes" rows="2" maxlength="300"
+                  aria-describedby="delivery-notes-error"></textarea>
                 <p id="delivery-notes-error" class="field-error" role="alert"></p>
               </div>
 
@@ -96,7 +107,9 @@
 
           <!-- Payment -->
           <fieldset class="co-card co-payment" aria-describedby="payment-error">
-            <legend><h2 id="payment-heading" class="co-card-title">Payment Method</h2></legend>
+            <legend>
+              <h2 id="payment-heading" class="co-card-title">Payment Method</h2>
+            </legend>
 
             <label class="pay-option" for="pay-cod">
               <input type="radio" id="pay-cod" name="payment" value="cod" />
@@ -117,7 +130,8 @@
             </label>
 
             <p id="payment-error" class="field-error" role="alert"></p>
-            <p class="co-note">No payment is taken on this website. You pay the artist directly, and the artist marks your order as paid.</p>
+            <p class="co-note">No payment is taken on this website. You pay the artist directly, and the artist marks
+              your order as paid.</p>
           </fieldset>
         </div>
 
@@ -152,4 +166,5 @@
 
   <script type="module" src="../../js/pages/checkout.js"></script>
 </body>
+
 </html>
