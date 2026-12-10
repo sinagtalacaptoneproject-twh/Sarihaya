@@ -1,0 +1,854 @@
+/* ============================================================
+   Artist "My public profile" page (pages/artist/profile.html)
+   Same look as the Upload Artwork form and the Artist Dashboard: navy header panel with
+   the abaka pattern, soft white cards with a gold underline, gold accents, pill buttons.
+   Left: photo, introduction, story, links, commissions, shipping.
+   Right: live preview of the artist card + profile checklist + Save button.
+   (On phones the two columns merge: photo, preview, details, then Save.)
+   Uses the tokens in variable.css. Every text / background pair meets WCAG AA.
+   ============================================================ */
+
+.pp {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+/* ---------- Header panel ---------- */
+.pp-head {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-3);
+    padding: clamp(1.5rem, 4vw, 2.25rem);
+    color: #fff;
+    background: #0f172a;
+    /* same navy as the footer and dashboard */
+    border-radius: var(--radius);
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.pp-head::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: -45%;
+    right: -4%;
+    width: 340px;
+    height: 340px;
+    background: url("../../assets/images/Artist%20Page/abakaRed.svg") center / contain no-repeat;
+    opacity: 0.35;
+    pointer-events: none;
+}
+
+.pp-head h1 {
+    margin: 0 0 0.3rem;
+    color: #fff;
+}
+
+.pp-head p {
+    margin: 0;
+    max-width: 56ch;
+    color: #cbd5e1;
+    /* 11:1 on the navy */
+}
+
+.pp-view {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: var(--tap-size);
+    padding: 0.5rem 1.2rem;
+    font-weight: 700;
+    color: var(--color-ink);
+    text-decoration: none;
+    background: var(--color-accent);
+    border: 2px solid var(--color-accent);
+    border-radius: var(--radius-pill);
+    transition: background-color 0.2s, border-color 0.2s;
+}
+
+.pp-view:hover {
+    color: var(--color-ink);
+    background: #ffd04d;
+    border-color: #ffd04d;
+}
+
+.pp-view:focus-visible {
+    outline-color: #fff;
+}
+
+.pp-view svg {
+    width: 1.1rem;
+    height: 1.1rem;
+    flex: none;
+}
+
+/* ---------- Layout ---------- */
+.pp-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+    align-items: start;
+}
+
+/* On phones the two columns dissolve so the order is: photo, preview, details..., save */
+.pp-col {
+    display: contents;
+}
+
+.pp-photo {
+    order: 1;
+}
+
+.pp-preview {
+    order: 2;
+}
+
+.pp-account {
+    order: 3;
+}
+
+.pp-intro {
+    order: 4;
+}
+
+.pp-story {
+    order: 5;
+}
+
+.pp-online {
+    order: 6;
+}
+
+.pp-commissions {
+    order: 7;
+}
+
+.pp-shipping {
+    order: 8;
+}
+
+.pp-save {
+    order: 9;
+}
+
+@media (min-width: 960px) {
+    .pp-layout {
+        grid-template-columns: minmax(0, 1fr) 360px;
+    }
+
+    .pp-col {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-3);
+        min-width: 0;
+    }
+
+    .pp-col--main {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .pp-col--side {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .pp-photo,
+    .pp-preview,
+    .pp-account,
+    .pp-intro,
+    .pp-story,
+    .pp-online,
+    .pp-commissions,
+    .pp-shipping,
+    .pp-save {
+        order: 0;
+    }
+}
+
+/* Keep the preview and Save in view while scrolling, if the screen is tall enough */
+@media (min-width: 960px) and (min-height: 880px) {
+    .pp-col--side {
+        position: sticky;
+        top: var(--space-3);
+    }
+}
+
+/* ---------- Cards ---------- */
+.pp-card {
+    margin: 0;
+    padding: clamp(1.25rem, 3vw, 1.75rem);
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius);
+}
+
+.pp-card h2 {
+    margin: 0 0 0.25rem;
+}
+
+.pp-card h2::after {
+    content: "";
+    display: block;
+    width: 44px;
+    height: 4px;
+    margin-top: 0.5rem;
+    background: var(--color-accent);
+    border-radius: var(--radius-pill);
+}
+
+.pp-card-sub {
+    margin: 0.6rem 0 var(--space-3);
+    color: var(--color-text-muted);
+    font-size: 0.95rem;
+}
+
+/* ---------- Fields ---------- */
+.pp .field {
+    margin-bottom: var(--space-3);
+}
+
+.pp .field:last-child {
+    margin-bottom: 0;
+}
+
+.pp label {
+    margin-bottom: 0.35rem;
+}
+
+/* small grey "Optional" pill next to a label */
+.pp-opt {
+    display: inline-block;
+    margin-left: 0.4rem;
+    padding: 0.05rem 0.55rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    vertical-align: 0.1em;
+    color: var(--color-text-muted);
+    background: #eef1f6;
+    border-radius: var(--radius-pill);
+}
+
+.pp-hint {
+    margin: -0.15rem 0 0.45rem;
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+}
+
+.pp-hint:empty {
+    display: none;
+}
+
+#shipping-fee-hint {
+    margin: 0.35rem 0 0;
+}
+
+.pp input[type="text"],
+.pp input[type="number"],
+.pp input[type="email"],
+.pp input[type="tel"],
+.pp textarea {
+    border-width: 1.5px;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.pp input[readonly] {
+    color: var(--color-text-muted);
+    background: #f3f4f6;
+    cursor: default;
+}
+
+.pp input[type="text"]:hover,
+.pp input[type="number"]:hover,
+.pp input[type="tel"]:hover,
+.pp textarea:hover {
+    border-color: var(--color-ink);
+}
+
+.pp input[type="text"]:focus-visible,
+.pp input[type="number"]:focus-visible,
+.pp input[type="tel"]:focus-visible,
+.pp textarea:focus-visible {
+    border-color: var(--color-primary-dark);
+    outline: none;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.28);
+}
+
+.pp input[aria-invalid="true"],
+.pp textarea[aria-invalid="true"] {
+    border-width: 2px;
+    background: #fff8f8;
+}
+
+.pp textarea {
+    min-height: 7rem;
+    line-height: 1.5;
+}
+
+/* Hide the browser's tiny number spinners (they are hard to hit) */
+.pp input[type="number"] {
+    appearance: textfield;
+    -moz-appearance: textfield;
+}
+
+.pp input[type="number"]::-webkit-outer-spin-button,
+.pp input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.pp-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0 var(--space-2);
+}
+
+@media (min-width: 560px) {
+    .pp-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.pp-narrow {
+    max-width: 22rem;
+}
+
+/* Error on the left, character counter on the right */
+.pp-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-1);
+}
+
+.pp-count {
+    margin: 0.35rem 0 0 auto;
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.pp-count.is-near {
+    color: var(--color-warning);
+    font-weight: 700;
+}
+
+/* Input with something inside: the peso sign, "days", or an icon */
+.pp-affix {
+    position: relative;
+}
+
+.pp-affix-text,
+.pp-affix-icon {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    color: var(--color-text-muted);
+    pointer-events: none;
+}
+
+.pp-affix-text {
+    font-weight: 700;
+}
+
+.pp-affix--pre .pp-affix-text {
+    left: 1rem;
+}
+
+.pp-affix--pre input {
+    padding-left: 2.1rem;
+}
+
+.pp-affix--post .pp-affix-text {
+    right: 1rem;
+}
+
+.pp-affix--post input {
+    padding-right: 3.6rem;
+}
+
+.pp-affix--icon .pp-affix-icon {
+    left: 0.95rem;
+}
+
+.pp-affix--icon input {
+    padding-left: 2.8rem;
+}
+
+.pp-affix-icon svg {
+    width: 1.2rem;
+    height: 1.2rem;
+}
+
+/* ---------- Photo ---------- */
+.pp-photo-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+    justify-items: center;
+}
+
+@media (min-width: 640px) {
+    .pp-photo-row {
+        grid-template-columns: auto minmax(0, 1fr);
+        justify-items: stretch;
+        align-items: start;
+    }
+}
+
+.pp-avatar {
+    width: 9rem;
+    height: 9rem;
+    padding: 4px;
+    background: var(--color-accent);
+    border-radius: 50%;
+    box-shadow: var(--shadow);
+}
+
+.pp-avatar-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background: #fff;
+    border: 3px solid #fff;
+    border-radius: 50%;
+}
+
+.pp-photo-actions {
+    width: 100%;
+    margin: 0;
+}
+
+/* The real file input is stretched over the whole zone (invisible), so clicking, keyboard use,
+   screen readers and dragging files in all keep working without any extra code. */
+.pp-drop {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    background: var(--color-bg-soft);
+    border: 2px dashed var(--color-primary);
+    border-radius: var(--radius);
+    transition: background-color 0.2s, border-color 0.2s;
+}
+
+.pp-drop:hover,
+.pp-drop.is-over {
+    background: #e3ecff;
+    border-color: var(--color-navy);
+}
+
+.pp-drop:has(input[aria-invalid="true"]) {
+    background: #fff8f8;
+    border-color: var(--color-error);
+}
+
+.pp-drop:focus-within {
+    outline: 3px solid var(--color-primary-dark);
+    outline-offset: 3px;
+}
+
+.pp-drop input[type="file"] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.pp-drop-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 3rem;
+    height: 3rem;
+    color: var(--color-ink);
+    background: var(--color-accent);
+    border-radius: 50%;
+}
+
+.pp-drop-icon svg {
+    width: 1.4rem;
+    height: 1.4rem;
+}
+
+.pp-drop-text {
+    display: grid;
+    gap: 0.1rem;
+}
+
+.pp-drop-title {
+    font-weight: 700;
+}
+
+.pp-drop-title u {
+    color: var(--color-primary-dark);
+    text-underline-offset: 3px;
+}
+
+.pp-drop-sub {
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+}
+
+.pp-photo-status {
+    margin: 0.6rem 0 0;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+}
+
+.pp-photo-status.is-new {
+    color: var(--color-success);
+}
+
+.pp-privacy {
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-start;
+    margin: var(--space-2) 0 0;
+    padding: 0.7rem 0.9rem;
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+    background: var(--color-gold-soft);
+    border-radius: 12px;
+}
+
+.pp-privacy svg {
+    flex: none;
+    width: 1.2rem;
+    height: 1.2rem;
+    margin-top: 0.15rem;
+    color: var(--color-warning);
+}
+
+/* ---------- Commission switch ---------- */
+.pp-switch {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    margin: 0 0 var(--space-3);
+    padding: 0.9rem 1rem;
+    font-weight: 400;
+    background: var(--color-bg-soft);
+    border: 1.5px solid var(--color-line);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: border-color 0.2s, background-color 0.2s;
+}
+
+.pp-switch:hover {
+    border-color: var(--color-ink);
+}
+
+.pp-switch:has(input:checked) {
+    background: var(--color-gold-soft);
+    border-color: var(--color-accent);
+}
+
+.pp-switch input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+}
+
+.pp-switch-track {
+    position: relative;
+    flex: none;
+    width: 3.1rem;
+    height: 1.75rem;
+    background: #9ca3af;
+    border-radius: var(--radius-pill);
+    transition: background-color 0.25s;
+}
+
+.pp-switch-track::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: calc(1.75rem - 6px);
+    height: calc(1.75rem - 6px);
+    background: #fff;
+    border-radius: 50%;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pp-switch input:checked~.pp-switch-track {
+    background: var(--color-ink);
+}
+
+.pp-switch input:checked~.pp-switch-track::after {
+    transform: translateX(1.35rem);
+}
+
+.pp-switch input:focus-visible~.pp-switch-track {
+    outline: 3px solid var(--color-primary-dark);
+    outline-offset: 3px;
+}
+
+.pp-switch-text {
+    display: grid;
+    gap: 0.1rem;
+}
+
+.pp-switch-title {
+    font-weight: 700;
+}
+
+.pp-switch-sub {
+    font-size: 0.9rem;
+    color: var(--color-text-muted);
+}
+
+/* Commission details stay editable when off; they just look quieter */
+.pp-commission-fields {
+    transition: opacity 0.2s;
+}
+
+.pp-commission-fields.is-off {
+    opacity: 0.6;
+}
+
+.pp-commission-fields.is-off:focus-within,
+.pp-commission-fields.is-off:hover {
+    opacity: 1;
+}
+
+/* ---------- Live preview card ---------- */
+.pp-pcard {
+    position: relative;
+    padding: var(--space-2);
+    background: #fff;
+    border: 1.5px solid var(--color-ink);
+    border-radius: 14px;
+    box-shadow: 0 4px 14px rgba(53, 32, 21, 0.08);
+    overflow: hidden;
+    isolation: isolate;
+}
+
+/* a faint red abaka corner, like the artist cards, kept away from the text */
+.pp-pcard::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    right: -28px;
+    bottom: -34px;
+    width: 130px;
+    height: 130px;
+    background: url("../../assets/images/Artist%20Page/abakaRed.svg") center / contain no-repeat;
+    opacity: 0.3;
+    pointer-events: none;
+}
+
+.pp-pcard-top {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.pp-pcard-avatar {
+    flex: none;
+    width: 5.5rem;
+    height: 5.5rem;
+    padding: 3px;
+    background: #fff;
+    border-radius: 50%;
+    box-shadow: 0 4px 12px rgba(53, 32, 21, 0.18);
+}
+
+.pp-pcard-avatar img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+    background: #f7ddb9;
+}
+
+.pp-pcard-id {
+    min-width: 0;
+}
+
+.pp-pcard-id p {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.pp-pcard-name {
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+    line-height: 1.1;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: #181512;
+}
+
+.pp-pcard-role {
+    margin-top: 0.25rem !important;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #181512;
+}
+
+.pp-pcard-loc {
+    font-size: 0.8rem;
+    color: #5c534e;
+}
+
+.pp-pcard-text {
+    margin: var(--space-2) 0 0.75rem;
+    font-size: 0.85rem;
+    line-height: 1.45;
+    color: #5c534e;
+    overflow-wrap: anywhere;
+}
+
+/* A line that is still empty shows in a quieter style so artists see what is missing */
+.pp-pcard .is-placeholder {
+    font-style: italic;
+    color: #6b7280;
+}
+
+.pp-pcard-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.pp-tag {
+    display: inline-block;
+    padding: 0.15rem 0.7rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--color-ink);
+    background: #eef1f6;
+    border-radius: var(--radius-pill);
+}
+
+.pp-tag.is-open {
+    background: var(--color-accent);
+}
+
+.pp-tag--plain {
+    color: var(--color-navy);
+    background: #e3ecff;
+}
+
+/* ---------- Checklist + Save ---------- */
+.pp-save h2 {
+    margin-bottom: 0.25rem;
+}
+
+.pp-progress-text {
+    margin: 0.6rem 0 0.5rem;
+    font-weight: 700;
+}
+
+.pp-progress {
+    height: 0.6rem;
+    margin-bottom: var(--space-2);
+    background: #eef1f6;
+    border-radius: var(--radius-pill);
+    overflow: hidden;
+}
+
+.pp-progress span {
+    display: block;
+    width: 0;
+    height: 100%;
+    background: var(--color-accent);
+    border-radius: var(--radius-pill);
+    transition: width 0.3s ease;
+}
+
+.pp-checklist {
+    display: grid;
+    gap: 0.35rem;
+    margin: 0 0 var(--space-2);
+    padding: 0;
+    list-style: none;
+    font-size: 0.95rem;
+}
+
+.pp-checklist li {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+/* Words as well as a symbol: "Done" / "To do" (never colour alone) */
+.pp-check-state {
+    flex: none;
+    min-width: 3.4rem;
+    padding: 0.05rem 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-align: center;
+    color: var(--color-text-muted);
+    background: #eef1f6;
+    border-radius: var(--radius-pill);
+}
+
+.pp-checklist .is-done .pp-check-state {
+    color: var(--color-success);
+    background: var(--color-success-bg);
+}
+
+.pp-checklist .is-done .pp-check-label {
+    color: var(--color-text-muted);
+}
+
+.pp-save .form-message {
+    margin: var(--space-2) 0 0;
+}
+
+.pp-save .btn {
+    width: 100%;
+    margin-top: var(--space-3);
+    font-size: 1.05rem;
+}
+
+.pp-save .btn+.btn {
+    margin-top: 0.6rem;
+}
+
+.pp-save-note a {
+    font-weight: 700;
+}
+
+.pp-save .btn:focus-visible {
+    outline-color: var(--color-primary-dark);
+}
+
+.pp-save-note {
+    margin: 0.75rem 0 0;
+    font-size: 0.85rem;
+    text-align: center;
+    color: var(--color-text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pp * {
+        transition: none !important;
+    }
+}

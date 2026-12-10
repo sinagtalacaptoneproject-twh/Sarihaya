@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="../../css/components/loader.css" />
+  <script src="../../js/components/loader.js"></script>
+  <title>Track Order | Sarihaya</title>
+  <link rel="stylesheet" href="../../css/variable.css" />
+  <link rel="stylesheet" href="../../css/base.css" />
+  <link rel="stylesheet" href="../../css/components/forms.css" />
+  <link rel="stylesheet" href="../../css/components/navbar.css" />
+  <link rel="stylesheet" href="../../css/pages/orders.css" />
+</head>
+
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header id="site-header" class="site-header"></header>
+
+  <!-- Hidden until the page script has checked who is logged in -->
+  <main id="main" class="ord" hidden>
+    <section class="ord-hero" aria-labelledby="ord-title">
+      <div class="ord-hero-inner">
+        <div>
+          <h1 id="ord-title">Track your order</h1>
+          <p id="ord-sub">Follow your handmade pieces from the artist’s workshop to your door.</p>
+        </div>
+        <div id="ot-tabs" class="ot-tabs" role="tablist" aria-label="Order stages" hidden></div>
+      </div>
+    </section>
+
+    <div class="ord-wrap">
+      <p class="co-back"><a id="back-link" href="#"><span aria-hidden="true">←</span> Back to My Orders</a></p>
+
+      <p id="detail-status" role="status">Loading your order...</p>
+      <p id="detail-error" class="form-message form-message--error" role="alert"></p>
+      <p id="action-success" class="form-message form-message--success" role="status"></p>
+
+      <article id="order-detail" hidden>
+        <p id="order-meta" class="ot-meta"></p>
+        <p id="cancelled-note" class="ot-cancelled" hidden></p>
+        <div id="ot-panel" class="ot-panel" role="tabpanel" tabindex="-1"></div>
+      </article>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  </main>
+
+  <script type="module" src="../../js/pages/orderDetail.js"></script>
+</body>
+
+</html>

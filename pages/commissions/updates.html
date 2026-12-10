@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="../../css/components/loader.css" />
+  <script src="../../js/components/loader.js"></script>
+  <title>Commission Updates | Sarihaya</title>
+  <link rel="stylesheet" href="../../css/variable.css" />
+  <link rel="stylesheet" href="../../css/base.css" />
+  <link rel="stylesheet" href="../../css/components/forms.css" />
+  <link rel="stylesheet" href="../../css/components/navbar.css" />
+  <link rel="stylesheet" href="../../css/pages/commission-updates.css" />
+</head>
+
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header id="site-header" class="site-header"></header>
+
+  <!-- Hidden until the login/role check passes -->
+  <main id="main" class="container cu" hidden>
+
+    <!-- Header panel: back link, title, and (for one commission) its title, stage and key facts -->
+    <section class="cu-head" aria-labelledby="page-title">
+      <a id="back-link" class="cu-back" href="#">Back</a>
+      <h1 id="page-title" tabindex="-1">Commission updates</h1>
+      <p id="page-intro">Follow the progress of your accepted commissions here. This is separate from Messages.</p>
+
+      <div id="thread-head" class="cu-thread-head" hidden>
+        <div class="cu-thread-top">
+          <h2 id="thread-title" class="cu-thread-title"></h2>
+          <span id="thread-pill" class="cu-pill"></span>
+        </div>
+        <p id="thread-party" class="cu-party"></p>
+        <dl id="thread-facts" class="cu-facts"></dl>
+      </div>
+    </section>
+
+    <p id="page-status" class="cu-status" role="status">Loading...</p>
+    <p id="page-error" class="form-message form-message--error" role="alert"></p>
+
+    <!-- List of commissions (no id in the address) -->
+    <ul id="commission-list" class="cu-list" hidden></ul>
+
+    <!-- One commission: stage tracker, timeline and the form to post an update -->
+    <div id="thread" class="cu-active" hidden>
+      <ol id="stage-steps" class="cu-steps" aria-label="Commission stage"></ol>
+
+      <p id="closed-note" class="cu-notice" role="status" hidden></p>
+
+      <div id="thread-layout" class="cu-layout">
+        <section aria-labelledby="timeline-title">
+          <h2 id="timeline-title" class="cu-section-title">Timeline</h2>
+          <ul id="update-list" class="cu-feed" aria-live="polite"></ul>
+          <div id="no-updates" class="cu-empty" hidden>
+            <h3>No updates yet</h3>
+            <p id="no-updates-text">Be the first to post one.</p>
+          </div>
+        </section>
+
+        <form id="update-form" class="cu-composer" novalidate>
+          <h2 class="cu-section-title">Post an update</h2>
+
+          <div class="cu-field">
+            <label for="update-body">Update</label>
+            <textarea id="update-body" rows="4" maxlength="1000" aria-describedby="body-count update-error"></textarea>
+            <p id="body-count" class="cu-count">0 / 1000</p>
+            <p id="update-error" class="field-error" role="alert"></p>
+          </div>
+
+          <div class="cu-field">
+            <span class="cu-label" id="pictures-label">Pictures (optional, up to 3)</span>
+            <label class="cu-drop">
+              <input type="file" id="update-images" accept="image/jpeg,image/png,image/webp" multiple
+                aria-labelledby="pictures-label" aria-describedby="images-error" />
+              <span class="cu-drop-title">Choose pictures</span>
+              <span class="cu-drop-hint">JPG, PNG or WebP</span>
+            </label>
+            <ul id="update-previews" class="cu-previews" aria-label="Chosen pictures"></ul>
+            <p id="images-error" class="field-error" role="alert"></p>
+          </div>
+
+          <div class="cu-field" id="stage-field" hidden>
+            <label for="update-stage">Move the commission to (optional)</label>
+            <select id="update-stage"></select>
+          </div>
+
+          <p id="form-message" class="form-message form-message--error" role="alert"></p>
+          <p id="form-success" class="form-message form-message--success" role="status"></p>
+
+          <button type="submit" id="update-button" class="btn btn-primary cu-submit">Post update</button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="../../js/pages/commissionUpdates.js"></script>
+</body>
+
+</html>

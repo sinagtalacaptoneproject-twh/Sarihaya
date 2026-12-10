@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="../../css/components/loader.css" />
+  <script src="../../js/components/loader.js"></script>
+  <title>Discover | Sarihaya</title>
+  <link rel="stylesheet" href="../../css/variable.css" />
+  <link rel="stylesheet" href="../../css/base.css" />
+  <link rel="stylesheet" href="../../css/components/forms.css" />
+  <link rel="stylesheet" href="../../css/components/navbar.css" />
+  <link rel="stylesheet" href="../../css/pages/shop.css" />
+</head>
+
+<body>
+  <a class="skip-link" href="#results">Skip to artworks</a>
+
+  <header id="site-header" class="site-header"></header>
+
+  <!-- Hidden until the page script has checked who is logged in (visitors are welcome here) -->
+  <main id="main" hidden>
+
+    <!-- Hero -->
+    <section class="discover-hero" aria-labelledby="discover-title">
+      <div class="discover-hero-inner">
+        <h1 id="discover-title" class="discover-title">
+          <span class="discover-title-line" style="--d: 0">Discover art </span>
+          <span class="discover-title-line" style="--d: 1">that shines</span>
+        </h1>
+        <p class="discover-sub">Explore handmade hats, baskets, and more, each one woven by a Filipino artist.</p>
+      </div>
+      <div class="discover-weave" aria-hidden="true"></div>
+    </section>
+
+    <div class="discover-layout">
+      <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+
+      <!-- Filters -->
+      <aside class="filters-panel" id="filters-panel" aria-labelledby="filters-heading">
+        <form id="filters-form" class="filters" novalidate>
+          <div class="filters-head">
+            <h2 id="filters-heading">Filters</h2>
+            <button type="button" id="clear-all" class="link-button" disabled>Clear all</button>
+            <button type="button" id="close-drawer" class="drawer-close" aria-label="Close filters">
+              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+          </div>
+
+          <fieldset class="filter-group">
+            <legend>Category</legend>
+            <div id="category-options" class="radio-list"></div>
+          </fieldset>
+
+          <fieldset class="filter-group">
+            <legend>Price range</legend>
+            <div class="price-range">
+              <label class="price-field" for="price-min">
+                <span class="visually-hidden">Lowest price in pesos</span>
+                <span class="price-prefix" aria-hidden="true">₱</span>
+                <input type="number" id="price-min" name="price-min" min="0" step="1" inputmode="numeric"
+                  placeholder="Min" />
+              </label>
+              <span class="price-dash" aria-hidden="true"></span>
+              <label class="price-field" for="price-max">
+                <span class="visually-hidden">Highest price in pesos</span>
+                <span class="price-prefix" aria-hidden="true">₱</span>
+                <input type="number" id="price-max" name="price-max" min="0" step="1" inputmode="numeric"
+                  placeholder="Max" />
+              </label>
+            </div>
+            <p id="price-hint" class="field-hint" role="status"></p>
+          </fieldset>
+
+          <fieldset class="filter-group">
+            <legend>Availability</legend>
+            <label class="switch" for="commission">
+              <input type="checkbox" id="commission" name="commission" role="switch" />
+              <span class="switch-track" aria-hidden="true"></span>
+              <span class="switch-text">Available for commission</span>
+            </label>
+            <label class="switch" for="in-stock">
+              <input type="checkbox" id="in-stock" name="in-stock" role="switch" />
+              <span class="switch-track" aria-hidden="true"></span>
+              <span class="switch-text">In stock only</span>
+            </label>
+          </fieldset>
+
+          <button type="button" id="show-results" class="btn btn-accent btn-block drawer-apply">Show results</button>
+        </form>
+      </aside>
+
+      <!-- Results -->
+      <section id="results" class="results" aria-labelledby="results-heading" tabindex="-1">
+        <div class="toolbar">
+          <div class="search-pill" role="search">
+            <button type="button" id="open-filters" class="search-pill-menu" aria-label="Open filters"
+              aria-controls="filters-panel" aria-expanded="false">
+              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round">
+                <line x1="4" y1="7" x2="20" y2="7" />
+                <line x1="4" y1="12" x2="20" y2="12" />
+                <line x1="4" y1="17" x2="20" y2="17" />
+              </svg>
+              <span class="filter-dot" id="filter-dot" hidden></span>
+            </button>
+            <label class="visually-hidden" for="search">Search artworks and crafts</label>
+            <input type="search" id="search" name="search" placeholder="Search artworks and crafts"
+              autocomplete="off" />
+            <button type="button" id="clear-search" class="search-pill-clear" aria-label="Clear search" hidden>
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2.2" stroke-linecap="round">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+            <span class="search-pill-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round">
+                <circle cx="11" cy="11" r="7" />
+                <line x1="20" y1="20" x2="16.2" y2="16.2" />
+              </svg>
+            </span>
+          </div>
+
+          <div class="sort" id="sort-wrap">
+            <label class="visually-hidden" for="sort">Sort by</label>
+            <select id="sort" name="sort" class="sort-native"></select>
+            <button type="button" id="sort-button" class="sort-button" aria-haspopup="listbox" aria-expanded="false"
+              aria-controls="sort-menu">
+              <span id="sort-label">Sort by</span>
+              <svg aria-hidden="true" class="sort-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+            <ul id="sort-menu" class="sort-menu" role="listbox" aria-label="Sort by" tabindex="-1" hidden></ul>
+          </div>
+        </div>
+
+        <p id="filter-note" class="notice" role="status" hidden>
+          <span id="filter-text"></span>
+          <a id="clear-filter" href="#">Show all artworks</a>
+        </p>
+
+        <div id="chips" class="chips" aria-label="Active filters" hidden></div>
+
+        <div class="results-head">
+          <h2 id="results-heading">All Products</h2>
+          <p id="artworks-status" class="results-count" role="status">Loading artworks...</p>
+        </div>
+
+        <p id="artworks-error" class="form-message form-message--error" role="alert"></p>
+
+        <ul id="artwork-list" class="discover-grid"></ul>
+        <ul id="skeletons" class="discover-grid" aria-hidden="true"></ul>
+
+        <div id="empty-state" class="empty-state" hidden>
+          <div class="empty-art" aria-hidden="true"><span></span><span></span><span></span></div>
+          <h3>No artworks match yet</h3>
+          <p>Try a different word, widen the price range, or start fresh.</p>
+          <button type="button" id="empty-reset" class="btn btn-accent">Clear all filters</button>
+        </div>
+
+        <p class="more-row"><button type="button" id="more-button" class="btn btn-secondary" hidden>Show more</button>
+        </p>
+      </section>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  </main>
+
+  <script type="module" src="../../js/pages/products.js"></script>
+</body>
+
+</html>

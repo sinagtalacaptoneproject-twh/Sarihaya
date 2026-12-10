@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Cart | Sarihaya</title>
+  <link rel="stylesheet" href="../../css/variable.css" />
+  <link rel="stylesheet" href="../../css/base.css" />
+  <link rel="stylesheet" href="../../css/components/forms.css" />
+  <link rel="stylesheet" href="../../css/components/navbar.css" />
+  <link rel="stylesheet" href="../../css/pages/shop.css" />
+  <link rel="stylesheet" href="../../css/pages/cart.css" />
+</head>
+
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header id="site-header" class="site-header"></header>
+
+  <!-- Hidden until the login/role check passes -->
+  <main id="main" hidden>
+    <div class="cart-banner">
+      <div class="cart-banner__inner">
+        <h1>Your shopping cart</h1>
+        <p>Your favorite piece is almost yours</<!DOCTYPE html>
+          <html lang="en">
+
+          <head>
+            <meta charset="UTF-8" />
+            <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+            <link rel="stylesheet" href="../../css/components/loader.css" />
+            <script src="../../js/components/loader.js"></script>
+            <title>My Cart | Sarihaya</title>
+            <link rel="stylesheet" href="../../css/variable.css" />
+            <link rel="stylesheet" href="../../css/base.css" />
+            <link rel="stylesheet" href="../../css/components/forms.css" />
+            <link rel="stylesheet" href="../../css/components/navbar.css" />
+            <link rel="stylesheet" href="../../css/pages/shop.css" />
+            <link rel="stylesheet" href="../../css/pages/cart.css" />
+          </head>
+
+          <body>
+            <a class="skip-link" href="#main">Skip to main content</a>
+
+            <header id="site-header" class="site-header"></header>
+
+            <!-- Hidden until the login/role check passes -->
+            <main id="main" hidden>
+              <div class="cart-banner">
+                <div class="cart-banner__inner">
+                  <h1>Your shopping cart</h1>
+                  <p>Your favorite piece is almost yours</p>
+                </div>
+              </div>
+
+              <div class="container">
+                <p><a id="shop-link" class="back-link" href="#"><span aria-hidden="true">←</span> Back to shopping</a>
+                </p>
+
+                <p id="cart-status" role="status">Loading your cart...</p>
+                <p id="cart-error" class="form-message form-message--error" role="alert"></p>
+
+                <div class="cart-layout">
+                  <ul id="cart-list" class="cart-list"></ul>
+
+                  <section id="summary" class="summary" aria-labelledby="summary-heading" hidden>
+                    <h2 id="summary-heading">Order summary</h2>
+                    <dl class="summary-rows">
+                      <div class="summary-row">
+                        <dt>Subtotal <span class="summary-count">(<span id="summary-count">0</span> items)</span></dt>
+                        <dd id="summary-subtotal"></dd>
+                      </div>
+                      <div class="summary-row">
+                        <dt>Shipping</dt>
+                        <dd id="summary-shipping"></dd>
+                      </div>
+                      <div class="summary-row summary-row--total">
+                        <dt>Total</dt>
+                        <dd id="summary-total"></dd>
+                      </div>
+                    </dl>
+                    <p id="summary-note" class="summary-note" hidden></p>
+                    <a id="checkout-link" class="btn btn-primary" href="#" hidden>Proceed to checkout</a>
+                  </section>
+                </div>
+
+                <section id="cart-empty" class="cart-empty" hidden>
+                  <h2>Your cart is empty</h2>
+                  <p>Find something made by hand and bring it home.</p>
+                  <a id="empty-shop-link" class="btn btn-primary" href="#">Browse artworks</a>
+                </section>
+
+                <section id="complete-set" class="complete-set" aria-labelledby="complete-heading" hidden>
+                  <div class="complete-head">
+                    <h2 id="complete-heading">Complete the set</h2>
+                    <a id="browse-all" class="btn btn-secondary" href="#">Browse all</a>
+                  </div>
+                  <ul id="recommend-list" class="discover-grid recommend-grid"></ul>
+                </section>
+              </div>
+            </main>
+
+            <script type="module" src="../../js/pages/cart.js"></script>
+          </body>
+
+          </html>p>
+      </div>
+    </div>
+
+    <div class="container">
+      <p><a id="shop-link" class="back-link" href="#"><span aria-hidden="true">←</span> Back to shopping</a></p>
+
+      <p id="cart-status" role="status">Loading your cart...</p>
+      <p id="cart-error" class="form-message form-message--error" role="alert"></p>
+
+      <div class="cart-layout">
+        <ul id="cart-list" class="cart-list"></ul>
+
+        <section id="summary" class="summary" aria-labelledby="summary-heading" hidden>
+          <h2 id="summary-heading">Order summary</h2>
+          <dl class="summary-rows">
+            <div class="summary-row">
+              <dt>Subtotal <span class="summary-count">(<span id="summary-count">0</span> items)</span></dt>
+              <dd id="summary-subtotal"></dd>
+            </div>
+            <div class="summary-row">
+              <dt>Shipping</dt>
+              <dd id="summary-shipping"></dd>
+            </div>
+            <div class="summary-row summary-row--total">
+              <dt>Total</dt>
+              <dd id="summary-total"></dd>
+            </div>
+          </dl>
+          <p id="summary-note" class="summary-note" hidden></p>
+          <a id="checkout-link" class="btn btn-primary" href="#" hidden>Proceed to checkout</a>
+        </section>
+      </div>
+
+      <section id="cart-empty" class="cart-empty" hidden>
+        <h2>Your cart is empty</h2>
+        <p>Find something made by hand and bring it home.</p>
+        <a id="empty-shop-link" class="btn btn-primary" href="#">Browse artworks</a>
+      </section>
+
+      <section id="complete-set" class="complete-set" aria-labelledby="complete-heading" hidden>
+        <div class="complete-head">
+          <h2 id="complete-heading">Complete the set</h2>
+          <a id="browse-all" class="btn btn-secondary" href="#">Browse all</a>
+        </div>
+        <ul id="recommend-list" class="discover-grid recommend-grid"></ul>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="../../js/pages/cart.js"></script>
+</body>
+
+</html>

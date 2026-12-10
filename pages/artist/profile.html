@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="../../css/components/loader.css" />
+  <script src="../../js/components/loader.js"></script>
+  <title>Manage Profile | Sarihaya</title>
+  <link rel="stylesheet" href="../../css/variable.css" />
+  <link rel="stylesheet" href="../../css/base.css" />
+  <link rel="stylesheet" href="../../css/components/forms.css" />
+  <link rel="stylesheet" href="../../css/components/navbar.css" />
+  <link rel="stylesheet" href="../../css/pages/artist-publicprofile.css" />
+</head>
+
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header id="site-header" class="site-header"></header>
+
+  <!-- Hidden until the page script has checked who is logged in -->
+  <main id="main" class="container pp" hidden>
+
+    <!-- Header panel -->
+    <section class="pp-head" aria-labelledby="pp-title">
+      <div>
+        <h1 id="pp-title">Manage profile</h1>
+        <p>Update the information shown on your public profile. Buyers see it when they open your name. Everything
+          here is optional, and you choose what to share. Changes appear on your public profile after you save.</p>
+      </div>
+      <a id="view-public-link" class="pp-view" href="#">
+        View my public profile
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 5l5 5-5 5" />
+        </svg>
+      </a>
+    </section>
+
+    <form id="artist-profile-form" class="pp-layout" novalidate>
+
+      <div class="pp-col pp-col--main">
+
+        <!-- Photo -->
+        <section class="pp-card pp-photo" aria-labelledby="photo-heading">
+          <h2 id="photo-heading">Profile photo</h2>
+          <p class="pp-card-sub">A clear photo of you or your work helps buyers recognise your shop. Until you add one,
+            the Sarihaya default picture is shown.</p>
+
+          <div class="pp-photo-row">
+            <div class="pp-avatar">
+              <img id="current-avatar" class="pp-avatar-img" alt="Your current profile photo" />
+            </div>
+
+            <div class="pp-photo-actions field">
+              <div class="pp-drop" id="avatar-drop">
+                <input type="file" id="avatar" name="avatar" accept="image/jpeg,image/png,image/webp"
+                  aria-label="Choose a profile photo (JPG, PNG or WebP, up to 5 MB)"
+                  aria-describedby="avatar-status avatar-help avatar-error" />
+                <span class="pp-drop-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="M12 16V4" />
+                    <path d="m7 9 5-5 5 5" />
+                    <path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />
+                  </svg>
+                </span>
+                <span class="pp-drop-text" aria-hidden="true">
+                  <span class="pp-drop-title">Drag a photo here or <u>browse</u></span>
+                  <span class="pp-drop-sub">JPG, PNG or WebP, up to 5 MB</span>
+                </span>
+              </div>
+              <p id="avatar-status" class="pp-photo-status" role="status">Using the default picture.</p>
+              <p id="avatar-error" class="field-error" role="alert"></p>
+              <p id="avatar-help" class="pp-privacy">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                  stroke-linejoin="round" aria-hidden="true">
+                  <path d="M10 2.5 4 5v4.5c0 3.6 2.4 6.6 6 8 3.6-1.4 6-4.4 6-8V5l-6-2.5z" />
+                  <path d="m7.5 10 1.8 1.8L13 8" />
+                </svg>
+                <span>Your photo is checked and re-saved before upload. This also removes hidden camera information
+                  such as your location.</span>
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Account details: display name and contact information -->
+        <section class="pp-card pp-account" aria-labelledby="account-heading">
+          <h2 id="account-heading">Account details</h2>
+          <p class="pp-card-sub">Your name is shown on your public profile. Your email and contact number are private.
+            Buyers cannot see them.</p>
+
+          <div class="field">
+            <label for="full-name">Artist name (display name)</label>
+            <input type="text" id="full-name" name="full-name" maxlength="100" autocomplete="name"
+              aria-describedby="full-name-error" />
+            <p id="full-name-error" class="field-error" role="alert"></p>
+          </div>
+
+          <div class="pp-row">
+            <div class="field">
+              <label for="email">Email</label>
+              <input type="email" id="email" name="email" readonly aria-describedby="email-hint" />
+              <p id="email-hint" class="pp-hint">The email you log in with.</p>
+            </div>
+            <div class="field">
+              <label for="phone">Contact number <span class="pp-opt">Optional</span></label>
+              <input type="tel" id="phone" name="phone" maxlength="30" inputmode="tel" autocomplete="tel"
+                placeholder="e.g. 0917 123 4567" aria-describedby="phone-error" />
+              <p id="phone-error" class="field-error" role="alert"></p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Introduction -->
+        <section class="pp-card pp-intro" aria-labelledby="intro-heading">
+          <h2 id="intro-heading">Introduction</h2>
+          <p class="pp-card-sub">The first thing buyers read about you.</p>
+
+          <div class="field">
+            <label for="tagline">One-line introduction</label>
+            <input type="text" id="tagline" name="tagline" maxlength="120"
+              placeholder="e.g. Painting the colors of my hometown" aria-describedby="tagline-error" />
+            <div class="pp-meta">
+              <p id="tagline-error" class="field-error" role="alert"></p>
+              <p class="pp-count" data-count-for="tagline" aria-hidden="true"></p>
+            </div>
+          </div>
+
+          <div class="pp-row">
+            <div class="field">
+              <label for="specialty">Art style or medium</label>
+              <input type="text" id="specialty" name="specialty" maxlength="100" placeholder="e.g. Watercolor, weaving"
+                aria-describedby="specialty-error" />
+              <p id="specialty-error" class="field-error" role="alert"></p>
+            </div>
+            <div class="field">
+              <label for="location">Location</label>
+              <input type="text" id="location" name="location" maxlength="100" placeholder="e.g. Quezon City"
+                aria-describedby="location-error" />
+              <p id="location-error" class="field-error" role="alert"></p>
+            </div>
+          </div>
+
+          <div class="field pp-narrow">
+            <label for="years-active">Years creating art <span class="pp-opt">Optional</span></label>
+            <input type="number" id="years-active" name="years-active" min="0" max="80" step="1" inputmode="numeric"
+              placeholder="e.g. 8" aria-describedby="years-active-error" />
+            <p id="years-active-error" class="field-error" role="alert"></p>
+          </div>
+        </section>
+
+        <!-- Story -->
+        <section class="pp-card pp-story" aria-labelledby="story-heading">
+          <h2 id="story-heading">Your story</h2>
+          <p class="pp-card-sub">Share who you are and what shapes your work. Buyers love knowing the person behind the
+            art.</p>
+
+          <div class="field">
+            <label for="bio">About me</label>
+            <p class="pp-hint" id="bio-hint">A short introduction for visitors.</p>
+            <textarea id="bio" name="bio" rows="4" maxlength="1500" aria-describedby="bio-hint bio-error"></textarea>
+            <div class="pp-meta">
+              <p id="bio-error" class="field-error" role="alert"></p>
+              <p class="pp-count" data-count-for="bio" aria-hidden="true"></p>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="journey">Your creative journey</label>
+            <p class="pp-hint" id="journey-hint">How you started and what has shaped your art.</p>
+            <textarea id="journey" name="journey" rows="8" maxlength="3000"
+              aria-describedby="journey-hint journey-error"></textarea>
+            <div class="pp-meta">
+              <p id="journey-error" class="field-error" role="alert"></p>
+              <p class="pp-count" data-count-for="journey" aria-hidden="true"></p>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="inspirations">What inspires your art</label>
+            <textarea id="inspirations" name="inspirations" rows="3" maxlength="600"
+              aria-describedby="inspirations-error"></textarea>
+            <div class="pp-meta">
+              <p id="inspirations-error" class="field-error" role="alert"></p>
+              <p class="pp-count" data-count-for="inspirations" aria-hidden="true"></p>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="achievements">Achievements <span class="pp-opt">Optional</span></label>
+            <p class="pp-hint" id="achievements-hint">Exhibits, awards, features or anything you are proud of.</p>
+            <textarea id="achievements" name="achievements" rows="4" maxlength="1000"
+              aria-describedby="achievements-hint achievements-error"></textarea>
+            <div class="pp-meta">
+              <p id="achievements-error" class="field-error" role="alert"></p>
+              <p class="pp-count" data-count-for="achievements" aria-hidden="true"></p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Find me online -->
+        <section class="pp-card pp-online" aria-labelledby="online-heading">
+          <h2 id="online-heading">Find me online</h2>
+          <p class="pp-card-sub">Links must start with <strong>https://</strong>. Leave a box empty to hide it.</p>
+
+          <div class="field">
+            <label for="website">Website</label>
+            <div class="pp-affix pp-affix--icon">
+              <span class="pp-affix-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M3 12h18" />
+                  <path d="M12 3c2.6 2.6 4 5.6 4 9s-1.4 6.4-4 9c-2.6-2.6-4-5.6-4-9s1.4-6.4 4-9z" />
+                </svg>
+              </span>
+              <input type="text" id="website" name="website" maxlength="200" placeholder="https://your-website.com"
+                inputmode="url" aria-describedby="website-error" />
+            </div>
+            <p id="website-error" class="field-error" role="alert"></p>
+          </div>
+
+          <div class="field">
+            <label for="facebook">Facebook page</label>
+            <div class="pp-affix pp-affix--icon">
+              <span class="pp-affix-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round">
+                  <path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z" />
+                </svg>
+              </span>
+              <input type="text" id="facebook" name="facebook" maxlength="200"
+                placeholder="https://facebook.com/yourpage" inputmode="url" aria-describedby="facebook-error" />
+            </div>
+            <p id="facebook-error" class="field-error" role="alert"></p>
+          </div>
+
+          <div class="field">
+            <label for="instagram">Instagram profile</label>
+            <div class="pp-affix pp-affix--icon">
+              <span class="pp-affix-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round">
+                  <rect x="3" y="3" width="18" height="18" rx="5" />
+                  <circle cx="12" cy="12" r="4" />
+                  <circle cx="17.2" cy="6.8" r="0.8" fill="currentColor" />
+                </svg>
+              </span>
+              <input type="text" id="instagram" name="instagram" maxlength="200"
+                placeholder="https://instagram.com/yourname" inputmode="url" aria-describedby="instagram-error" />
+            </div>
+            <p id="instagram-error" class="field-error" role="alert"></p>
+          </div>
+        </section>
+
+        <!-- Commissions -->
+        <section class="pp-card pp-commissions" aria-labelledby="commission-heading">
+          <h2 id="commission-heading">Commissions</h2>
+          <p class="pp-card-sub">Let buyers ask you to create a custom piece.</p>
+
+          <label class="pp-switch" for="commission">
+            <input type="checkbox" id="commission" name="commission" role="switch" />
+            <span class="pp-switch-track" aria-hidden="true"></span>
+            <span class="pp-switch-text">
+              <span class="pp-switch-title">I am open for commissions</span>
+              <span class="pp-switch-sub">Buyers can ask me to create custom artworks.</span>
+            </span>
+          </label>
+
+          <div id="commission-fields" class="pp-commission-fields">
+            <div class="field">
+              <label for="commission-note">What kind of commissions do you accept? <span
+                  class="pp-opt">Optional</span></label>
+              <textarea id="commission-note" name="commission-note" rows="3" maxlength="500"
+                aria-describedby="commission-note-error"></textarea>
+              <div class="pp-meta">
+                <p id="commission-note-error" class="field-error" role="alert"></p>
+                <p class="pp-count" data-count-for="commission-note" aria-hidden="true"></p>
+              </div>
+            </div>
+
+            <div class="pp-row">
+              <div class="field">
+                <label for="commission-price">Starting price <span class="pp-opt">Optional</span></label>
+                <div class="pp-affix pp-affix--pre">
+                  <span class="pp-affix-text" aria-hidden="true">₱</span>
+                  <input type="number" id="commission-price" name="commission-price" min="0" max="1000000" step="0.01"
+                    inputmode="decimal" placeholder="e.g. 3000" aria-describedby="commission-price-error" />
+                </div>
+                <p id="commission-price-error" class="field-error" role="alert"></p>
+              </div>
+              <div class="field">
+                <label for="commission-days">Usual time to finish <span class="pp-opt">Optional</span></label>
+                <div class="pp-affix pp-affix--post">
+                  <input type="number" id="commission-days" name="commission-days" min="1" max="365" step="1"
+                    inputmode="numeric" placeholder="e.g. 14" aria-describedby="commission-days-error" />
+                  <span class="pp-affix-text" aria-hidden="true">days</span>
+                </div>
+                <p id="commission-days-error" class="field-error" role="alert"></p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Shipping -->
+        <section class="pp-card pp-shipping" aria-labelledby="shipping-heading">
+          <h2 id="shipping-heading">Shipping</h2>
+          <p class="pp-card-sub">One flat fee, charged once per order.</p>
+
+          <div class="field pp-narrow">
+            <label for="shipping-fee">Shipping fee per order</label>
+            <div class="pp-affix pp-affix--pre">
+              <span class="pp-affix-text" aria-hidden="true">₱</span>
+              <input type="number" id="shipping-fee" name="shipping-fee" min="0" max="5000" step="0.01"
+                inputmode="decimal" aria-describedby="shipping-fee-hint shipping-fee-error" />
+            </div>
+            <p id="shipping-fee-hint" class="pp-hint">Enter 0 for free shipping.</p>
+            <p id="shipping-fee-error" class="field-error" role="alert"></p>
+          </div>
+        </section>
+      </div>
+
+      <div class="pp-col pp-col--side">
+
+        <!-- Live preview of the artist card -->
+        <section class="pp-card pp-preview" aria-labelledby="preview-heading">
+          <h2 id="preview-heading">How buyers see you</h2>
+          <p class="pp-card-sub">Updates as you type. Nothing is public until you save.</p>
+
+          <article class="pp-pcard" aria-label="Preview of your artist card">
+            <div class="pp-pcard-top">
+              <div class="pp-pcard-avatar">
+                <img id="pv-avatar" alt="" />
+              </div>
+              <div class="pp-pcard-id">
+                <p id="pv-name" class="pp-pcard-name">Your name</p>
+                <p id="pv-specialty" class="pp-pcard-role">Your art style</p>
+                <p id="pv-location" class="pp-pcard-loc">Your location</p>
+              </div>
+            </div>
+            <p id="pv-tagline" class="pp-pcard-text">Your one-line introduction will show here.</p>
+            <ul class="pp-pcard-tags">
+              <li id="pv-commission" class="pp-tag">Not taking commissions</li>
+              <li id="pv-shipping" class="pp-tag pp-tag--plain">Free shipping</li>
+            </ul>
+          </article>
+        </section>
+
+        <!-- Checklist + save -->
+        <section class="pp-card pp-save" aria-labelledby="save-heading">
+          <h2 id="save-heading">Profile checklist</h2>
+          <p id="pp-progress-text" class="pp-progress-text" role="status">0 of 6 done</p>
+          <div class="pp-progress" aria-hidden="true"><span id="pp-progress-bar"></span></div>
+          <ul id="pp-checklist" class="pp-checklist"></ul>
+
+          <p id="form-message" class="form-message form-message--error" role="alert"></p>
+          <p id="form-success" class="form-message form-message--success" role="status"></p>
+
+          <button type="submit" id="save-button" class="btn btn-accent">Save Changes</button>
+          <button type="button" id="cancel-button" class="btn btn-secondary">Cancel</button>
+          <p class="pp-save-note">Changes appear on your public profile right after you save.
+            Text size and other settings are in <a id="account-settings-link" href="#">Account settings</a>.</p>
+        </section>
+      </div>
+    </form>
+  </main>
+
+  <script type="module" src="../../js/pages/artistEditProfile.js"></script>
+</body>
+
+</html>

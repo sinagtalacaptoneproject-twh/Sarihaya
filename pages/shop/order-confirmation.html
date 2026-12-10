@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="../../css/components/loader.css" />
+  <script src="../../js/components/loader.js"></script>
+  <title>Order Placed | Sarihaya</title>
+  <link rel="stylesheet" href="../../css/variable.css" />
+  <link rel="stylesheet" href="../../css/base.css" />
+  <link rel="stylesheet" href="../../css/components/forms.css" />
+  <link rel="stylesheet" href="../../css/components/navbar.css" />
+  <link rel="stylesheet" href="../../css/pages/orders.css" />
+</head>
+
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header id="site-header" class="site-header"></header>
+
+  <!-- Hidden until the page script has checked who is logged in -->
+  <main id="main" class="ord" hidden>
+    <section class="ord-hero ord-hero--green" aria-labelledby="confirmation-heading">
+      <div class="ord-hero-inner">
+        <div>
+          <h1 id="confirmation-heading">Order placed!</h1>
+          <p>Thank you for buying handmade.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="ord-wrap">
+      <div id="journey-slot" class="journey-slot"></div>
+
+      <p id="confirmation-status" role="status">Loading your order...</p>
+      <p id="confirmation-error" class="form-message form-message--error" role="alert"></p>
+
+      <p id="confirmation-intro" class="oc-intro" hidden>Your order was sent to the artist. They will confirm it soon,
+        and you can follow it from
+        <strong>My Orders</strong>. Each artist ships their own items, so you may see more than one order below.
+      </p>
+
+      <ul id="confirmation-list" class="mo-list"></ul>
+
+      <p class="oc-actions">
+        <a id="orders-link" class="ord-btn ord-btn--solid" href="#">Track my orders</a>
+        <a id="shop-link" class="ord-btn ord-btn--outline" href="#">Continue shopping</a>
+      </p>
+    </div>
+  </main>
+
+  <script type="module" src="../../js/pages/orderConfirmation.js"></script>
+</body>
+
+</html>

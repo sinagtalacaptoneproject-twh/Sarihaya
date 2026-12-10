@@ -1,0 +1,121 @@
+/* Page loading screen (shared by every page). Logo: assets/images/logo-light.svg */
+.sh-loader {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    background: radial-gradient(circle at 50% 40%, #2563eb 0%, #1d4ed8 55%, #1e3a8a 100%);
+    color: #fff;
+    opacity: 1;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.sh-loader.is-done {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.sh-loader__logo {
+    width: clamp(110px, 22vw, 170px);
+    height: auto;
+    opacity: 0;
+    animation: sh-logo-in 0.45s ease 0.1s forwards, sh-logo-pulse 1.8s ease-in-out 0.6s infinite;
+}
+
+.sh-loader__bar {
+    position: relative;
+    width: clamp(120px, 30vw, 180px);
+    height: 4px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.25);
+}
+
+.sh-loader__bar::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 40%;
+    border-radius: inherit;
+    background: #ffc21a;
+    animation: sh-bar 1.1s ease-in-out infinite;
+}
+
+.sh-loader__text {
+    margin: 0;
+    min-height: 1.5em;
+    font-size: 0.95rem;
+    text-align: center;
+    color: rgba(255, 255, 255, 0.9);
+}
+
+@keyframes sh-logo-in {
+    from {
+        opacity: 0;
+        transform: scale(0.92);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes sh-logo-pulse {
+
+    0%,
+    100% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.05);
+    }
+}
+
+@keyframes sh-bar {
+    0% {
+        transform: translateX(-100%);
+    }
+
+    100% {
+        transform: translateX(260%);
+    }
+}
+
+html.sh-loading {
+    overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sh-loader__logo {
+        animation: sh-logo-in 0.01s forwards;
+    }
+
+    .sh-loader__bar::after {
+        animation: none;
+        width: 100%;
+    }
+
+    .sh-loader {
+        transition: none;
+    }
+}
+
+/* Self-contained, so the loader works even before base.css has loaded */
+.sh-loader .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
