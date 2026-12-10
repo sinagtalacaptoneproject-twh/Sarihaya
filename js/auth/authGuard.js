@@ -9,10 +9,17 @@ import { getSession, logoutUser } from "./authService.js";
 import { getMyProfile } from "../services/profileService.js";
 import { ROUTES, BASE_PATH, getRoleHome } from "../config/constants.js";
 
-// If the browser restores a page from its back/forward cache after logout,
-// reload it so the guard runs again.
-window.addEventListener("pageshow", (event) => {
-  if (event.persisted) window.location.reload();
+// Back/forward button: the browser may restore the page instantly from its back/forward cache.
+// That is fast, so we keep it, and only reload when the login changed while the page was away
+// (for example after logging out in another tab).
+let userIdOnLoad;
+getSession().then((session) => { userIdOnLoad = session ? session.user.id : null; });
+
+window.addEventListener("pageshow", async (event) => {
+  if (!event.persisted) return;
+  const session = await getSession();
+  const nowId = session ? session.user.id : null;
+  if (userIdOnLoad !== undefined && nowId !== userIdOnLoad) window.location.reload();
 });
 
 // The login page address, remembering where to come back to after logging in.
