@@ -11,7 +11,7 @@ export async function loginUser(email, password) {
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
 
   if (error) {
-    return { user: null, error: getFriendlyError(error, "Login failed. Please try again.") };
+    return { user: null, error: getFriendlyError(error, "Login failed. Try again.") };
   }
   return { user: data.user, error: null };
 }
@@ -26,7 +26,7 @@ export async function loginWithGoogle() {
     options: { redirectTo: new URL(ROUTES.login, window.location.origin).href },
   });
   if (error) {
-    return { error: getFriendlyError(error, "Could not start Google sign-in. Please try again.") };
+    return { error: getFriendlyError(error, "Couldn’t start Google sign-in. Try again.") };
   }
   return { error: null };
 }
@@ -52,7 +52,7 @@ export async function registerUser({ fullName, email, password }) {
     return {
       session: null,
       needsConfirmation: false,
-      error: getFriendlyError(error, "Registration failed. Please try again."),
+      error: getFriendlyError(error, "Registration failed. Try again."),
     };
   }
 
@@ -61,7 +61,7 @@ export async function registerUser({ fullName, email, password }) {
     return {
       session: null,
       needsConfirmation: false,
-      error: "This email is already registered. Please log in instead.",
+      error: "This email is already registered. Log in instead.",
     };
   }
 
@@ -90,7 +90,7 @@ export async function updatePassword(newPassword) {
   const { error } = await supabase.auth.updateUser({ password: newPassword });
 
   if (error) {
-    return { error: getFriendlyError(error, "Could not update your password. Please try again.") };
+    return { error: getFriendlyError(error, "Couldn’t update your password. Try again.") };
   }
   return { error: null };
 }
@@ -117,10 +117,10 @@ function getFriendlyError(error, fallback) {
     return "Incorrect email or password.";
   }
   if (message.includes("email not confirmed")) {
-    return "Please confirm your email address before logging in.";
+    return "Confirm your email address before logging in.";
   }
   if (message.includes("already registered")) {
-    return "This email is already registered. Please log in instead.";
+    return "This email is already registered. Log in instead.";
   }
   if (message.includes("different from the old password")) {
     return "Your new password must be different from your old password.";
@@ -129,16 +129,16 @@ function getFriendlyError(error, fallback) {
     return "Password is too weak. Use at least 6 characters.";
   }
   if (message.includes("rate limit") || message.includes("too many") || message.includes("security purposes")) {
-    return "Too many attempts. Please wait a few minutes and try again.";
+    return "Too many attempts. Wait a few minutes and try again.";
   }
   if (message.includes("error sending")) {
-    return "We could not send the email right now. Please try again later.";
+    return "We couldn’t send the email right now. Try again in a few minutes.";
   }
   if (message.includes("signups not allowed") || message.includes("signup is disabled")) {
     return "Registration is currently disabled.";
   }
   if (message.includes("failed to fetch") || message.includes("network")) {
-    return "Network error. Please check your internet connection.";
+    return "Network error. Check your internet connection.";
   }
   return fallback;
 }

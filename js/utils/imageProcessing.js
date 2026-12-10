@@ -41,7 +41,7 @@ export async function detectFileType(file) {
 export async function verifyFileSignature(file) {
   const detected = await detectFileType(file);
   if (!detected || detected !== file.type) {
-    return '"' + file.name + '" is not a genuine file of the type it claims to be. Please choose a real JPG, PNG, WebP or PDF.';
+    return '"' + file.name + '" is not a genuine file of the type it claims to be. Choose a real JPG, PNG, WebP or PDF.';
   }
   return "";
 }
@@ -68,7 +68,7 @@ export async function prepareImageForUpload(file, { maxDimension = MAX_DIMENSION
   try {
     const { width, height } = bitmap;
     if (width * height > MAX_INPUT_PIXELS) {
-      return { file: null, error: '"' + file.name + '" is too large in size (pixels). Please use a smaller picture.' };
+      return { file: null, error: '"' + file.name + '" is too large in size (pixels). Use a smaller picture.' };
     }
     if (Math.min(width, height) < MIN_DIMENSION) {
       return { file: null, error: '"' + file.name + '" is too small. Pictures must be at least ' + MIN_DIMENSION + " pixels wide and tall." };
@@ -97,7 +97,7 @@ export async function prepareImageForUpload(file, { maxDimension = MAX_DIMENSION
     }
 
     if (!blob) return { file: null, error: '"' + file.name + '" could not be prepared for upload.' };
-    if (blob.size > MAX_OUTPUT_BYTES) return { file: null, error: '"' + file.name + '" is still too large after resizing. Please use a smaller picture.' };
+    if (blob.size > MAX_OUTPUT_BYTES) return { file: null, error: '"' + file.name + '" is still too large after resizing. Use a smaller picture.' };
 
     const extension = blob.type === "image/webp" ? "webp" : "jpg";
     return { file: new File([blob], "image." + extension, { type: blob.type }), error: null };

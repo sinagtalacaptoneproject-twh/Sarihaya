@@ -90,7 +90,7 @@ export async function getPublishedArtworks(options = {}) {
   if (error) {
     if (wasAborted(error)) return { artworks: [], hasMore: false, error: null, aborted: true };
     console.error("Could not load artworks:", error.message);
-    return { artworks: [], hasMore: false, error: "Could not load artworks. Please try again later." };
+    return { artworks: [], hasMore: false, error: "Couldn’t load artworks. Try again in a few minutes." };
   }
   return { artworks: data.slice(0, limit), hasMore: data.length > limit, error: null };
 }
@@ -126,7 +126,7 @@ export async function getPublishedArtworkById(id) {
 
   if (error) {
     console.error("Could not load artwork:", error.message);
-    return { artwork: null, error: "Could not load this artwork. Please try again later." };
+    return { artwork: null, error: "Couldn’t load this artwork. Try again in a few minutes." };
   }
   return { artwork: data, error: null };
 }
@@ -141,7 +141,7 @@ export async function getArtworkGallery(artworkId) {
 
   if (error) {
     console.error("Could not load gallery:", error.message);
-    return { images: [], error: "Could not load the pictures. Please try again later." };
+    return { images: [], error: "Couldn’t load the pictures. Try again in a few minutes." };
   }
   return { images: data, error: null };
 }
@@ -169,7 +169,7 @@ export async function getArtists(options = {}) {
   if (error) {
     if (wasAborted(error)) return { artists: [], hasMore: false, error: null, aborted: true };
     console.error("Could not load artists:", error.message);
-    return { artists: [], hasMore: false, error: "Could not load artists. Please try again later." };
+    return { artists: [], hasMore: false, error: "Couldn’t load artists. Try again in a few minutes." };
   }
   return { artists: data.slice(0, limit), hasMore: data.length > limit, error: null };
 }
@@ -192,7 +192,7 @@ export async function getMyArtworks({ from = 0, limit = 12 } = {}) {
 
   if (error) {
     console.error("Could not load your artworks:", error.message);
-    return { artworks: [], hasMore: false, error: "Could not load your artworks. Please try again later." };
+    return { artworks: [], hasMore: false, error: "Couldn’t load your artworks. Try again in a few minutes." };
   }
   return { artworks: data.slice(0, limit), hasMore: data.length > limit, error: null };
 }
@@ -208,7 +208,7 @@ export async function getMyArtworkTotals() {
 
   if (all.error || published.error) {
     console.error("Could not count artworks:", (all.error || published.error).message);
-    return { total: 0, published: 0, error: "Could not load your totals. Please try again later." };
+    return { total: 0, published: 0, error: "Couldn’t load your totals. Try again in a few minutes." };
   }
   return { total: all.count || 0, published: published.count || 0, error: null };
 }
@@ -227,7 +227,7 @@ export async function getMyArtworkById(id) {
 
   if (error) {
     console.error("Could not load artwork:", error.message);
-    return { artwork: null, error: "Could not load this artwork. Please try again later." };
+    return { artwork: null, error: "Couldn’t load this artwork. Try again in a few minutes." };
   }
   return { artwork: data, error: null };
 }
@@ -243,7 +243,7 @@ export async function getMyArtworkImages(artworkId) {
 
   if (error) {
     console.error("Could not load images:", error.message);
-    return { images: [], error: "Could not load the pictures. Please try again later." };
+    return { images: [], error: "Couldn’t load the pictures. Try again in a few minutes." };
   }
   return { images: data, error: null };
 }
@@ -265,7 +265,7 @@ export async function getLowStockArtworks() {
 
   if (error) {
     console.error("Could not load stock alerts:", error.message);
-    return { artworks: [], error: "Could not load stock alerts." };
+    return { artworks: [], error: "Couldn’t load stock alerts." };
   }
   return { artworks: data, error: null };
 }
@@ -334,7 +334,7 @@ async function uploadGalleryImages(userId, artworkId, items, startPosition, onPr
     if (rowError || !row) {
       console.error("Saving image failed:", rowError ? rowError.message : "no row");
       await rollback();
-      return { error: friendlyDbError(rowError, "Could not save the image. Please try again.") };
+      return { error: friendlyDbError(rowError, "Couldn’t save the image. Try again.") };
     }
     registeredIds.push(row.id);
     if (onProgress) onProgress(index + 1, prepared.files.length);
@@ -373,7 +373,7 @@ export async function createArtwork(artwork, onProgress) {
 
   if (insertError || !created) {
     console.error("Saving artwork failed:", insertError ? insertError.message : "no row");
-    return { error: friendlyDbError(insertError, "Could not save the artwork. Only approved artist accounts can add artworks.") };
+    return { error: friendlyDbError(insertError, "Couldn’t save the artwork. Only approved artist accounts can add artworks.") };
   }
 
   // 2. Upload and register the images
@@ -412,7 +412,7 @@ export async function updateImageAlt(imageId, altText) {
 
   if (error || !data || data.length === 0) {
     console.error("Could not update image description:", error ? error.message : "no row updated");
-    return { error: "Could not save an image description. Please try again." };
+    return { error: "Couldn’t save an image description. Try again." };
   }
   return { error: null };
 }
@@ -426,7 +426,7 @@ export async function setCoverImage(images, coverId) {
     const { error } = await supabase.from("artwork_images").update({ position }).eq("id", ordered[position].id);
     if (error) {
       console.error("Could not reorder images:", error.message);
-      return { error: "Could not change the cover image. Please try again." };
+      return { error: "Couldn’t change the cover image. Try again." };
     }
   }
   return { error: null };
@@ -438,7 +438,7 @@ export async function removeArtworkImage(image) {
 
   if (error || !data || data.length === 0) {
     console.error("Could not remove image:", error ? error.message : "no row deleted");
-    return { error: friendlyDbError(error, "Could not remove the image. Please try again.") };
+    return { error: friendlyDbError(error, "Couldn’t remove the image. Try again.") };
   }
   // The artwork is already updated, so a failure while deleting the files is harmless
   await supabase.storage.from(BUCKET).remove([image.path, image.thumb_path].filter(Boolean));
@@ -468,7 +468,7 @@ export async function updateArtwork(id, values) {
 
   if (error || !data || data.length === 0) {
     console.error("Could not update artwork:", error ? error.message : "no row updated");
-    return { error: friendlyDbError(error, "Could not save your changes. Please try again.") };
+    return { error: friendlyDbError(error, "Couldn’t save your changes. Try again.") };
   }
   return { error: null };
 }
@@ -483,7 +483,7 @@ export async function updateArtworkStatus(id, status) {
 
   if (error || !data || data.length === 0) {
     console.error("Could not update status:", error ? error.message : "no row updated");
-    return { error: friendlyDbError(error, "Could not update the artwork. Please try again.") };
+    return { error: friendlyDbError(error, "Couldn’t update the artwork. Try again.") };
   }
   return { error: null };
 }
@@ -504,7 +504,7 @@ export async function deleteArtwork(artwork) {
   }
   if (error || !data || data.length === 0) {
     console.error("Could not delete artwork:", error ? error.message : "no row deleted");
-    return { error: "Could not delete the artwork. Please try again." };
+    return { error: "Couldn’t delete the artwork. Try again." };
   }
 
   // Remove the image files too (if this fails, the artwork is still deleted)
@@ -518,7 +518,7 @@ export function getFriendlyStorageError(error) {
   const message = (error.message || "").toLowerCase();
 
   if (message.includes("maximum allowed size") || message.includes("too large")) {
-    return "The file is too large. Please use a file of 5 MB or less.";
+    return "The file is too large. Use a file of 5 MB or less.";
   }
   if (message.includes("mime type")) {
     return "That file type is not allowed.";
@@ -527,10 +527,10 @@ export function getFriendlyStorageError(error) {
     return "Your account is not allowed to upload this file.";
   }
   if (message.includes("bucket not found")) {
-    return "File storage is not set up yet. Please run the storage SQL files in Supabase.";
+    return "File storage is not set up yet. Run the storage SQL files in Supabase.";
   }
   if (message.includes("failed to fetch") || message.includes("network")) {
-    return "Network error. Please check your internet connection.";
+    return "Network error. Check your internet connection.";
   }
-  return "Could not upload the file. Please try again.";
+  return "Couldn’t upload the file. Try again.";
 }

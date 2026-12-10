@@ -22,10 +22,10 @@ const submitButton = document.getElementById("login-button");
 const googleButton = document.getElementById("google-button");
 
 const NO_PROFILE_MESSAGE =
-  "Your account has no profile yet. Please contact the Sarihaya administrator.";
+  "Your account has no profile yet. Contact the Sarihaya administrator.";
 
 const SUSPENDED_MESSAGE =
-  "This account has been suspended. Please contact the Sarihaya administrator.";
+  "This account has been suspended. Contact the Sarihaya administrator.";
 
 // Clear all messages and invalid markers.
 function clearMessages() {
@@ -138,15 +138,12 @@ async function init() {
   // Messages passed from other pages through the URL
   const params = new URLSearchParams(window.location.search);
   const reason = params.get("reason");
-  if (getSafeNext(params.get("next"))) {
-    formSuccess.textContent = "Please log in to continue.";
-  }
   if (reason === "no-profile") {
     formMessage.textContent = NO_PROFILE_MESSAGE;
   } else if (reason === "suspended") {
     formMessage.textContent = SUSPENDED_MESSAGE;
   } else if (reason === "password-reset") {
-    formSuccess.textContent = "Your password was updated. Please log in with your new password.";
+    formSuccess.textContent = "Your password was updated. Log in with your new password.";
   }
 
   const session = await getSession();

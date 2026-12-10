@@ -5,6 +5,7 @@
 //   - logged-in users see: Cart, Messages, Profile, Log Out (plus dashboards for artists/admins)
 // Fills <header id="site-header"> and adds a footer at the end of the page.
 // ============================================================
+import "../utils/fieldErrors.js";
 import { ROUTES, ROLES, SITE_NAME, ADMIN_LINKS, getArtistPublicUrl } from "../config/constants.js";
 import { isSafeImageUrl } from "./artworkCard.js";
 import { getMyUserProfile } from "../services/userProfileService.js";

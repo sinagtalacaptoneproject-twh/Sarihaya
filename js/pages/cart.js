@@ -28,9 +28,9 @@ let loadToken = 0; // ignores an older load that finishes after a newer one
 
 // Returns a message when the item cannot be bought as it is now, otherwise "".
 function getItemProblem(item) {
-  if (!item.is_available) return "No longer available. Please remove it.";
-  if (item.stock <= 0) return "Out of stock. Please remove it or check back later.";
-  if (item.quantity > item.stock) return "Only " + item.stock + " available. Please lower the quantity.";
+  if (!item.is_available) return "No longer available. Remove it.";
+  if (item.stock <= 0) return "Out of stock. Remove it or check back later.";
+  if (item.quantity > item.stock) return "Only " + item.stock + " available. Lower the quantity.";
   return "";
 }
 

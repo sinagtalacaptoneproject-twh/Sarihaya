@@ -5,6 +5,7 @@
 
 .auth-card h2 {
   font-family: "BRAKE", sans-serif;
+  text-transform: uppercase;
 }
 
 .auth-layout {
@@ -37,9 +38,9 @@
   font-size: clamp(2rem, 3vw, 3.2rem);
   font-weight: normal;
   line-height: 1.3;
-  text-transform: uppercase;
   max-width: 450px;
   margin: 0;
+  text-transform: uppercase;
 }
 
 .auth-brand-text {
@@ -93,6 +94,7 @@
   text-align: center;
   margin: 0 0 5px;
   color: var(--color-ink);
+  text-transform: uppercase;
 }
 
 .auth-subtitle {

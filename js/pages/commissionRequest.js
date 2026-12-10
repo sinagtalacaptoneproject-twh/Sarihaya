@@ -138,7 +138,7 @@ async function init() {
   const artistParam = new URLSearchParams(window.location.search).get("artist");
   if (!isValidUuid(artistParam)) {
     intro.textContent = "";
-    errorMessage.textContent = "No artist was selected. Please open an artist's portfolio and choose \"Request a commission\".";
+    errorMessage.textContent = "No artist was selected. Open an artist's portfolio and choose \"Request a commission\".";
     return;
   }
 

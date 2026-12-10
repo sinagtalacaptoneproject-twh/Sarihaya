@@ -44,8 +44,8 @@ label input[type="checkbox"] { width: 1.3rem; height: 1.3rem; margin-right: 0.5r
 
 .form-message { border-radius: 8px; padding: 0.8rem 1rem; margin-bottom: var(--space-2); font-weight: 600; }
 .form-message:empty { display: none; }
-.form-message--error { color: var(--color-error); background: var(--color-error-bg); border-left: 6px solid var(--color-error); }
-.form-message--success { color: var(--color-success); background: var(--color-success-bg); border-left: 6px solid var(--color-success); }
+.form-message--error { color: var(--color-error); background: var(--color-error-bg); border: 2px solid var(--color-error); }
+.form-message--success { color: var(--color-success); background: var(--color-success-bg); border: 2px solid var(--color-success); }
 
 /* ---------- Buttons (rounded, like the design) ---------- */
 .btn {
@@ -104,3 +104,17 @@ label input[type="checkbox"] { width: 1.3rem; height: 1.3rem; margin-right: 0.5r
 @media (prefers-reduced-motion: reduce) {
   .pw-toggle { transition: none; }
 }
+
+/* Subtle inline errors (WCAG 3.3.1): red field border plus a short text message, so colour is not the only cue. */
+input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="true"],
+form input[aria-invalid="true"], form select[aria-invalid="true"], form textarea[aria-invalid="true"] {
+  border: 2px solid var(--color-error) !important;
+  background-color: #fff !important;
+  color: var(--color-ink);
+  animation: none !important;
+}
+.field-error { font-size: 0.8125rem !important; font-weight: 500 !important; line-height: 1.4; margin-top: 0.25rem !important; color: var(--color-error); }
+.field-error:not(:empty)::before { content: "* "; }
+.form-message--error { background: none; border: 0; padding: 0; font-size: 0.875rem; font-weight: 500; }
+.form-message--error:not(:empty)::before { content: "* "; }
+.form-message--success { background: none; border: 0; padding: 0; font-size: 0.875rem; font-weight: 500; }

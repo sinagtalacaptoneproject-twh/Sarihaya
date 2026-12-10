@@ -59,7 +59,7 @@ export async function getUsers({ from = 0, limit = 12, search = "", role = "" } 
     const { data, error } = await query;
     if (error) {
         console.error("Could not load users:", error.message);
-        return { users: [], hasMore: false, error: "Could not load users. Please try again later." };
+        return { users: [], hasMore: false, error: "Couldn’t load users. Try again in a few minutes." };
     }
     return { users: data.slice(0, limit), hasMore: data.length > limit, error: null };
 }
@@ -74,7 +74,7 @@ export async function setUserSuspended(userId, suspend) {
     const { error } = await supabase.rpc("admin_set_user_suspended", { target_id: userId, suspend });
     if (error) {
         console.error("Suspend failed:", error.message);
-        return { error: friendlyDbError(error, "Could not change this account. Has database/admin_tools.sql been run?") };
+        return { error: friendlyDbError(error, "Couldn’t change this account. Has database/admin_tools.sql been run?") };
     }
     return { error: null };
 }
@@ -98,7 +98,7 @@ export async function getAllArtworks({ from = 0, limit = 12, search = "", status
     const { data, error } = await query;
     if (error) {
         console.error("Could not load artworks:", error.message);
-        return { artworks: [], hasMore: false, error: "Could not load artworks. Please try again later." };
+        return { artworks: [], hasMore: false, error: "Couldn’t load artworks. Try again in a few minutes." };
     }
     return { artworks: data.slice(0, limit), hasMore: data.length > limit, error: null };
 }
@@ -108,7 +108,7 @@ export async function hideArtwork(artworkId) {
     const { error } = await supabase.rpc("admin_hide_artwork", { artwork_id: artworkId });
     if (error) {
         console.error("Hide failed:", error.message);
-        return { error: friendlyDbError(error, "Could not unpublish this artwork. Has database/admin_tools.sql been run?") };
+        return { error: friendlyDbError(error, "Couldn’t unpublish this artwork. Has database/admin_tools.sql been run?") };
     }
     return { error: null };
 }
@@ -118,7 +118,7 @@ export async function restoreArtwork(artworkId) {
     const { error } = await supabase.rpc("admin_restore_artwork", { artwork_id: artworkId });
     if (error) {
         console.error("Restore failed:", error.message);
-        return { error: friendlyDbError(error, "Could not restore this artwork.") };
+        return { error: friendlyDbError(error, "Couldn’t restore this artwork.") };
     }
     return { error: null };
 }
@@ -138,7 +138,7 @@ export async function removeArtwork(artworkId) {
     }
     if (error || !data || data.length === 0) {
         console.error("Could not remove artwork:", error ? error.message : "no row deleted");
-        return { error: "Could not remove the artwork. Please try again." };
+        return { error: "Couldn’t remove the artwork. Try again." };
     }
 
     // Remove the picture files too (if this fails, the artwork is still removed)
@@ -170,7 +170,7 @@ export async function getAllReviews({ from = 0, limit = 12, rating = "" } = {}) 
         return {
             reviews: [],
             hasMore: false,
-            error: "Could not load reviews. Has database/admin_tools.sql been run?",
+            error: "Couldn’t load reviews. Has database/admin_tools.sql been run?",
         };
     }
     return { reviews: data.slice(0, limit), hasMore: data.length > limit, error: null };
@@ -181,7 +181,7 @@ export async function removeReview(reviewId) {
     const { data, error } = await supabase.from("reviews").delete().eq("id", reviewId).select("id");
     if (error || !data || data.length === 0) {
         console.error("Could not remove review:", error ? error.message : "no row deleted");
-        return { error: "Could not remove this review. Please try again." };
+        return { error: "Couldn’t remove this review. Try again." };
     }
     return { error: null };
 }

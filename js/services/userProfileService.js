@@ -22,7 +22,7 @@ export async function getMyUserProfile() {
 
   if (error) {
     console.error("Could not load profile details:", error.message);
-    return { details: null, error: "Could not load your profile details. Please try again later." };
+    return { details: null, error: "Couldn’t load your profile details. Try again in a few minutes." };
   }
   return { details: data, error: null };
 }
@@ -79,7 +79,7 @@ export async function saveMyUserProfile({ bio, location, phone, interests, avata
   if (saveError) {
     console.error("Saving profile details failed:", saveError.message);
     if (newPath) await supabase.storage.from(AVATAR_BUCKET).remove([newPath]);
-    return { error: "Could not save your profile details. Please try again." };
+    return { error: "Couldn’t save your profile details. Try again." };
   }
 
   // 3. Delete the old photo if it was replaced or removed (if this fails, the profile is still saved)
@@ -108,7 +108,7 @@ export async function getMyDeliveryAddress() {
 
   if (error) {
     console.error("Could not load saved address:", error.message);
-    return { address: null, error: "Could not load your saved address." };
+    return { address: null, error: "Couldn’t load your saved address." };
   }
   if (!data || !data.delivery_address_line) return { address: null, error: null };
 
@@ -147,7 +147,7 @@ export async function saveMyDeliveryAddress({ recipientName, contactPhone, addre
 
   if (error) {
     console.error("Could not save address:", error.message);
-    return { error: "Could not save your address for next time." };
+    return { error: "Couldn’t save your address for next time." };
   }
   return { error: null };
 }
@@ -172,7 +172,7 @@ export async function clearMyDeliveryAddress() {
 
   if (error) {
     console.error("Could not remove saved address:", error.message);
-    return { error: "Could not remove your saved address. Please try again." };
+    return { error: "Couldn’t remove your saved address. Try again." };
   }
   return { error: null };
 }

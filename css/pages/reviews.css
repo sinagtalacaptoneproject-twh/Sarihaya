@@ -381,7 +381,7 @@
 .ar-reply {
     padding: 0.8rem 1rem;
     background: #fff;
-    border-left: 6px solid var(--color-primary);
+    border: 2px solid var(--color-primary);
     border-radius: 8px;
 }
 

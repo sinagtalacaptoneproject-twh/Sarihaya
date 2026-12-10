@@ -63,14 +63,14 @@ export async function reverseGeocode(latitude, longitude) {
 export function describeLocationProblem(error) {
   const code = error && error.code;
   const messages = {
-    UNSUPPORTED: "This browser cannot share its location. Please type your address.",
-    INSECURE: "Location only works on a secure (https) page. Please type your address.",
+    UNSUPPORTED: "This browser cannot share its location. Type your address.",
+    INSECURE: "Location only works on a secure (https) page. Type your address.",
     DENIED: "Location access is blocked. Allow it for this site in your browser settings, or type your address.",
-    TIMEOUT: "Finding your location took too long. Please try again, or type your address.",
-    UNAVAILABLE: "We could not find your location. Please try again, or type your address.",
-    LOOKUP_FAILED: "We found you, but could not look up the address right now. Please type it in.",
-    NO_ADDRESS: "We could not find an address at your location. Please type it in.",
-    OUTSIDE_PH: "Your location looks like it is outside the Philippines. Please type your delivery address.",
+    TIMEOUT: "Finding your location took too long. Try again, or type your address.",
+    UNAVAILABLE: "We couldn’t find your location. Try again, or type your address.",
+    LOOKUP_FAILED: "We found you, but could not look up the address right now. Type it in.",
+    NO_ADDRESS: "We couldn’t find an address at your location. Type it in.",
+    OUTSIDE_PH: "Your location looks like it is outside the Philippines. Type your delivery address.",
   };
-  return messages[code] || "Something went wrong while finding your location. Please type your address.";
+  return messages[code] || "We couldn't find your location. Type your address.";
 }

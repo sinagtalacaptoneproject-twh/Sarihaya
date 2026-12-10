@@ -76,7 +76,7 @@ async function showMakers() {
     return;
   }
   if (artists.length === 0) {
-    status.textContent = "Our first featured makers are joining soon. Please check back.";
+    status.textContent = "Our first featured makers are joining soon. Check back.";
     return;
   }
   list.replaceChildren(...artists.map(createMakerCard));

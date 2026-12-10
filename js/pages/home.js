@@ -50,8 +50,8 @@ function showCategories() {
 }
 
 // ---------- Featured Crafts (best-selling published artworks) ----------
-async function showFeatured(profile) {
-  const { artworks } = await getPublishedArtworks({ limit: FEATURED_ARTWORKS, sort: "best-selling" });
+async function showFeatured(profile, request) {
+  const { artworks } = await request;
   if (artworks.length === 0) return;
 
   const section = document.createElement("section");
@@ -84,8 +84,8 @@ async function showFeatured(profile) {
 }
 
 // ---------- Meet the Makers (most popular artists with published work) ----------
-async function showMakers() {
-  const { artists } = await getArtists({ limit: FEATURED_MAKERS, sort: "popular" });
+async function showMakers(request) {
+  const { artists } = await request;
   if (artists.length === 0) return;
 
   const anchor = document.querySelector(".feature-section") || document.querySelector(".category-section");
@@ -306,6 +306,11 @@ function showCommission() {
 }
 
 async function init() {
+  // Start the database requests right away so they run side by side with the login check
+  // (they are drawn in order further down).
+  const featuredRequest = getPublishedArtworks({ limit: FEATURED_ARTWORKS, sort: "best-selling" });
+  const makersRequest = getArtists({ limit: FEATURED_MAKERS, sort: "popular" });
+
   const profile = await setupPublicPage(ROUTES.home);
 
   document.getElementById("hero-shop").href = ROUTES.shop;
@@ -320,8 +325,8 @@ async function init() {
 
   showCategories();
   // Database-driven sections, placed in order once loaded
-  await showFeatured(profile);
-  await showMakers();
+  await showFeatured(profile, featuredRequest);
+  await showMakers(makersRequest);
   showCommission();
 }
 

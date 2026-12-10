@@ -242,7 +242,7 @@ export function setupImagePicker({
         if (problem) {
           item.errorElement.textContent = problem;
           item.altInput.setAttribute("aria-invalid", "true");
-          if (!firstProblem) firstProblem = "Please fix the problems shown next to your pictures.";
+          if (!firstProblem) firstProblem = "Fix the problems shown next to your pictures.";
         }
       });
       return firstProblem;

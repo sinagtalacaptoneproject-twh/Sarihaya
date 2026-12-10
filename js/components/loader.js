@@ -118,35 +118,61 @@
 })();
 
 // ============================================================
-// Page transition (leaving): when a link to another page of this site is clicked, the current
-// page fades out first and then the browser goes to the next page, which fades in (loader.css).
+// Speed-ups for moving between pages (every page loads this file in <head>).
+//
+// This is a multi-page site, so each click is a real page load. Instead of hiding that behind a
+// fade (which only made every click feel slower), we make the next page load faster:
+//   1) connect early to the services every page needs (Supabase library, fonts, database)
+//   2) start the fonts and the Supabase library downloading immediately, not after the scripts run
+//   3) prefetch a page as soon as the visitor hovers / presses a link to it, so by the time the
+//      click finishes the page is usually already in the browser (Chrome / Edge; other browsers
+//      simply ignore this)
+// The browser keeps the old page on screen until the new one is ready, so there is no white flash.
 // ============================================================
 (function () {
-    var DELAY = 220; // ms, same as the fade-out time in loader.css
-    var root = document.documentElement;
+    var head = document.head || document.documentElement;
 
-    document.addEventListener("click", function (e) {
-        if (e.defaultPrevented || e.button !== 0) return;
-        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; // new tab / window
+    function add(tag, attrs) {
+        var el = document.createElement(tag);
+        for (var k in attrs) el.setAttribute(k, attrs[k]);
+        head.appendChild(el);
+        return el;
+    }
 
-        var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
-        if (!a || a.target === "_blank" || a.hasAttribute("download")) return;
-        if (a.hasAttribute("data-no-transition")) return;
+    // 1) early connections
+    add("link", { rel: "preconnect", href: "https://cdn.jsdelivr.net", crossorigin: "" });
+    add("link", { rel: "preconnect", href: "https://xxswgapxbbzmyqensiks.supabase.co", crossorigin: "" });
+    add("link", { rel: "preconnect", href: "https://fonts.googleapis.com" });
+    add("link", { rel: "preconnect", href: "https://fonts.gstatic.com", crossorigin: "" });
 
-        var url;
-        try { url = new URL(a.href, location.href); } catch (err) { return; }
-        if (url.origin !== location.origin) return;                       // other website
-        if (url.protocol !== "http:" && url.protocol !== "https:") return; // mailto:, tel:...
-        if (url.pathname === location.pathname && url.search === location.search) return; // same page / #anchor
-        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-            DELAY = 150;
+    // 2) fonts (same id as siteHeader.js uses, so it does not add them a second time)
+    if (!document.getElementById("site-fonts")) {
+        add("link", {
+            id: "site-fonts",
+            rel: "stylesheet",
+            href: "https://fonts.googleapis.com/css2?family=Archivo+Black&family=Poppins:wght@400;500;600;700;800&display=swap"
+        });
+    }
+    // Keep this URL the same as the one in js/supabase/supabaseClient.js
+    add("link", { rel: "modulepreload", href: "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm", crossorigin: "" });
+
+    // 3) prefetch on hover / touch for links to other pages of this site
+    try {
+        if (window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports("speculationrules")) {
+            var rules = document.createElement("script");
+            rules.type = "speculationrules";
+            rules.textContent = JSON.stringify({
+                prefetch: [{
+                    where: {
+                        and: [
+                            { href_matches: "/*" },
+                            { not: { selector_matches: "[download], [target=_blank], [data-no-prefetch]" } }
+                        ]
+                    },
+                    eagerness: "moderate"
+                }]
+            });
+            head.appendChild(rules);
         }
-
-        e.preventDefault();
-        root.classList.add("sh-leaving");
-        window.setTimeout(function () { location.href = url.href; }, DELAY);
-    });
-
-    // Back/forward button: never come back to a page that is still faded out
-    window.addEventListener("pageshow", function () { root.classList.remove("sh-leaving"); });
+    } catch (e) { /* not supported: pages just load normally */ }
 })();

@@ -166,7 +166,7 @@
 .category-chip:hover { color: var(--d-rust); border-color: var(--d-rust); background: var(--d-gold-soft); }
 
 /* ---------- Buy ---------- */
-.buy-note { margin: 0 0 0.8rem; padding: 0.7rem 0.9rem; font-size: 0.88rem; font-weight: 600; background: var(--d-gold-soft); border-left: 4px solid var(--d-gold); border-radius: 6px; }
+.buy-note { margin: 0 0 0.8rem; padding: 0.7rem 0.9rem; font-size: 0.88rem; font-weight: 600; background: var(--d-gold-soft); border: 2px solid var(--d-gold); border-radius: 6px; }
 .qty-row { display: flex; align-items: center; gap: 0.9rem; margin-bottom: 0.9rem; }
 .qty-row[hidden] { display: none; }
 .qty-label { margin: 0; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--d-muted); }
@@ -235,7 +235,7 @@
 .review-stars span:first-child { color: #c98400; letter-spacing: 0.05em; }
 .review-title { margin: 0 0 0.2rem; font-size: 0.9rem; font-weight: 700; }
 .review-body { margin: 0; font-size: 0.88rem; line-height: 1.55; overflow-wrap: anywhere; }
-.review-reply { margin-top: 0.7rem; padding: 0.6rem 0.9rem; font-size: 0.84rem; background: var(--d-gold-soft); border-left: 3px solid var(--d-gold); border-radius: 4px; }
+.review-reply { margin-top: 0.7rem; padding: 0.6rem 0.9rem; font-size: 0.84rem; background: var(--d-gold-soft); border: 2px solid var(--d-gold); border-radius: 4px; }
 .review-reply p { margin: 0; }
 .review-reply-heading { margin-bottom: 0.15rem !important; font-size: 0.7rem !important; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--d-rust); }
 .pd-link-btn { padding: 0.3rem 0; font: inherit; font-size: 0.86rem; font-weight: 700; color: var(--d-rust); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
@@ -273,7 +273,7 @@
 .artist-card-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .artist-card-avatar svg[hidden], .artist-card-avatar img[hidden] { display: none; }
 .artist-card-body { position: relative; min-width: 0; }
-.artist-card-name { margin: 0; font-family: var(--font-heading); font-size: clamp(1.25rem, 2.6vw, 1.7rem); font-weight: 700; line-height: 1.1; text-transform: uppercase; letter-spacing: 0.04em; overflow-wrap: anywhere; }
+.artist-card-name { margin: 0; font-family: var(--font-heading); font-size: clamp(1.25rem, 2.6vw, 1.7rem); font-weight: 700; line-height: 1.1; letter-spacing: 0.04em; overflow-wrap: anywhere; text-transform: uppercase; }
 .artist-card-role { margin: 0.1rem 0 0.4rem; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
 .artist-card-bio { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin: 0 0 0.3rem; font-size: 0.78rem; line-height: 1.5; color: var(--d-muted); }
 .artist-card-meta { margin: 0 0 0.7rem; font-size: 0.74rem; font-weight: 600; }

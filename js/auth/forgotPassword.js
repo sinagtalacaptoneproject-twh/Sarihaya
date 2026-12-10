@@ -50,7 +50,7 @@ async function handleSubmit(event) {
 
   // Same message whether or not the email exists (protects users' privacy)
   formSuccess.textContent =
-    "If this email is registered, a password reset link has been sent. Please check your inbox (and spam folder).";
+    "If this email is registered, a password reset link has been sent. Check your inbox (and spam folder).";
   form.reset();
 }
 

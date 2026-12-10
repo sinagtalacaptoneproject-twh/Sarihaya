@@ -124,7 +124,7 @@
 .dash-setup {
     padding: var(--space-3);
     background: var(--color-gold-soft);
-    border-left: 6px solid var(--color-accent);
+    border: 2px solid var(--color-accent);
     border-radius: var(--radius);
 }
 
@@ -202,6 +202,7 @@
     line-height: 1.1;
     color: var(--color-ink);
     overflow-wrap: anywhere;
+  text-transform: uppercase;
 }
 
 .dash-money {
@@ -272,6 +273,7 @@
     color: var(--color-text-muted);
     background: var(--color-bg-soft);
     border-radius: var(--radius-pill);
+  text-transform: uppercase;
 }
 
 .dash-task--active .dash-task-count {
@@ -362,7 +364,7 @@
     padding: 0.7rem 1rem;
     color: var(--color-success);
     background: var(--color-success-bg);
-    border-left: 6px solid var(--color-success);
+    border: 2px solid var(--color-success);
     border-radius: 8px;
     font-weight: 600;
 }
@@ -370,7 +372,7 @@
 .dash-action-message.is-error {
     color: var(--color-error);
     background: var(--color-error-bg);
-    border-left-color: var(--color-error);
+    border-color: var(--color-error);
 }
 
 /* A row with text on the left and one button on the right (orders to confirm, payments to record) */
@@ -395,7 +397,7 @@
     padding: 0.85rem var(--space-2);
     background: var(--color-surface);
     border: 1px solid var(--color-line);
-    border-left: 6px solid var(--color-primary);
+    border: 2px solid var(--color-primary);
     border-radius: 12px;
 }
 
@@ -436,16 +438,16 @@
     padding: 0.85rem var(--space-2);
     background: var(--color-surface);
     border: 1px solid var(--color-line);
-    border-left-width: 6px;
+    border-width: 2px;
     border-radius: 12px;
 }
 
 .dash-alert--out {
-    border-left-color: var(--color-error);
+    border-color: var(--color-error);
 }
 
 .dash-alert--low {
-    border-left-color: var(--color-accent);
+    border-color: var(--color-accent);
 }
 
 .dash-alert-title {
@@ -574,6 +576,7 @@
     font-family: var(--font-heading);
     font-size: 2.4rem;
     line-height: 1;
+  text-transform: uppercase;
 }
 
 .dash-rating-stars {

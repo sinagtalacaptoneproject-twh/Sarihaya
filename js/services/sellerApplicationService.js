@@ -31,7 +31,7 @@ export async function getMyLatestApplication() {
 
   if (error) {
     console.error("Could not load application:", error.message);
-    return { application: null, error: "Could not load your application. Please try again later." };
+    return { application: null, error: "Couldn’t load your application. Try again in a few minutes." };
   }
   return { application: data, error: null };
 }
@@ -106,7 +106,7 @@ export async function submitApplication(values) {
     if (insertError.code === "23505") {
       return { error: "You already have an application waiting for review." };
     }
-    return { error: "Could not submit your application. Only buyer accounts can apply to become a seller." };
+    return { error: "Couldn’t submit your application. Only buyer accounts can apply to become a seller." };
   }
 
   return { error: null };
@@ -130,7 +130,7 @@ export async function getApplications({ from = 0, limit = 10 } = {}) {
 
   if (error) {
     console.error("Could not load applications:", error.message);
-    return { applications: [], hasMore: false, error: "Could not load applications. Please try again later." };
+    return { applications: [], hasMore: false, error: "Couldn’t load applications. Try again in a few minutes." };
   }
   return { applications: data.slice(0, limit), hasMore: data.length > limit, error: null };
 }
@@ -144,7 +144,7 @@ export async function getPendingApplicationCount() {
 
   if (error) {
     console.error("Could not count applications:", error.message);
-    return { count: 0, error: "Could not load the number of pending applications." };
+    return { count: 0, error: "Couldn’t load the number of pending applications." };
   }
   return { count: count || 0, error: null };
 }
@@ -155,7 +155,7 @@ export async function getDocumentUrl(path) {
 
   if (error || !data) {
     console.error("Could not open document:", error ? error.message : "no link");
-    return { url: null, error: "Could not open the document. Please try again." };
+    return { url: null, error: "Couldn’t open the document. Try again." };
   }
   return { url: data.signedUrl, error: null };
 }
@@ -166,7 +166,7 @@ export async function approveApplication(applicationId) {
 
   if (error) {
     console.error("Approve failed:", error.message);
-    return { error: "Could not approve this application. It may already have been reviewed." };
+    return { error: "Couldn’t approve this application. It may already have been reviewed." };
   }
   return { error: null };
 }
@@ -177,7 +177,7 @@ export async function rejectApplication(applicationId, note) {
 
   if (error) {
     console.error("Reject failed:", error.message);
-    return { error: "Could not reject this application. It may already have been reviewed." };
+    return { error: "Couldn’t reject this application. It may already have been reviewed." };
   }
   return { error: null };
 }
