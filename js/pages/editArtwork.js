@@ -182,17 +182,24 @@ async function handleRemove(image, button) {
     return;
   }
   await reloadImages();
-  picker = rebuildPicker();
+  picker = rebuildPicker({ clear: true });
 }
 
 // The picker needs to know how many pictures already exist, so it is rebuilt after removals/additions.
-function rebuildPicker() {
-  fields.images.input.value = "";
-  return setupImagePicker({
-    fileInput: fields.images.input,
-    listElement: document.getElementById("image-list"),
-    existingCount: images.length,
-  });
+// The same picker is kept (so pictures you already chose are not lost); pass { clear: true } after saving.
+function rebuildPicker({ clear = false } = {}) {
+  if (!picker) {
+    picker = setupImagePicker({
+      fileInput: fields.images.input,
+      listElement: document.getElementById("image-list"),
+      messageElement: document.getElementById("images-error"),
+      existingCount: images.length,
+    });
+  } else {
+    picker.setExistingCount(images.length);
+  }
+  if (clear) picker.clear();
+  return picker;
 }
 
 async function handleSave(event) {
@@ -213,7 +220,7 @@ async function handleSave(event) {
   };
 
   // 1. Validate before saving
-  const hasNewImages = fields.images.input.files.length > 0;
+  const hasNewImages = picker.getItems().length > 0;
   const problems = {
     title: validateArtworkTitle(values.title),
     category: validateCategory(values.category),

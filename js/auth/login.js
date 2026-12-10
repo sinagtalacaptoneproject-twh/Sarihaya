@@ -1,6 +1,7 @@
 // ============================================================
 // Login page logic
 // ============================================================
+import "../components/passwordToggle.js";
 import "../utils/preferences.js"; // applies the saved text size
 import "../utils/branding.js";    // puts the site name on the page
 import { loginUser, loginWithGoogle, logoutUser, getSession } from "./authService.js";

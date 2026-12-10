@@ -1,6 +1,7 @@
 // ============================================================
 // Reset password page: opened from the link in the reset email
 // ============================================================
+import "../components/passwordToggle.js";
 import "../utils/preferences.js"; // applies the saved text size
 import "../utils/branding.js";    // puts the site name on the page
 import { getSession, updatePassword, logoutUser } from "./authService.js";

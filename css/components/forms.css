@@ -71,3 +71,37 @@ label input[type="checkbox"] { width: 1.3rem; height: 1.3rem; margin-right: 0.5r
 
 .btn-accent { background: var(--color-accent); color: var(--color-ink); }
 .btn-accent:hover:not(:disabled) { background: #ffd04d; color: var(--color-ink); }
+
+/* ---------- Show / hide password (js/components/passwordToggle.js) ---------- */
+.pw-field { position: relative; }
+.pw-field input[type="password"],
+.pw-field input[type="text"] { padding-right: 3.25rem; }
+.pw-field input::-ms-reveal,
+.pw-field input::-ms-clear { display: none; }   /* Edge adds its own eye; hide it so there is only one */
+
+.pw-toggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 100%;
+  min-height: 44px;
+  padding: 0;
+  color: var(--color-ink);                       /* 15:1 on white */
+  background: transparent;
+  border: 0;
+  border-radius: 0 var(--radius) var(--radius) 0;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.pw-toggle svg { width: 1.4rem; height: 1.4rem; }
+.pw-toggle:hover { background: var(--color-gold-soft); }
+.pw-toggle.is-shown { color: var(--color-primary-dark); }   /* 6.7:1 on white: shows the password is visible */
+.pw-toggle:focus-visible { outline: 3px solid var(--color-primary-dark); outline-offset: -3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pw-toggle { transition: none; }
+}

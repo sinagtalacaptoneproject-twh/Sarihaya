@@ -530,3 +530,50 @@
         transition: none !important;
     }
 }
+
+/* ---------- Replace / Remove buttons on each chosen picture ---------- */
+.image-row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.6rem;
+}
+
+.image-row-btn {
+    min-height: 44px;
+    padding: 0.4rem 1rem;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--color-ink);
+    background: #fff;
+    border: 2px solid var(--color-ink);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.image-row-btn:hover {
+    background: var(--color-gold-soft);
+}
+
+.image-row-remove {
+    color: #a8201a;                /* 7.4:1 on white */
+    border-color: #a8201a;
+}
+
+.image-row-remove:hover {
+    color: #fff;                   /* 7.4:1 on the red */
+    background: #a8201a;
+}
+
+.image-row-btn:focus-visible {
+    outline: 3px solid var(--color-primary-dark);
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .image-row-btn {
+        transition: none;
+    }
+}

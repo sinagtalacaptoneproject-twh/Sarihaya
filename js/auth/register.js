@@ -3,6 +3,7 @@
 // Every new account is a regular (buyer) account. Anyone who wants to sell applies later
 // from their Profile page ("Become a Seller") and an administrator approves the application.
 // ============================================================
+import "../components/passwordToggle.js";
 import "../utils/preferences.js"; // applies the saved text size
 import "../utils/branding.js";    // puts the site name on the page
 import { registerUser, loginWithGoogle, getSession } from "./authService.js";
