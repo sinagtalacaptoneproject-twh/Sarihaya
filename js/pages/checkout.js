@@ -90,6 +90,20 @@ function clearMessages() {
     error.textContent = "";
     input.removeAttribute("aria-invalid");
   });
+
+  // Postal code filled in from PHLPost's list, and "Use my current location"
+  setupAddressAssist({
+    fields,
+    gpsButton: document.getElementById("use-location"),
+    gpsStatus: document.getElementById("gps-status"),
+    postalHelp: document.getElementById("postal-help"),
+    postalChoice: document.getElementById("postal-choice"),
+    onFilled: () => ["addressLine", "city", "province", "postalCode"].forEach((key) => {
+      fields[key].error.textContent = "";
+      fields[key].input.removeAttribute("aria-invalid");
+    }),
+  });
+
 }
 
 function showFieldError(item, message) {
@@ -325,19 +339,6 @@ async function init() {
       input.removeAttribute("aria-invalid");
     });
   });
-  // Postal code filled in from PHLPost's list, and "Use my current location"
-  setupAddressAssist({
-    fields,
-    gpsButton: document.getElementById("use-location"),
-    gpsStatus: document.getElementById("gps-status"),
-    postalHelp: document.getElementById("postal-help"),
-    postalChoice: document.getElementById("postal-choice"),
-    onFilled: () => ["addressLine", "city", "province", "postalCode"].forEach((key) => {
-      fields[key].error.textContent = "";
-      fields[key].input.removeAttribute("aria-invalid");
-    }),
-  });
-
   // Tell the person about a problem right when they leave the field
   ["recipientName", "contactPhone", "addressLine", "city", "postalCode"].forEach((key) => {
     fields[key].input.addEventListener("blur", () => validateOnLeave(key));

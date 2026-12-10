@@ -1,5 +1,10 @@
 # Database setup
 
+* Postal codes and "Use my current location" need no database change. The ZIP list is the file js/data/ph-postal-codes.json
+  (built from PHLPost's ZIP Code Locator through the MIT-licensed @aivangogh/ph-address and phzipcodes packages;
+  see scripts/build-postal-data.mjs). The location button asks the browser for the person's own position once
+  and sends only the coordinates to OpenStreetMap's Nominatim to find the street. OpenStreetMap's free service is meant
+  for light use (about 1 request a second); if the shop grows, switch geolocation.js to a paid geocoder.
 Run these files in the Supabase SQL Editor, in this order. Every file is safe to run again.
 
 1. schema.sql
@@ -36,12 +41,6 @@ Optional: seed.sql adds three sample artworks. verify_rls.sql checks that users 
 * Online payments (see docs/FEATURE_NOTES.md).
 
 ## Notes on the newest files
-
-* Postal codes and "Use my current location" need no database change. The ZIP list is the file js/data/ph-postal-codes.json
-  (built from PHLPost's ZIP Code Locator through the MIT-licensed @aivangogh/ph-address and phzipcodes packages;
-  see scripts/build-postal-data.mjs). The location button asks the browser for the person's own position once
-  and sends only the coordinates to OpenStreetMap's Nominatim to find the street. OpenStreetMap's free service is meant
-  for light use (about 1 request a second); if the shop grows, switch geolocation.js to a paid geocoder.
 
 * Saved delivery address and Philippine checks: re-run user_profiles.sql (adds the private delivery_* columns
   used to fill in checkout next time) and orders.sql (place_order now also checks the Philippine contact number

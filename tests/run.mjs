@@ -117,3 +117,6 @@ check("Province from a map service", postal.matchProvince(["Province of Laguna"]
 
 console.log(failures === 0 ? "\nALL TESTS PASSED" : "\n" + failures + " TEST(S) FAILED");
 process.exit(failures === 0 ? 0 : 1);
+
+console.log(failures === 0 ? "\nALL TESTS PASSED" : "\n" + failures + " TEST(S) FAILED");
+process.exit(failures === 0 ? 0 : 1);

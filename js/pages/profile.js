@@ -5,6 +5,7 @@
 // ============================================================
 import { setupPage } from "../components/pageSetup.js";
 import { isSafeImageUrl } from "../components/artworkCard.js";
+import { applyAvatar } from "../components/avatar.js";
 import { updateMyName } from "../services/profileService.js";
 import {
   getMyUserProfile,
@@ -16,7 +17,7 @@ import {
 import { fillProvinceOptions, setupAddressAssist } from "../components/addressAssist.js";
 import { getMyLatestApplication } from "../services/sellerApplicationService.js";
 import { getMyOrderCounts } from "../services/orderService.js";
-import { setupLogoutButton } from "../components/logoutbutton.js";
+import { setupLogoutButton } from "../components/logoutButton.js";
 import { showToast } from "../components/toast.js";
 import { savedCount } from "../utils/wishlist.js";
 import {
@@ -36,7 +37,7 @@ import {
 } from "../utils/validators.js";
 import { ALL_PROVINCES } from "../config/philippines.js";
 import { TEXT_SIZES, getTextSize, saveTextSize } from "../utils/preferences.js";
-import { ROLES, ROUTES, SITE_NAME, ORDER_TABS } from "../config/constants.js";
+import { ROLES, ROUTES, SITE_NAME, ORDER_TABS, ADMIN_LINKS } from "../config/constants.js";
 
 const form = document.getElementById("profile-form");
 const saveButton = document.getElementById("save-button");
@@ -68,14 +69,12 @@ function showFieldError(field, message) {
   if (message) field.input.setAttribute("aria-invalid", "true");
 }
 
-// Show the current photo (or the gold silhouette) in the sheet AND in the page header.
+// Show the current photo (or the default profile picture) in the sheet AND in the page header.
 function showAvatar(url) {
   const hasPhoto = isSafeImageUrl(url);
-  [["current-avatar", "no-avatar"], ["hero-avatar", "hero-silhouette"]].forEach(([imageId, emptyId]) => {
-    const image = document.getElementById(imageId);
-    if (hasPhoto) image.src = url;
-    image.hidden = !hasPhoto;
-    document.getElementById(emptyId).style.display = hasPhoto ? "none" : "";
+  [["current-avatar", "no-avatar"], ["hero-avatar", "hero-silhouette"]].forEach(([imageId, silhouetteId]) => {
+    applyAvatar(document.getElementById(imageId), url, "Your profile photo", "Default profile picture");
+    document.getElementById(silhouetteId).style.display = "none"; // the old gold outline is no longer needed
   });
   document.getElementById("remove-avatar-row").hidden = !hasPhoto;
   removeAvatarInput.checked = false;
@@ -341,7 +340,7 @@ function setupDialogs() {
 function setupAppBar() {
   document.getElementById("back-button").addEventListener("click", () => {
     if (window.history.length > 1) window.history.back();
-    else window.location.href = ROUTES.home;
+    else window.location.href = ROUTES.home; // (admins are sent on to their dashboard by the storefront pages)
   });
 
   const toggle = document.getElementById("app-menu-toggle");
@@ -497,9 +496,26 @@ async function showPurchaseCounts() {
   });
 }
 
+// Admins have no storefront: their quick-links menu and phone tab bar hold only the admin pages.
+function useAdminNavigation() {
+  const menu = document.getElementById("app-menu");
+  menu.replaceChildren();
+  ADMIN_LINKS.forEach((link) => {
+    const anchor = document.createElement("a");
+    anchor.href = link.href;
+    anchor.textContent = link.label;
+    menu.appendChild(anchor);
+  });
+
+  const tabbar = document.querySelector(".pf-tabbar");
+  if (tabbar) tabbar.style.display = "none"; // the menu button at the top has the same links
+  document.querySelectorAll(".pf-appbar-logo").forEach((logo) => { logo.href = ROUTES.adminDashboard; });
+}
+
 async function init() {
   const profile = await setupPage([ROLES.BUYER, ROLES.ARTIST, ROLES.ADMIN]);
   if (!profile) return;
+  if (profile.role === ROLES.ADMIN) useAdminNavigation();
 
   // Page header
   document.getElementById("profile-name").textContent = profile.full_name || profile.email;
