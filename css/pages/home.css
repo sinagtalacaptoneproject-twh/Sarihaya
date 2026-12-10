@@ -1397,3 +1397,36 @@
     color: var(--color-text-muted);
   }
 }
+
+
+/* ============================================================
+   Featured Crafts and Meet the Makers now use the Discover page card
+   (.dcard in shop.css). Only home-specific touches live here.
+   ============================================================ */
+.feature-grid .dcard,
+.makers-grid .dcard {
+  /* resting depth, so the cards never look flat before hover */
+  box-shadow: 0 2px 4px rgba(42, 24, 16, 0.06), 0 10px 20px -10px rgba(42, 24, 16, 0.22);
+}
+
+.feature-grid .dcard:hover,
+.feature-grid .dcard:focus-within,
+.makers-grid .dcard:hover,
+.makers-grid .dcard:focus-within {
+  box-shadow: 0 16px 30px rgba(242, 182, 30, 0.38), 0 2px 4px rgba(42, 24, 16, 0.08);
+}
+
+.makers-grid .dcard-media img {
+  object-position: center;
+}
+
+.maker-open {
+  color: #7a3417;
+}
+
+@media (max-width: 640px) {
+  .feature-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.8rem;
+  }
+}
