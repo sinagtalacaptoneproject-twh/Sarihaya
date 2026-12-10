@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="../css/base.css" />
   <link rel="stylesheet" href="../css/components/forms.css" />
   <link rel="stylesheet" href="../css/components/navbar.css" />
+  <link rel="stylesheet" href="../css/components/banner.css" />
   <link rel="stylesheet" href="../css/components/footer.css" />
   <link rel="stylesheet" href="../css/pages/artist.css" />
 </head>
@@ -22,14 +23,15 @@
 
   <main id="main" hidden>
     <!-- Hero Header -->
-    <section class="artist-hero" aria-labelledby="artists-heading">
-      <div class="artist-hero-inner">
-        <h1 id="artists-heading" class="artist-hero-title">Artist Catalog</h1>
-        <p class="artist-hero-sub">
-          Every piece is handmade by Filipino artists with disabilities.<br />
-          Get to know the people, their craft, and the stories behind what they make.
-        </p>
+    <section class="page-hero page-hero--wide" aria-labelledby="artists-heading">
+      <div class="page-hero__inner">
+        <div class="page-hero__text">
+          <h1 id="artists-heading" class="page-hero__title">Artist Catalog</h1>
+          <p class="page-hero__sub">Every piece is handmade by Filipino artists with disabilities.<br />
+            Get to know the people, their craft, and the stories behind what they make.</p>
+        </div>
       </div>
+      <div class="page-hero__weave" aria-hidden="true"></div>
     </section>
 
     <!-- Search, Filter & Database Grid -->

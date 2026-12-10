@@ -1,10 +1,6 @@
-/* Shopping cart: red banner, outlined item cards, cream order summary, "Complete the set" row. */
+/* Shopping cart: outlined item cards, cream order summary, "Complete the set" row. */
 :root { --cart-cream: #f2e8d5; --cart-shadow: 4px 4px 0 #f3d9a4; }
 
-.cart-banner { background: var(--color-red); color: #fff; padding: var(--space-4) var(--space-2) var(--space-3); }
-.cart-banner__inner { max-width: var(--max-width); margin: 0 auto; }
-.cart-banner h1 { margin: 0 0 0.3rem; color: #fff; text-transform: uppercase; letter-spacing: 0.02em; }
-.cart-banner p { margin: 0; }
 #main > .container { padding-top: var(--space-3); }
 .back-link { display: inline-block; font-size: 0.95rem; color: var(--color-ink); text-decoration: none; }
 .back-link:hover { text-decoration: underline; }

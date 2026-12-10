@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="../../css/base.css" />
   <link rel="stylesheet" href="../../css/components/forms.css" />
   <link rel="stylesheet" href="../../css/components/navbar.css" />
+  <link rel="stylesheet" href="../../css/components/banner.css" />
   <link rel="stylesheet" href="../../css/pages/commissions.css" />
 </head>
 
@@ -21,13 +22,16 @@
 
   <!-- Hidden until the login/role check passes -->
   <main id="main" hidden>
-    <div class="page-banner">
-      <div class="page-banner__inner">
-        <a id="back-link" class="back-link" href="#">Back to the artist</a>
-        <h1>Request a commission</h1>
-        <p id="request-intro" role="status">Loading artist...</p>
+    <section class="page-hero" aria-labelledby="request-title">
+      <div class="page-hero__inner">
+        <div class="page-hero__text">
+          <a id="back-link" class="page-hero__back" href="#">Back to the artist</a>
+          <h1 id="request-title" class="page-hero__title">Request a commission</h1>
+          <p id="request-intro" class="page-hero__sub" role="status">Loading artist...</p>
+        </div>
       </div>
-    </div>
+      <div class="page-hero__weave" aria-hidden="true"></div>
+    </section>
 
     <div class="container">
       <p id="request-error" class="form-message form-message--error" role="alert"></p>

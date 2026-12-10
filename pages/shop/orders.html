@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="../../css/base.css" />
   <link rel="stylesheet" href="../../css/components/forms.css" />
   <link rel="stylesheet" href="../../css/components/navbar.css" />
+  <link rel="stylesheet" href="../../css/components/banner.css" />
   <link rel="stylesheet" href="../../css/pages/orders.css" />
 </head>
 
@@ -21,13 +22,14 @@
 
   <!-- Hidden until the page script has checked who is logged in -->
   <main id="main" class="ord" hidden>
-    <section class="ord-hero" aria-labelledby="ord-title">
-      <div class="ord-hero-inner">
-        <div>
-          <h1 id="ord-title">My orders</h1>
-          <p>Follow every piece from checkout to review.</p>
+    <section class="page-hero" aria-labelledby="ord-title">
+      <div class="page-hero__inner">
+        <div class="page-hero__text">
+          <h1 id="ord-title" class="page-hero__title">My orders</h1>
+          <p class="page-hero__sub">Follow every piece from checkout to review.</p>
         </div>
       </div>
+      <div class="page-hero__weave" aria-hidden="true"></div>
     </section>
 
     <div class="ord-wrap">

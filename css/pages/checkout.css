@@ -12,19 +12,7 @@
   color: var(--co-ink);
 }
 
-/* ---------- Hero ---------- */
-.co-hero { color: #fff; background: linear-gradient(100deg, #dc2626 0%, #ef4444 100%); }
-.co-hero-inner { max-width: var(--max-width); margin: 0 auto; padding: clamp(1.4rem, 4vw, 2.2rem) var(--space-3); }
-.co-hero h1 {
-  margin: 0 0 0.3rem;
-  font-family: var(--font-heading);
-  font-size: clamp(1.7rem, 4.5vw, 2.4rem);
-  font-weight: 400;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  animation: co-rise 0.7s var(--co-ease) both;
-}
-.co-hero p { margin: 0; font-size: 0.9rem; animation: co-fade 0.8s ease 0.25s both; }
+/* The page banner now lives in css/components/banner.css */
 
 .co-wrap { max-width: var(--max-width); margin: 0 auto; padding: var(--space-3) var(--space-3) var(--space-4); }
 .co-back { margin: 0 0 var(--space-2); font-size: 0.85rem; }
@@ -202,7 +190,6 @@
 }
 @media (max-width: 560px) {
   .co-wrap { padding-inline: var(--space-2); }
-  .co-hero-inner { padding-inline: var(--space-2); }
   .co-span-3, .co-span-2 { grid-column: span 6; }
   .co-grid > .co-field:nth-child(5), .co-grid > .co-field:nth-child(6) { grid-column: span 3; } /* province + postal code side by side */
   .co-card, .co-summary { padding-inline: 1rem; }
@@ -238,7 +225,6 @@
 }
 @media (max-width: 560px) {
   .co-wrap { padding-inline: var(--space-2); }
-  .co-hero-inner { padding-inline: var(--space-2); }
   .co-span-3, .co-span-2 { grid-column: span 6; }
   .co-grid > .co-field:nth-child(5), .co-grid > .co-field:nth-child(6) { grid-column: span 3; } /* province + postal code side by side */
   .co-card, .co-summary { padding-inline: 1rem; }

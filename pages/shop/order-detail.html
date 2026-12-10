@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="../../css/base.css" />
   <link rel="stylesheet" href="../../css/components/forms.css" />
   <link rel="stylesheet" href="../../css/components/navbar.css" />
+  <link rel="stylesheet" href="../../css/components/banner.css" />
   <link rel="stylesheet" href="../../css/pages/orders.css" />
 </head>
 
@@ -21,14 +22,15 @@
 
   <!-- Hidden until the page script has checked who is logged in -->
   <main id="main" class="ord" hidden>
-    <section class="ord-hero" aria-labelledby="ord-title">
-      <div class="ord-hero-inner">
-        <div>
-          <h1 id="ord-title">Track your order</h1>
-          <p id="ord-sub">Follow your handmade pieces from the artist’s workshop to your door.</p>
+    <section class="page-hero" aria-labelledby="ord-title">
+      <div class="page-hero__inner">
+        <div class="page-hero__text">
+          <h1 id="ord-title" class="page-hero__title">Track your order</h1>
+          <p id="ord-sub" class="page-hero__sub">Follow your handmade pieces from the artist’s workshop to your door.</p>
         </div>
         <div id="ot-tabs" class="ot-tabs" role="tablist" aria-label="Order stages" hidden></div>
       </div>
+      <div class="page-hero__weave" aria-hidden="true"></div>
     </section>
 
     <div class="ord-wrap">

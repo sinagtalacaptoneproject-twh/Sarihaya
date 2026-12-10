@@ -1,13 +1,6 @@
 /* Become a seller: blue banner, ink-outlined step panels, sticky review summary. */
 :root { --ink-shadow: 5px 5px 0 #f3d9a4; --cream: #f7efdd; }
 
-.page-banner { background: var(--color-primary); color: #fff; padding: var(--space-4) var(--space-2) var(--space-3); }
-.page-banner__inner { max-width: var(--max-width); margin: 0 auto; }
-.page-banner h1 { margin: 0.2rem 0 0.4rem; color: #fff; text-transform: uppercase; letter-spacing: 0.02em; }
-.page-banner p { margin: 0; max-width: 62ch; }
-.page-banner a { color: #fff; font-weight: 600; }
-.page-banner a:hover { color: var(--color-gold-soft); }
-.page-banner .back-link { display: inline-block; margin-bottom: 0.4rem; font-size: 0.95rem; }
 #main > .container { padding-top: var(--space-4); }
 
 .apply-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--space-4); align-items: start; }

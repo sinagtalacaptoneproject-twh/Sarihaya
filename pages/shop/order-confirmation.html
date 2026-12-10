@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="../../css/base.css" />
   <link rel="stylesheet" href="../../css/components/forms.css" />
   <link rel="stylesheet" href="../../css/components/navbar.css" />
+  <link rel="stylesheet" href="../../css/components/banner.css" />
   <link rel="stylesheet" href="../../css/pages/orders.css" />
 </head>
 
@@ -21,13 +22,14 @@
 
   <!-- Hidden until the page script has checked who is logged in -->
   <main id="main" class="ord" hidden>
-    <section class="ord-hero ord-hero--green" aria-labelledby="confirmation-heading">
-      <div class="ord-hero-inner">
-        <div>
-          <h1 id="confirmation-heading">Order placed!</h1>
-          <p>Thank you for buying handmade.</p>
+    <section class="page-hero page-hero--green" aria-labelledby="confirmation-heading">
+      <div class="page-hero__inner">
+        <div class="page-hero__text">
+          <h1 id="confirmation-heading" class="page-hero__title">Order placed!</h1>
+          <p class="page-hero__sub">Thank you for buying handmade.</p>
         </div>
       </div>
+      <div class="page-hero__weave" aria-hidden="true"></div>
     </section>
 
     <div class="ord-wrap">

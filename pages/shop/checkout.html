@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="../../css/base.css" />
   <link rel="stylesheet" href="../../css/components/forms.css" />
   <link rel="stylesheet" href="../../css/components/navbar.css" />
+  <link rel="stylesheet" href="../../css/components/banner.css" />
   <link rel="stylesheet" href="../../css/pages/orders.css" />
   <link rel="stylesheet" href="../../css/pages/checkout.css" />
 </head>
@@ -23,11 +24,14 @@
   <!-- Hidden until the page script has checked who is logged in -->
   <main id="main" class="co" hidden>
 
-    <section class="co-hero" aria-labelledby="co-title">
-      <div class="co-hero-inner">
-        <h1 id="co-title">Check out</h1>
-        <p>Review your order before paying</p>
+    <section class="page-hero page-hero--red" aria-labelledby="co-title">
+      <div class="page-hero__inner">
+        <div class="page-hero__text">
+          <h1 id="co-title" class="page-hero__title">Check out</h1>
+          <p class="page-hero__sub">Review your order before paying</p>
+        </div>
       </div>
+      <div class="page-hero__weave" aria-hidden="true"></div>
     </section>
 
     <div class="co-wrap">
