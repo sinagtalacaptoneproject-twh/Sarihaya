@@ -212,3 +212,39 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* "Use my current location" and the postal code helper */
+.co-gps { margin-bottom: 1rem; }
+.co-gps-btn { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; }
+.co-gps-status { margin: 0.6rem 0 0; padding: 0.55rem 0.8rem; font-size: 0.88rem; font-weight: 600; background: #fff4d6; border-left: 5px solid #f2a900; border-radius: 8px; }
+.co-gps-status.is-error { color: #b91c1c; background: #fff6f6; border-left-color: #b91c1c; }
+.co-postal-assist:empty, .co-postal-assist[hidden] { display: none; }
+.co-postal-assist .co-note { margin-top: 0; }
+.co-postal-assist select { width: 100%; margin-top: 0.4rem; min-height: 44px; padding: 0.5rem 2.2rem 0.5rem 0.9rem; font: inherit; color: #111827; border: 2px solid #8b7e74; border-radius: 12px; appearance: none; -webkit-appearance: none;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%23111827' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 0.9rem center / 12px 8px; }
+
+/* "Save this address" row */
+.co-save { margin-top: 0.1rem; }
+.co-check { display: flex; align-items: center; gap: 0.6rem; min-height: 44px; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
+.co-check input { width: 22px; height: 22px; flex: none; margin: 0; accent-color: #dc2626; cursor: pointer; }
+.co-link { padding: 0; font: inherit; font-weight: 700; color: #b91c1c; text-decoration: underline; background: none; border: 0; cursor: pointer; }
+
+@keyframes co-shake { 25% { transform: translateX(-4px); } 50% { transform: translateX(4px); } 75% { transform: translateX(-2px); } }
+
+/* ---------- Tablet / phone ---------- */
+@media (max-width: 900px) {
+  .co-layout { grid-template-columns: minmax(0, 1fr); }
+  .co-summary { position: static; }
+}
+@media (max-width: 560px) {
+  .co-wrap { padding-inline: var(--space-2); }
+  .co-hero-inner { padding-inline: var(--space-2); }
+  .co-span-3, .co-span-2 { grid-column: span 6; }
+  .co-grid > .co-field:nth-child(5), .co-grid > .co-field:nth-child(6) { grid-column: span 3; } /* province + postal code side by side */
+  .co-card, .co-summary { padding-inline: 1rem; }
+  .co-total-row--grand dd { font-size: 1.5rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; transition-duration: 0.01ms !important; }
+}

@@ -12,7 +12,8 @@ import {
   saveMyDeliveryAddress,
   clearMyDeliveryAddress,
 } from "../services/userProfileService.js";
-import { PROVINCE_GROUPS, ALL_PROVINCES } from "../config/philippines.js";
+import { ALL_PROVINCES } from "../config/philippines.js";
+import { fillProvinceOptions, setupAddressAssist } from "../components/addressAssist.js";
 import { formatPrice } from "../utils/formatters.js";
 import { isSafeImageUrl } from "../components/artworkCard.js";
 import { getArtworkImageUrl } from "../services/artworkService.js";
@@ -61,22 +62,6 @@ const checks = {
   deliveryNotes: () => validateDeliveryNotes(fields.deliveryNotes.input.value.trim()),
 };
 
-// Fill the province dropdown: Metro Manila, then Luzon, Visayas and Mindanao.
-function fillProvinceOptions() {
-  const select = fields.province.input;
-  PROVINCE_GROUPS.forEach((group) => {
-    const optgroup = document.createElement("optgroup");
-    optgroup.label = group.label;
-    group.options.forEach((option) => {
-      const element = document.createElement("option");
-      element.value = option.value;
-      element.textContent = option.label;
-      optgroup.appendChild(element);
-    });
-    select.appendChild(optgroup);
-  });
-}
-
 // Check one field as soon as the person leaves it (empty fields wait until they press "Place order").
 function validateOnLeave(key) {
   const { input, error } = fields[key];
@@ -105,6 +90,20 @@ function clearMessages() {
     error.textContent = "";
     input.removeAttribute("aria-invalid");
   });
+
+  // Postal code filled in from PHLPost's list, and "Use my current location"
+  setupAddressAssist({
+    fields,
+    gpsButton: document.getElementById("use-location"),
+    gpsStatus: document.getElementById("gps-status"),
+    postalHelp: document.getElementById("postal-help"),
+    postalChoice: document.getElementById("postal-choice"),
+    onFilled: () => ["addressLine", "city", "province", "postalCode"].forEach((key) => {
+      fields[key].error.textContent = "";
+      fields[key].input.removeAttribute("aria-invalid");
+    }),
+  });
+
 }
 
 function showFieldError(item, message) {
@@ -311,7 +310,7 @@ async function init() {
 
   // Start with what we already know about the person (they can change it): the saved address first,
   // otherwise their name and phone number from the profile
-  fillProvinceOptions();
+  fillProvinceOptions(fields.province.input);
   fields.recipientName.input.value = profile.full_name || "";
   const [{ details }, { address }] = await Promise.all([getMyUserProfile(), getMyDeliveryAddress()]);
   if (details && details.phone) fields.contactPhone.input.value = formatPhPhone(details.phone);

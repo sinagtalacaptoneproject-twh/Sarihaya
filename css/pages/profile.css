@@ -528,3 +528,11 @@ a.pf-row:hover, button.pf-row:hover { background: var(--color-bg-soft); color: v
 @media (prefers-reduced-motion: reduce) {
   .toast { transition: none; }
 }
+
+/* ---------- My Address sheet ---------- */
+.pf-gps { margin: 1rem 0; }
+.pf-gps .btn { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; }
+.pf-gps-status { margin: 0.6rem 0 0; padding: 0.55rem 0.8rem; font-size: 0.9rem; font-weight: 600; background: var(--color-gold-soft); border-left: 5px solid var(--color-accent); border-radius: 8px; }
+.pf-gps-status.is-error { color: var(--color-error); background: var(--color-error-bg); border-left-color: var(--color-error); }
+#addr-postal-choice { margin-top: 0.5rem; }
+.pf-sheet-foot--stack { display: grid; gap: 0.6rem; }
