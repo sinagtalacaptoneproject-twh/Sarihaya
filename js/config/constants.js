@@ -37,6 +37,9 @@ export const ROUTES = {
   sellerApply: BASE + "pages/seller/apply.html",
   editArtwork: BASE + "pages/artist/edit-artwork.html", // ?id=<artwork id>
   adminApplications: BASE + "pages/admin/applications.html",
+  adminUsers: BASE + "pages/admin/manage-users.html",
+  adminArtworks: BASE + "pages/admin/manage-artworks.html",
+  adminReviews: BASE + "pages/admin/manage-reviews.html",
   commissionRequest: BASE + "pages/commissions/request.html", // ?artist=<artist id>
   myCommissions: BASE + "pages/commissions/my-requests.html",
   commissionUpdates: BASE + "pages/commissions/updates.html", // the list; use getCommissionUpdatesUrl(id) for one commission
@@ -61,12 +64,12 @@ export const ROLES = {
   ADMIN: "admin",
 };
 
-// Customers and admins land on the Home page after login. Artists land on their dashboard
-// (artists never see the storefront pages).
+// Customers land on the Home page after login. Artists land on their dashboard and admins on the Admin
+// Dashboard (artists and admins never see the storefront pages).
 export const ROLE_HOME = {
   [ROLES.BUYER]: ROUTES.home,
   [ROLES.ARTIST]: ROUTES.artistDashboard,
-  [ROLES.ADMIN]: ROUTES.home,
+  [ROLES.ADMIN]: ROUTES.adminDashboard,
 };
 
 // Returns the landing page for a role (falls back to the home page).
@@ -209,3 +212,18 @@ export const JOURNEY_STEPS = [
 export function getCommissionUpdatesUrl(requestId) {
   return ROUTES.commissionUpdates + "#id=" + encodeURIComponent(requestId);
 }
+// Readable names for roles (admin user list).
+export const ROLE_LABELS = {
+  buyer: "Customer",
+  artist: "Artist",
+  admin: "Admin",
+};
+
+// The admin menu: the ONLY links an admin sees (used by the header).
+export const ADMIN_LINKS = [
+  { label: "Admin Dashboard", href: ROUTES.adminDashboard },
+  { label: "Seller Applications", href: ROUTES.adminApplications },
+  { label: "Manage Users", href: ROUTES.adminUsers },
+  { label: "Manage Artworks", href: ROUTES.adminArtworks },
+  { label: "Manage Reviews", href: ROUTES.adminReviews },
+];

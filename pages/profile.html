@@ -422,7 +422,7 @@
         <section class="pf-group" aria-labelledby="settings-heading">
           <h2 class="pf-group-title" id="settings-heading">Settings &amp; Support</h2>
           <ul class="pf-list">
-            <li>
+            <li data-roles="buyer artist">
               <div class="pf-row is-soon">
                 <span class="pf-chip"><svg width="22" height="22" aria-hidden="true">
                     <use href="#i-bell" />
@@ -456,7 +456,7 @@
                 </svg>
               </button>
             </li>
-            <li>
+            <li data-roles="buyer artist">
               <div class="pf-row is-soon">
                 <span class="pf-chip"><svg width="22" height="22" aria-hidden="true">
                     <use href="#i-help" />
@@ -466,7 +466,7 @@
                 <span class="pf-pill">Coming soon</span>
               </div>
             </li>
-            <li>
+            <li data-roles="buyer artist">
               <a class="pf-row" href="about.html">
                 <span class="pf-chip"><svg width="22" height="22" aria-hidden="true">
                     <use href="#i-info" />
@@ -558,27 +558,27 @@
           <p id="full-name-error" class="field-error" role="alert"></p>
         </div>
 
-        <div class="field">
+        <div class="field" data-roles="buyer artist">
           <label for="location">Location <span class="pf-hint-inline">(for example: Quezon City)</span></label>
           <input type="text" id="location" name="location" autocomplete="address-level2" maxlength="100"
             aria-describedby="location-error" />
           <p id="location-error" class="field-error" role="alert"></p>
         </div>
 
-        <div class="field">
+        <div class="field" data-roles="buyer artist">
           <label for="phone">Phone number <span class="pf-hint-inline">(private)</span></label>
           <input type="tel" id="phone" name="phone" autocomplete="tel" maxlength="30" aria-describedby="phone-error" />
           <p id="phone-error" class="field-error" role="alert"></p>
         </div>
 
-        <div class="field">
+        <div class="field" data-roles="buyer artist">
           <label for="interests">Favorite art styles <span class="pf-hint-inline">(for example: watercolor,
               portraits)</span></label>
           <input type="text" id="interests" name="interests" maxlength="200" aria-describedby="interests-error" />
           <p id="interests-error" class="field-error" role="alert"></p>
         </div>
 
-        <div class="field">
+        <div class="field" data-roles="buyer artist">
           <label for="bio">About me</label>
           <textarea id="bio" name="bio" rows="4" maxlength="500" aria-describedby="bio-error"></textarea>
           <p id="bio-error" class="field-error" role="alert"></p>

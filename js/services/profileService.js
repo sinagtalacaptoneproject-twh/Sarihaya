@@ -15,7 +15,7 @@ export async function getMyProfile() {
 
   const { data, error } = await supabase
     .from("profiles")
-    .select("id, email, full_name, role")
+    .select("*") // includes "suspended" once database/admin_tools.sql has been run
     .eq("id", user.id)
     .maybeSingle();
 

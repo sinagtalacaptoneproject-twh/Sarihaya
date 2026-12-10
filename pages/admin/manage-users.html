@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Manage Users | Sarihaya</title>
+    <link rel="stylesheet" href="../../css/variable.css" />
+    <link rel="stylesheet" href="../../css/base.css" />
+    <link rel="stylesheet" href="../../css/components/forms.css" />
+    <link rel="stylesheet" href="../../css/components/navbar.css" />
+    <link rel="stylesheet" href="../../css/pages/admin.css" />
+</head>
+
+<body class="admin-body">
+    <a class="skip-link" href="#main">Skip to main content</a>
+
+    <header id="site-header" class="site-header"></header>
+
+    <!-- Hidden until the login/role check passes -->
+    <main id="main" class="container admin-main" hidden>
+        <div class="page-head">
+            <a id="back-link" class="breadcrumb" href="dashboard.html">Admin Dashboard</a>
+            <p class="eyebrow">Accounts</p>
+            <h1>Manage Users</h1>
+            <p class="page-lead">Suspended accounts are signed out and cannot log in until you reactivate them. Roles
+                change only when a seller application is approved, and accounts are suspended, never deleted.</p>
+        </div>
+
+        <form id="filter-form" class="filter-bar" role="search">
+            <div class="field">
+                <label for="search">Search by name or email</label>
+                <input type="search" id="search" name="search" maxlength="100" autocomplete="off"
+                    placeholder="e.g. maria@example.com" />
+            </div>
+            <div class="field">
+                <label for="role">Role</label>
+                <select id="role" name="role">
+                    <option value="">All roles</option>
+                    <option value="buyer">Customers</option>
+                    <option value="artist">Artists</option>
+                    <option value="admin">Admins</option>
+                </select>
+            </div>
+            <div class="field"><button type="submit" class="btn btn-primary">Search</button></div>
+        </form>
+
+        <p id="list-status" class="list-status" role="status">Loading users...</p>
+        <p id="list-error" class="form-message form-message--error" role="alert"></p>
+
+        <ul id="user-list" class="application-list"></ul>
+        <p class="more-row"><button type="button" id="more-button" class="btn btn-secondary" hidden>Show more</button>
+        </p>
+    </main>
+
+    <script type="module" src="../../js/pages/adminUsers.js"></script>
+</body>
+
+</html>

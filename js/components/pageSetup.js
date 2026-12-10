@@ -33,7 +33,7 @@ export async function setupPage(allowedRoles, currentHref) {
 
 // Public pages. Returns the user's profile, or null when the visitor is not logged in.
 // The storefront (Home, Discover, Artists, About, artwork pages) is for customers and visitors:
-// artists are sent to their dashboard instead.
+// artists are sent to their dashboard and admins to the Admin Dashboard instead.
 //
 // options.ownArtistPage = { artistId, currentHref }: an artist may open THEIR OWN public portfolio
 // (to see what visitors see). Other artists' pages still send artists to their dashboard.
@@ -50,6 +50,11 @@ export async function setupPublicPage(currentHref, options = {}) {
       window.location.replace(ROUTES.artistDashboard);
       return new Promise(() => { }); // never finishes, so the page script stops here while the browser redirects
     }
+  }
+  // Admins do not shop or browse: they only have the admin pages
+  if (profile && profile.role === ROLES.ADMIN) {
+    window.location.replace(ROUTES.adminDashboard);
+    return new Promise(() => { });
   }
   showPage(profile, activeHref);
   return profile;
