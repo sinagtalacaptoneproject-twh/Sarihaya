@@ -22,71 +22,7 @@ body.drawer-open {
   overflow: hidden;
 }
 
-/* ---------- Hero ---------- */
-.discover-hero {
-  position: relative;
-  overflow: hidden;
-  color: #fff;
-  background: linear-gradient(100deg, #1d4ed8 0%, #2563eb 38%, #3b82f6 100%);
-}
-
-.discover-hero-inner {
-  position: relative;
-  z-index: 1;
-  max-width: var(--max-width);
-  margin: 0 auto;
-  padding: clamp(1.6rem, 4vw, 2.6rem) var(--space-3);
-}
-
-.discover-title {
-  position: relative;
-  display: inline-block;
-  margin: 0 0 0.4rem;
-  overflow: hidden;
-  font-family: var(--font-body);
-  font-size: clamp(1.7rem, 4.2vw, 2.7rem);
-  font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: 0.015em;
-  text-transform: uppercase;
-}
-
-.discover-title-line {
-  display: inline-block;
-  animation: rise 0.7s var(--d-ease) both;
-  animation-delay: calc(var(--d) * 110ms + 80ms);
-}
-
-/* One light sweep across the title when the page opens */
-.discover-title::after {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 40%;
-  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.55), transparent);
-  transform: translateX(-120%) skewX(-18deg);
-  animation: sweep 1.3s ease-in-out 0.7s both;
-  pointer-events: none;
-}
-
-.discover-sub {
-  max-width: 72ch;
-  margin: 0;
-  font-size: 0.95rem;
-  color: #fff;
-  animation: fade 0.8s ease 0.45s both;
-}
-
-/* Woven diamond pattern, fading out to the left */
-.discover-weave {
-  position: absolute;
-  inset: 0 0 0 42%;
-  opacity: 0.9;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cpath d='M22 3 41 22 22 41 3 22Z' fill='none' stroke='%23ffc21a' stroke-opacity='.5' stroke-width='1.6'/%3E%3Cpath d='M22 13 31 22 22 31 13 22Z' fill='%23ffc21a' fill-opacity='.4'/%3E%3C/svg%3E");
-  background-size: 44px 44px;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 70%);
-  mask-image: linear-gradient(90deg, transparent, #000 70%);
-}
+/* The page banner now lives in css/components/banner.css */
 
 @keyframes rise {
   from {
@@ -1149,11 +1085,6 @@ body.filters-collapsed .discover-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .discover-weave {
-    inset: 0 0 0 20%;
-    opacity: 0.6;
-  }
-
   .drawer-backdrop {
     position: fixed;
     inset: 0;
@@ -1286,7 +1217,4 @@ body.filters-collapsed .discover-grid {
     transition-duration: 0.01ms !important;
   }
 
-  .discover-title::after {
-    display: none;
-  }
 }

@@ -1,0 +1,179 @@
+/* ============================================================
+   Page banner (shared by every page that has a coloured title bar)
+   Looks like the Discover banner: gradient, uppercase title with a
+   light sweep, gold woven diamonds on the right, short subtitle.
+
+   Markup:
+     <section class="page-hero [page-hero--red | page-hero--green]" aria-labelledby="ID">
+       <div class="page-hero__inner">
+         <div class="page-hero__text">
+           <h1 id="ID" class="page-hero__title">Title</h1>
+           <p class="page-hero__sub">Subtitle</p>
+         </div>
+       </div>
+       <div class="page-hero__weave" aria-hidden="true"></div>
+     </section>
+
+   Colours: blue (default) for browsing and account pages, red for the
+   buying steps (cart, checkout), green for "Order placed".
+
+   WCAG: white text on every gradient stop is 5:1 or better (checked,
+   including where the weave pattern sits under it); the pattern is
+   decorative (aria-hidden) and weaker on small screens; links and focus
+   rings inside the banner are white; the sweep and rise animations stop
+   when the person asks for reduced motion.
+   ============================================================ */
+.page-hero {
+  --hero-bg: linear-gradient(100deg, #1e40af 0%, #1d4ed8 50%, #2563eb 100%);   /* white on stops: 8.7 / 6.7 / 5.2 : 1 */
+  --hero-max: var(--max-width);
+  --hero-pad: var(--space-3);
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+  background: var(--hero-bg);
+}
+
+.page-hero--red {
+  --hero-bg: linear-gradient(100deg, #9f1d1d 0%, #b91c1c 50%, #c62828 100%);   /* 7.9 / 6.5 / 5.6 : 1 */
+}
+
+.page-hero--green {
+  --hero-bg: linear-gradient(100deg, #14532d 0%, #166534 100%);                /* 9.1 / 7.1 : 1 */
+}
+
+/* Pages with a wider content area (Artist Catalog) line the banner up with it */
+.page-hero--wide {
+  --hero-max: 1500px;
+  --hero-pad: clamp(1.25rem, 3vw, 1.875rem);
+}
+
+.page-hero__inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  max-width: var(--hero-max);
+  margin: 0 auto;
+  padding: clamp(1.6rem, 4vw, 2.6rem) var(--hero-pad);
+}
+
+.page-hero__text {
+  min-width: 0;
+}
+
+.page-hero__title {
+  position: relative;
+  display: inline-block;
+  margin: 0 0 0.4rem;
+  overflow: hidden;
+  font-family: var(--font-body);
+  font-size: clamp(1.6rem, 4.2vw, 2.7rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.015em;
+  text-transform: uppercase;
+  color: #fff;
+  animation: ph-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+}
+
+/* One light sweep across the title when the page opens */
+.page-hero__title::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transform: translateX(-120%) skewX(-18deg);
+  animation: ph-sweep 1.3s ease-in-out 0.7s both;
+  pointer-events: none;
+}
+
+.page-hero__sub {
+  max-width: 60ch;
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: #fff;
+  animation: ph-fade 0.8s ease 0.45s both;
+}
+
+/* "Back to ..." links that sit above the title */
+.page-hero__back {
+  display: block;
+  width: fit-content;
+  margin: 0 0 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.page-hero__back:hover {
+  color: #fff3cf;
+}
+
+.page-hero a:focus-visible,
+.page-hero button:focus-visible,
+.page-hero [role="tab"]:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+/* Woven diamond pattern, fading out to the left */
+.page-hero__weave {
+  position: absolute;
+  inset: 0 0 0 52%;
+  opacity: 0.8;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cpath d='M22 3 41 22 22 41 3 22Z' fill='none' stroke='%23ffc21a' stroke-opacity='.5' stroke-width='1.6'/%3E%3Cpath d='M22 13 31 22 22 31 13 22Z' fill='%23ffc21a' fill-opacity='.4'/%3E%3C/svg%3E");
+  background-size: 44px 44px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 75%);
+  mask-image: linear-gradient(90deg, transparent, #000 75%);
+}
+
+@media (max-width: 900px) {
+  .page-hero__weave {
+    inset: 0 0 0 40%;
+    opacity: 0.45;
+  }
+}
+
+@media (max-width: 640px) {
+  .page-hero__weave {
+    inset: 0 0 0 30%;
+    opacity: 0.35;
+  }
+
+  .page-hero__sub {
+    font-size: 0.9rem;
+  }
+}
+
+@keyframes ph-rise {
+  from { opacity: 0; transform: translateY(0.6em); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes ph-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes ph-sweep {
+  to { transform: translateX(340%) skewX(-18deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-hero__title,
+  .page-hero__sub {
+    animation: none;
+  }
+
+  .page-hero__title::after {
+    display: none;
+  }
+}

@@ -2,10 +2,6 @@
    Blue banner, ink-outlined panels with a warm offset shadow, cream chat canvas, gold accents. */
 :root { --ink-shadow: 5px 5px 0 #f3d9a4; --cream: #f7efdd; --chat-gold: #d9963f; }
 
-.page-banner { background: var(--color-primary); color: #fff; padding: var(--space-4) var(--space-2) var(--space-3); }
-.page-banner__inner { max-width: var(--max-width); margin: 0 auto; }
-.page-banner h1 { margin: 0 0 0.4rem; color: #fff; text-transform: uppercase; letter-spacing: 0.02em; }
-.page-banner p { margin: 0; }
 #main > .container { padding-top: var(--space-4); padding-bottom: var(--space-4); }
 
 /* ---------- Layout ---------- */
@@ -97,9 +93,6 @@
    ============================================================ */
 @media (max-width: 640px) {
   /* ----- Conversation list ----- */
-  .page-banner { padding: var(--space-2); }
-  .page-banner h1 { margin: 0 0 0.15rem; font-size: 1.35rem; }
-  .page-banner p { font-size: 0.85rem; }
   #main > .container { padding: var(--space-2) 12px var(--space-3); }
   .msg-side { height: auto; min-height: calc(100dvh - 340px); padding: 0; background: transparent; border: 0; border-radius: 0; box-shadow: none; }
   .msg-side h2 { font-size: 1.1rem; }
@@ -116,7 +109,7 @@
   }
   body.chat-open .site-header { flex: none; }
   body.chat-open .site-footer,
-  body.chat-open .page-banner,
+  body.chat-open .page-hero,
   body.chat-open .chat-privacy,
   body.chat-open #inbox-hint { display: none; }
 
