@@ -98,7 +98,7 @@ async function handleRegister(event) {
   if (needsConfirmation) {
     form.reset();
     formSuccess.textContent =
-      "Account created! We sent a confirmation link to your email. Please confirm it, then log in.";
+      "Account created! We sent a confirmation link to your email. Confirm it, then log in.";
     resetButton();
     return;
   }

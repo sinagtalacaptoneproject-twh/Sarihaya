@@ -63,7 +63,7 @@ body.admin-body {
     margin: var(--space-2) 0 0;
     padding: 0.8rem 1rem;
     background: var(--color-gold-soft);
-    border-left: 6px solid var(--color-accent);
+    border: 2px solid var(--color-accent);
     border-radius: 10px;
     font-size: 0.95rem;
 }
@@ -172,6 +172,7 @@ body.admin-body {
     font-family: var(--font-heading);
     font-size: 2rem;
     line-height: 1.1;
+  text-transform: uppercase;
 }
 
 .stat-grid {
@@ -490,11 +491,11 @@ body.admin-body {
 }
 
 .application--pending {
-    border-left: 6px solid var(--color-accent);
+    border: 2px solid var(--color-accent);
 }
 
 .application--hidden {
-    border-left: 6px solid var(--color-error);
+    border: 2px solid var(--color-error);
 }
 
 .record-head {
@@ -626,7 +627,7 @@ body.admin-body {
     margin-top: var(--space-2);
     padding: 0.7rem 1rem;
     background: var(--color-error-bg);
-    border-left: 6px solid var(--color-error);
+    border: 2px solid var(--color-error);
     border-radius: 8px;
 }
 
@@ -669,7 +670,7 @@ body.admin-body {
     margin: 0;
     padding: 0.8rem 1rem;
     background: var(--color-bg-soft);
-    border-left: 6px solid var(--color-primary);
+    border: 2px solid var(--color-primary);
     border-radius: 8px;
     overflow-wrap: anywhere;
     white-space: pre-wrap;
@@ -684,7 +685,7 @@ body.admin-body {
 .quote--reply {
     margin-top: 0.7rem;
     background: var(--color-gold-soft);
-    border-left-color: var(--color-accent);
+    border-color: var(--color-accent);
 }
 
 .quote-label {

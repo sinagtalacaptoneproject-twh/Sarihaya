@@ -85,13 +85,13 @@ export function setupAddressAssist({ fields, gpsButton, gpsStatus, postalHelp, p
     if (found.options.length === 1) {
       if (mayFill) setPostal(found.options[0].zip);
       if (postal.value === found.options[0].zip) {
-        setHelp("Postal code " + postal.value + " filled in for " + found.cityName + " from the PHLPost list. Please check it.");
+        setHelp("Postal code " + postal.value + " filled in for " + found.cityName + " from the PHLPost list. Check it.");
       }
     } else {
       showChoice(found.options);
       if (found.narrowed && mayFill) setPostal(found.options[0].zip);
       setHelp(found.narrowed
-        ? "Postal code " + postal.value + " matches your barangay. Please check it, or choose another area below."
+        ? "Postal code " + postal.value + " matches your barangay. Check it, or choose another area below."
         : found.cityName + " has several postal codes. Choose your area below, or type your own.");
     }
   }
@@ -100,7 +100,7 @@ export function setupAddressAssist({ fields, gpsButton, gpsStatus, postalHelp, p
   postalChoice.addEventListener("change", () => {
     if (postalChoice.value) {
       setPostal(postalChoice.value, false);
-      setHelp("Postal code " + postalChoice.value + " selected. Please check it.");
+      setHelp("Postal code " + postalChoice.value + " selected. Check it.");
       if (onFilled) onFilled();
     }
   });
@@ -151,8 +151,8 @@ export function setupAddressAssist({ fields, gpsButton, gpsStatus, postalHelp, p
       const missing = [!line && "street", !place.city && "city", !foundProvince && "province"].filter(Boolean);
       const rough = position.accuracy > 2000 ? " Your location is only accurate to about " + Math.round(position.accuracy / 1000) + " km." : "";
       setStatus(missing.length
-        ? "We found part of your address. Please fill in the " + missing.join(" and ") + " yourself." + rough
-        : "Address filled in from your location. Please check it, especially the house number." + rough);
+        ? "We found part of your address. Fill in the " + missing.join(" and ") + " yourself." + rough
+        : "Address filled in from your location. Check it, especially the house number." + rough);
     } catch (error) {
       setStatus(describeLocationProblem(error), true);
     } finally {

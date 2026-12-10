@@ -39,8 +39,8 @@
   font-family: var(--font-heading);
   font-size: clamp(1.6rem, 3vw, 2.1rem);
   letter-spacing: 0.03em;
-  text-transform: uppercase;
   color: var(--ap-brown);
+  text-transform: uppercase;
 }
 
 .ap-eyebrow {

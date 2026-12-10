@@ -295,7 +295,7 @@ async function init() {
   if (problems.length > 0) {
     status.textContent = "";
     errorMessage.textContent =
-      "Please fix your cart before checking out: " +
+      "Fix your cart before checking out: " +
       problems.map((item) => '"' + item.title + '" is ' + getItemProblem(item)).join("; ") + ".";
     return;
   }

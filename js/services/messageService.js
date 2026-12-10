@@ -16,7 +16,7 @@ export async function getMyConversations() {
 
   if (error) {
     console.error("Could not load conversations:", error.message);
-    return { conversations: [], error: "Could not load your messages. Please try again later." };
+    return { conversations: [], error: "Couldn’t load your messages. Try again in a few minutes." };
   }
   return { conversations: data, error: null };
 }
@@ -31,7 +31,7 @@ export async function getConversationById(id) {
 
   if (error) {
     console.error("Could not load conversation:", error.message);
-    return { conversation: null, error: "Could not load this conversation. Please try again later." };
+    return { conversation: null, error: "Couldn’t load this conversation. Try again in a few minutes." };
   }
   return { conversation: data, error: null };
 }
@@ -51,7 +51,7 @@ export async function findConversationWithArtist(artistId) {
 
   if (error) {
     console.error("Could not look up conversation:", error.message);
-    return { conversation: null, error: "Could not load this conversation. Please try again later." };
+    return { conversation: null, error: "Couldn’t load this conversation. Try again in a few minutes." };
   }
   return { conversation: data, error: null };
 }
@@ -71,7 +71,7 @@ export async function findConversationWithBuyer(buyerId) {
 
   if (error) {
     console.error("Could not look up conversation:", error.message);
-    return { conversation: null, error: "Could not load this conversation. Please try again later." };
+    return { conversation: null, error: "Couldn’t load this conversation. Try again in a few minutes." };
   }
   return { conversation: data, error: null };
 }
@@ -87,7 +87,7 @@ export async function getMessages(conversationId) {
 
   if (error) {
     console.error("Could not load messages:", error.message);
-    return { messages: [], error: "Could not load messages. Please try again later." };
+    return { messages: [], error: "Couldn’t load messages. Try again in a few minutes." };
   }
   return { messages: data, error: null };
 }
@@ -116,7 +116,7 @@ export async function sendMessage({ conversationId, artistId, body }) {
       }
       if (!id) {
         console.error("Could not start conversation:", error.message);
-        return { conversationId: null, error: "Could not start the conversation. You can only message artists." };
+        return { conversationId: null, error: "Couldn’t start the conversation. You can only message artists." };
       }
     } else {
       id = data.id;
@@ -129,7 +129,7 @@ export async function sendMessage({ conversationId, artistId, body }) {
 
   if (messageError) {
     console.error("Could not send message:", messageError.message);
-    return { conversationId: id, error: "Your message could not be sent. Please try again." };
+    return { conversationId: id, error: "Your message could not be sent. Try again." };
   }
   return { conversationId: id, error: null };
 }

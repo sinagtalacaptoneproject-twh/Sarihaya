@@ -30,7 +30,7 @@ export async function getShippingFees(artistIds) {
 
   if (error) {
     console.error("Could not load shipping fees:", error.message);
-    return { fees: {}, error: "Could not load shipping fees. Please try again." };
+    return { fees: {}, error: "Couldn’t load shipping fees. Try again." };
   }
   const fees = {};
   data.forEach((row) => { fees[row.id] = Number(row.shipping_fee) || 0; });
@@ -53,7 +53,7 @@ export async function placeOrder(details) {
 
   if (error) {
     console.error("Could not place order:", error.message);
-    return { orderIds: [], error: friendlyDbError(error, "We could not place your order. Please check your cart and try again.") };
+    return { orderIds: [], error: friendlyDbError(error, "We couldn’t place your order. Check your cart and try again.") };
   }
   window.dispatchEvent(new Event("cart-changed")); // the cart is now empty
   notifyOrdersChanged();
@@ -82,7 +82,7 @@ export async function getMyOrders({ statuses, from = 0, limit = 10 } = {}) {
 
   if (error) {
     console.error("Could not load orders:", error.message);
-    return { orders: [], hasMore: false, error: "Could not load your orders. Please try again later." };
+    return { orders: [], hasMore: false, error: "Couldn’t load your orders. Try again in a few minutes." };
   }
   return { orders: data.slice(0, limit), hasMore: data.length > limit, error: null };
 }
@@ -127,7 +127,7 @@ export async function getIncomingOrders({ filter = "all", from = 0, limit = 10 }
 
   if (error) {
     console.error("Could not load orders:", error.message);
-    return { orders: [], hasMore: false, error: "Could not load your orders. Please try again later." };
+    return { orders: [], hasMore: false, error: "Couldn’t load your orders. Try again in a few minutes." };
   }
   return { orders: data.slice(0, limit), hasMore: data.length > limit, error: null };
 }
@@ -142,7 +142,7 @@ export async function getOrdersByIds(ids) {
 
   if (error) {
     console.error("Could not load orders:", error.message);
-    return { orders: [], error: "Could not load your order. Please try again later." };
+    return { orders: [], error: "Couldn’t load your order. Try again in a few minutes." };
   }
   return { orders: data, error: null };
 }
@@ -157,7 +157,7 @@ export async function getOrderById(id) {
 
   if (error) {
     console.error("Could not load order:", error.message);
-    return { order: null, error: "Could not load this order. Please try again later." };
+    return { order: null, error: "Couldn’t load this order. Try again in a few minutes." };
   }
   return { order: data, error: null };
 }
@@ -173,7 +173,7 @@ export async function getOrderItems(orderIds) {
 
   if (error) {
     console.error("Could not load order items:", error.message);
-    return { itemsByOrder: {}, error: "Could not load the items of your order. Please try again later." };
+    return { itemsByOrder: {}, error: "Couldn’t load the items of your order. Try again in a few minutes." };
   }
   const itemsByOrder = {};
   data.forEach((item) => {
@@ -216,7 +216,7 @@ export async function getArtistOrderOverview() {
 
   if (error) {
     console.error("Could not load order overview:", error.message);
-    return { orders: [], error: "Could not load your sales. Please try again later." };
+    return { orders: [], error: "Couldn’t load your sales. Try again in a few minutes." };
   }
   return { orders: data, error: null };
 }
@@ -238,7 +238,7 @@ export function setOrderStatus(orderId, status, note) {
   return runOrderAction(
     "set_order_status",
     { p_order_id: orderId, p_status: status, p_note: note || null },
-    "Could not update this order. It may have been changed already."
+    "Couldn’t update this order. It may have been changed already."
   );
 }
 
@@ -247,16 +247,16 @@ export function cancelMyOrder(orderId, note) {
   return runOrderAction(
     "cancel_my_order",
     { p_order_id: orderId, p_note: note || null },
-    "Could not cancel this order."
+    "Couldn’t cancel this order."
   );
 }
 
 // Buyer: confirm the order arrived. Returns { error }.
 export function confirmOrderReceived(orderId) {
-  return runOrderAction("confirm_order_received", { p_order_id: orderId }, "Could not confirm that you received this order.");
+  return runOrderAction("confirm_order_received", { p_order_id: orderId }, "Couldn’t confirm that you received this order.");
 }
 
 // Artist: record that payment was received. Returns { error }.
 export function markOrderPaid(orderId) {
-  return runOrderAction("mark_order_paid", { p_order_id: orderId }, "Could not mark this order as paid.");
+  return runOrderAction("mark_order_paid", { p_order_id: orderId }, "Couldn’t mark this order as paid.");
 }

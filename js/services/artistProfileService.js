@@ -21,7 +21,7 @@ export async function getMyArtistProfile() {
 
   if (error) {
     console.error("Could not load artist profile:", error.message);
-    return { profile: null, error: "Could not load your profile. Please try again later." };
+    return { profile: null, error: "Couldn’t load your profile. Try again in a few minutes." };
   }
   return { profile: data, error: null };
 }
@@ -42,7 +42,7 @@ export async function setOpenForCommission(open) {
 
   if (error) {
     console.error("Could not change commission availability:", error.message);
-    return { error: "Could not save this change. Please try again." };
+    return { error: "Couldn’t save this change. Try again." };
   }
   return { error: null };
 }
@@ -111,7 +111,7 @@ export async function saveMyArtistProfile({
   if (saveError) {
     console.error("Saving artist profile failed:", saveError.message);
     if (newPath) await supabase.storage.from(BUCKET).remove([newPath]);
-    return { error: "Could not save your profile. Only artist accounts can have a public profile." };
+    return { error: "Couldn’t save your profile. Only artist accounts can have a public profile." };
   }
 
   // 3. Remove the old photo (if this fails the profile is still saved)
@@ -137,7 +137,7 @@ export async function getPublicArtistProfile(id) {
 
   if (error) {
     console.error("Could not load artist:", error.message);
-    return { artist: null, error: "Could not load this artist. Please try again later." };
+    return { artist: null, error: "Couldn’t load this artist. Try again in a few minutes." };
   }
   return { artist: data, error: null };
 }

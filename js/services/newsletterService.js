@@ -11,7 +11,7 @@ export async function subscribeToNewsletter(email) {
 
     if (error) {
         console.error("Could not subscribe:", error.message);
-        return { error: friendlyDbError(error, "We could not sign you up right now. Please try again later.") };
+        return { error: friendlyDbError(error, "We couldn’t sign you up right now. Try again in a few minutes.") };
     }
     return { error: null };
 }

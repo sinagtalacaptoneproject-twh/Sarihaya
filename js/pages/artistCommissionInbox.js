@@ -398,7 +398,7 @@ function buildHistory(request) {
   box.append(heading, empty, items);
 
   getCommissionUpdates(request.id).then(({ updates, error }) => {
-    if (error) { empty.textContent = "Could not load the earlier updates."; return; }
+    if (error) { empty.textContent = "Couldn’t load the earlier updates."; return; }
     if (updates.length === 0) { empty.textContent = "No updates yet. This will be the first one."; return; }
     empty.hidden = true;
     heading.textContent = "Earlier updates (" + updates.length + ")";
@@ -534,7 +534,7 @@ async function handleCancel(request) {
     buildFields: buildNoteFields({
       label: "Reason for the customer (optional)",
       placeholder: "Tell the customer why. They will see this.",
-      chips: ["I am no longer able to finish this work.", "I cannot get the materials I need.", "We could not agree on the details."],
+      chips: ["I am no longer able to finish this work.", "I cannot get the materials I need.", "We couldn’t agree on the details."],
     }),
     onConfirm: async ({ note }) => {
       const result = await cancelCommission(request.id, note);

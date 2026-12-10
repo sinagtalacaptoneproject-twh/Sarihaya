@@ -26,7 +26,7 @@ export async function getArtworkReviews({ artworkId, from = 0, limit = 8 }) {
 
   if (error) {
     console.error("Could not load reviews:", error.message);
-    return { reviews: [], hasMore: false, error: "Could not load reviews. Please try again later." };
+    return { reviews: [], hasMore: false, error: "Couldn’t load reviews. Try again in a few minutes." };
   }
   return { reviews: data.slice(0, limit), hasMore: data.length > limit, error: null };
 }
@@ -48,7 +48,7 @@ export async function getArtistReviews({ artistId, onlyUnanswered = false, onlyA
   const { data, error } = await query;
   if (error) {
     console.error("Could not load reviews:", error.message);
-    return { reviews: [], hasMore: false, error: "Could not load reviews. Please try again later." };
+    return { reviews: [], hasMore: false, error: "Couldn’t load reviews. Try again in a few minutes." };
   }
   return { reviews: data.slice(0, limit), hasMore: data.length > limit, error: null };
 }
@@ -85,7 +85,7 @@ export async function getArtistRatingSummary(artistId) {
 
   if (error) {
     console.error("Could not load rating summary:", error.message);
-    return { average: 0, count: 0, error: "Could not load your reviews. Please try again later." };
+    return { average: 0, count: 0, error: "Couldn’t load your reviews. Try again in a few minutes." };
   }
   const count = data.length;
   const average = count === 0 ? 0 : data.reduce((sum, row) => sum + row.rating, 0) / count;
@@ -104,7 +104,7 @@ export async function getMyReviewsForItems(orderItemIds) {
 
   if (error) {
     console.error("Could not load your reviews:", error.message);
-    return { reviewsByItem: {}, error: "Could not load your reviews. Please try again later." };
+    return { reviewsByItem: {}, error: "Couldn’t load your reviews. Try again in a few minutes." };
   }
   const reviewsByItem = {};
   data.forEach((review) => { reviewsByItem[review.order_item_id] = review; });
@@ -140,7 +140,7 @@ export async function createReview({ orderItemId, rating, title, body }) {
 
   if (error) {
     console.error("Could not save review:", error.message);
-    return { error: friendlyDbError(error, "Could not save your review. Please try again.") };
+    return { error: friendlyDbError(error, "Couldn’t save your review. Try again.") };
   }
   notifyReviewsChanged();
   return { error: null };
@@ -157,7 +157,7 @@ export async function updateMyReview({ reviewId, rating, title, body }) {
 
   if (error) {
     console.error("Could not update review:", error.message);
-    return { error: friendlyDbError(error, "Could not save your changes. Please try again.") };
+    return { error: friendlyDbError(error, "Couldn’t save your changes. Try again.") };
   }
   notifyReviewsChanged();
   return { error: null };
@@ -169,7 +169,7 @@ export async function deleteMyReview(reviewId) {
 
   if (error || !data || data.length === 0) {
     console.error("Could not delete review:", error ? error.message : "no row deleted");
-    return { error: "Could not delete your review. Please try again." };
+    return { error: "Couldn’t delete your review. Try again." };
   }
   notifyReviewsChanged();
   return { error: null };
@@ -181,7 +181,7 @@ export async function replyToReview(reviewId, reply) {
 
   if (error) {
     console.error("Could not save reply:", error.message);
-    return { error: friendlyDbError(error, "Could not save your reply. Please try again.") };
+    return { error: friendlyDbError(error, "Couldn’t save your reply. Try again.") };
   }
   notifyReviewsChanged();
   return { error: null };

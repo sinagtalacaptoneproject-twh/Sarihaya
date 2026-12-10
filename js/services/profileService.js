@@ -40,7 +40,7 @@ export async function updateMyName(fullName) {
 
   if (error || !data) {
     console.error("Could not update name:", error ? error.message : "no row updated");
-    return { error: "Could not update your name. Please try again." };
+    return { error: "Couldn’t update your name. Try again." };
   }
   return { error: null };
 }
@@ -57,7 +57,7 @@ export async function getAllProfiles({ from = 0, limit = 25 } = {}) {
 
   if (error) {
     console.error("Could not load profiles:", error.message);
-    return { profiles: [], hasMore: false, error: "Could not load users. Please try again later." };
+    return { profiles: [], hasMore: false, error: "Couldn’t load users. Try again in a few minutes." };
   }
   return { profiles: data.slice(0, limit), hasMore: data.length > limit, error: null };
 }

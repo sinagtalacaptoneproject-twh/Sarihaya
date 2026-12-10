@@ -22,7 +22,7 @@ export async function getCart() {
 
   if (error) {
     console.error("Could not load cart:", error.message);
-    return { items: [], error: "Could not load your cart. Please try again later." };
+    return { items: [], error: "Couldn’t load your cart. Try again in a few minutes." };
   }
   return { items: data, error: null };
 }
@@ -56,7 +56,7 @@ export async function addToCart({ artworkId, quantity, stock }) {
 
   if (findError) {
     console.error("Could not check cart:", findError.message);
-    return { error: "Could not add to your cart. Please try again." };
+    return { error: "Couldn’t add to your cart. Try again." };
   }
 
   const inCart = existing ? existing.quantity : 0;
@@ -85,7 +85,7 @@ export async function addToCart({ artworkId, quantity, stock }) {
 
   if (result.error || !result.data || result.data.length === 0) {
     console.error("Could not add to cart:", result.error ? result.error.message : "no row saved");
-    return { error: "Could not add this artwork. It may be out of stock, unavailable, or your own artwork." };
+    return { error: "Couldn’t add this artwork. It may be out of stock, unavailable, or your own artwork." };
   }
 
   notifyCartChanged();
@@ -102,7 +102,7 @@ export async function updateCartQuantity(itemId, quantity) {
 
   if (error || !data || data.length === 0) {
     console.error("Could not update quantity:", error ? error.message : "no row updated");
-    return { error: "Could not update the quantity. There may not be enough stock." };
+    return { error: "Couldn’t update the quantity. There may not be enough stock." };
   }
   notifyCartChanged();
   return { error: null };
@@ -114,7 +114,7 @@ export async function removeCartItem(itemId) {
 
   if (error) {
     console.error("Could not remove item:", error.message);
-    return { error: "Could not remove the item. Please try again." };
+    return { error: "Couldn’t remove the item. Try again." };
   }
   notifyCartChanged();
   return { error: null };

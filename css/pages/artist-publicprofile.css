@@ -694,8 +694,8 @@
     font-size: 1.25rem;
     line-height: 1.1;
     letter-spacing: 0.02em;
-    text-transform: uppercase;
     color: #181512;
+  text-transform: uppercase;
 }
 
 .pp-pcard-role {

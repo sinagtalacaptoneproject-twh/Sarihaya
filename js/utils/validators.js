@@ -9,7 +9,7 @@ import { ALL_PROVINCES, METRO_MANILA, MINDANAO } from "../config/philippines.js"
 export function validateEmail(email) {
   if (!email) return "Email is required.";
   const pattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!pattern.test(email)) return "Please enter a valid email address.";
+  if (!pattern.test(email)) return "Enter a valid email address.";
   return "";
 }
 
@@ -34,7 +34,7 @@ export function validateFullName(name) {
 
 // Checks that the confirmation matches the password.
 export function validatePasswordMatch(password, confirmPassword) {
-  if (!confirmPassword) return "Please confirm your password.";
+  if (!confirmPassword) return "Confirm your password.";
   if (password !== confirmPassword) return "Passwords do not match.";
   return "";
 }
@@ -67,20 +67,20 @@ export function validatePrice(value) {
 // Alt text describes the image for people using screen readers.
 export function validateAltText(text) {
   if (!text) return "Image description is required (it helps people using screen readers).";
-  if (text.length < 5) return "Please describe the image in at least 5 characters.";
+  if (text.length < 5) return "Describe the image in at least 5 characters.";
   if (text.length > 300) return "Image description must be 300 characters or fewer.";
   return "";
 }
 
 export function validateImageFile(file) {
-  if (!file) return "Please choose an image of your artwork.";
+  if (!file) return "Choose an image of your artwork.";
   if (!ALLOWED_IMAGE_TYPES.includes(file.type)) return "Image must be a JPG, PNG or WebP file.";
   if (file.size > MAX_IMAGE_SIZE_MB * 1024 * 1024) return "Image must be " + MAX_IMAGE_SIZE_MB + " MB or smaller.";
   return "";
 }
 
 export function validateStatus(status) {
-  if (status !== "draft" && status !== "published") return "Please choose draft or published.";
+  if (status !== "draft" && status !== "published") return "Choose draft or published.";
   return "";
 }
 
@@ -113,7 +113,7 @@ export function validateWebsite(url) {
   try {
     new URL(url);
   } catch (error) {
-    return "Please enter a valid website address.";
+    return "Enter a valid website address.";
   }
   return "";
 }
@@ -128,7 +128,7 @@ export function validateOptionalImageFile(file) {
 export const MAX_MESSAGE_LENGTH = 2000;
 
 export function validateMessage(text) {
-  if (!text) return "Please type a message.";
+  if (!text) return "Type a message.";
   if (text.length > MAX_MESSAGE_LENGTH) return "Message must be " + MAX_MESSAGE_LENGTH + " characters or fewer.";
   return "";
 }
@@ -184,20 +184,20 @@ export function formatPhPhone(value) {
 export function validateContactNumber(value) {
   if (!value) return "Contact number is required.";
   if (!normalizePhPhone(value)) {
-    return "Please enter a Philippine number, like 0917 123 4567 (mobile) or 02 8123 4567 (landline with area code).";
+    return "Enter a Philippine number, like 0917 123 4567 (mobile) or 02 8123 4567 (landline with area code).";
   }
   return "";
 }
 
 export function validateAddress(address) {
   if (!address) return "City and province are required.";
-  if (address.length < 3) return "Please enter your city and province.";
+  if (address.length < 3) return "Enter your city and province.";
   if (address.length > 200) return "Address must be 200 characters or fewer.";
   return "";
 }
 
 export function validateDisabilityType(value) {
-  if (!DISABILITY_TYPES.some((type) => type.value === value)) return "Please choose a disability type.";
+  if (!DISABILITY_TYPES.some((type) => type.value === value)) return "Choose a disability type.";
   return "";
 }
 
@@ -211,20 +211,20 @@ export function validatePwdIdNumber(value) {
 
 // Proof of disability: a photo of the PWD ID or a certificate (image or PDF).
 export function validateProofFile(file) {
-  if (!file) return "Please upload a photo of your PWD ID or a certificate.";
+  if (!file) return "Upload a photo of your PWD ID or a certificate.";
   if (!ALLOWED_PROOF_TYPES.includes(file.type)) return "File must be a JPG, PNG, WebP or PDF.";
   if (file.size > MAX_IMAGE_SIZE_MB * 1024 * 1024) return "File must be " + MAX_IMAGE_SIZE_MB + " MB or smaller.";
   return "";
 }
 
 export function validateCommissionChoice(value) {
-  if (value !== "yes" && value !== "no") return "Please tell us if you are open for commissions.";
+  if (value !== "yes" && value !== "no") return "Tell us if you are open for commissions.";
   return "";
 }
 
 export function validateAbout(text) {
-  if (!text) return "Please tell us about your art.";
-  if (text.length < 20) return "Please write at least 20 characters about your art.";
+  if (!text) return "Tell us about your art.";
+  if (text.length < 20) return "Write at least 20 characters about your art.";
   if (text.length > 1000) return "This must be 1000 characters or fewer.";
   return "";
 }
@@ -236,7 +236,7 @@ export function validateConsent(checked) {
 
 // A reason shown to the applicant when an application is rejected.
 export function validateRejectionReason(text) {
-  if (!text || text.trim().length < 5) return "Please write a reason of at least 5 characters.";
+  if (!text || text.trim().length < 5) return "Write a reason of at least 5 characters.";
   if (text.length > 500) return "Reason must be 500 characters or fewer.";
   return "";
 }
@@ -271,7 +271,7 @@ export function validateOptionalPhone(value) {
 
 // ---------- Category ----------
 export function validateCategory(value) {
-  if (!ARTWORK_CATEGORIES.some((category) => category.value === value)) return "Please choose a category.";
+  if (!ARTWORK_CATEGORIES.some((category) => category.value === value)) return "Choose a category.";
   return "";
 }
 
@@ -279,15 +279,15 @@ export function validateCategory(value) {
 export const MAX_REFERENCE_IMAGES = 5;
 
 export function validateCommissionTitle(title) {
-  if (!title) return "Please give your commission a short title.";
+  if (!title) return "Give your commission a short title.";
   if (title.length < 3) return "Title must be at least 3 characters.";
   if (title.length > 120) return "Title must be 120 characters or fewer.";
   return "";
 }
 
 export function validateCommissionDescription(text) {
-  if (!text) return "Please describe what you would like the artist to create.";
-  if (text.length < 20) return "Please write at least 20 characters so the artist understands your idea.";
+  if (!text) return "Describe what you would like the artist to create.";
+  if (text.length < 20) return "Write at least 20 characters so the artist understands your idea.";
   if (text.length > 2000) return "Description must be 2000 characters or fewer.";
   return "";
 }
@@ -299,7 +299,7 @@ export function validateSizeDetails(text) {
 }
 
 export function validateBudget(value) {
-  if (value === "" || value === null || value === undefined) return "Please enter your budget.";
+  if (value === "" || value === null || value === undefined) return "Enter your budget.";
   const number = Number(value);
   if (Number.isNaN(number)) return "Budget must be a number.";
   if (number <= 0) return "Budget must be more than 0.";
@@ -310,12 +310,12 @@ export function validateBudget(value) {
 // Optional date (yyyy-mm-dd from a date input). Must be today or later, and within 2 years.
 export function validateDeadline(value) {
   if (!value) return "";
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return "Please choose a valid date.";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return "Choose a valid date.";
   const now = new Date();
   const today = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
   const limit = (now.getFullYear() + 2) + today.slice(4);
   if (value < today) return "The date cannot be in the past.";
-  if (value > limit) return "Please choose a date within the next 2 years.";
+  if (value > limit) return "Choose a date within the next 2 years.";
   return "";
 }
 
@@ -365,7 +365,7 @@ export function parseTags(text) {
 // Optional. Up to 8 tags, each 2 to 30 letters, numbers, spaces or dashes.
 export function validateTags(text) {
   const tags = parseTags(text);
-  if (tags.length > 8) return "Please use at most 8 tags.";
+  if (tags.length > 8) return "Use at most 8 tags.";
   for (const tag of tags) {
     if (!/^[\p{L}\p{N}][\p{L}\p{N} -]{1,29}$/u.test(tag)) {
       return 'The tag "' + tag + '" is not allowed. Tags are 2 to 30 letters, numbers, spaces or dashes.';
@@ -395,7 +395,7 @@ export function validateWeight(value) {
 
 // How many images can still be added.
 export function validateGalleryCount(newCount, existingCount = 0) {
-  if (existingCount + newCount < 1) return "Please add at least one image of your artwork.";
+  if (existingCount + newCount < 1) return "Add at least one image of your artwork.";
   if (existingCount + newCount > MAX_GALLERY_IMAGES) {
     return "An artwork can have at most " + MAX_GALLERY_IMAGES + " images (you can add " + Math.max(0, MAX_GALLERY_IMAGES - existingCount) + " more).";
   }
@@ -416,63 +416,63 @@ export function validateShippingFee(value) {
 const hasRepeatedJunk = (text) => /(.)\1{4,}/u.test(text); // "aaaaa", "-----"
 
 export function validateRecipientName(text) {
-  if (!text) return "Please enter the name of the person who will receive the order.";
+  if (!text) return "Enter the name of the person who will receive the order.";
   if (text.length < 2) return "Name must be at least 2 characters.";
   if (text.length > 100) return "Name must be 100 characters or fewer.";
   if (!/^\p{L}[\p{L}\s.,'’-]*$/u.test(text)) return "Name can only have letters, spaces, periods, commas, hyphens and apostrophes.";
-  if (hasRepeatedJunk(text)) return "Please enter the real name of the person receiving the order.";
+  if (hasRepeatedJunk(text)) return "Enter the real name of the person receiving the order.";
   return "";
 }
 
 // House or lot number, street and barangay. Checks it looks like a real address, not that it exists.
 export function validateAddressLine(text) {
-  if (!text) return "Please enter your street address.";
-  if (text.length < 5) return "Please enter a more complete street address.";
+  if (!text) return "Enter your street address.";
+  if (text.length < 5) return "Enter a more complete street address.";
   if (text.length > 200) return "Street address must be 200 characters or fewer.";
   if (!/^[\p{L}\p{N}\s.,#/'’()&:–-]+$/u.test(text)) return "Street address has a character we cannot accept. Use letters, numbers and , . # / - only.";
-  if (!/\p{L}/u.test(text)) return "Please include the street or barangay name, not only numbers.";
-  if (hasRepeatedJunk(text)) return "Please enter your real street address.";
+  if (!/\p{L}/u.test(text)) return "Include the street or barangay name, not only numbers.";
+  if (hasRepeatedJunk(text)) return "Enter your real street address.";
   const words = text.split(/\s+/).filter((word) => /[\p{L}\p{N}]/u.test(word));
-  if (!/\d/.test(text) && words.length < 2) return "Please include your house or lot number, street and barangay.";
+  if (!/\d/.test(text) && words.length < 2) return "Include your house or lot number, street and barangay.";
   return "";
 }
 
 export function validateCity(text) {
-  if (!text) return "Please enter your city or municipality.";
+  if (!text) return "Enter your city or municipality.";
   if (text.length < 2 || text.length > 100) return "City must be 2 to 100 characters.";
   if (!/^\p{L}[\p{L}\s.'’()-]*$/u.test(text)) return "City can only have letters, spaces, periods and hyphens (no numbers).";
-  if (hasRepeatedJunk(text)) return "Please enter your real city or municipality.";
+  if (hasRepeatedJunk(text)) return "Enter your real city or municipality.";
   return "";
 }
 
 // Must be one of the Philippine provinces (or Metro Manila) from the list.
 export function validateProvince(text) {
-  if (!text) return "Please choose your province.";
-  if (!ALL_PROVINCES.includes(text)) return "Please choose your province from the list.";
+  if (!text) return "Choose your province.";
+  if (!ALL_PROVINCES.includes(text)) return "Choose your province from the list.";
   return "";
 }
 
 // Philippine postal codes have 4 digits (0400 to 9811). When the province is known, the code must
 // also fit it: Metro Manila codes are 1000 to 1849, and Mindanao codes start at 7000 or higher.
 export function validatePostalCode(text, province = "") {
-  if (!text) return "Please enter your postal code.";
+  if (!text) return "Enter your postal code.";
   if (!/^[0-9]{4}$/.test(text)) return "Postal code must be 4 digits.";
   const zip = Number(text);
   if (zip < 400 || zip > 9811) return "That is not a Philippine postal code (they run from 0400 to 9811).";
 
   if (ALL_PROVINCES.includes(province)) {
     const inMetroManilaRange = zip >= 1000 && zip <= 1849;
-    if (province === METRO_MANILA && zip > 1849) return "Metro Manila postal codes are 1000 to 1849. Please check your postal code.";
-    if (province !== METRO_MANILA && inMetroManilaRange) return "That postal code is in Metro Manila. Please check your province or postal code.";
+    if (province === METRO_MANILA && zip > 1849) return "Metro Manila postal codes are 1000 to 1849. Check your postal code.";
+    if (province !== METRO_MANILA && inMetroManilaRange) return "That postal code is in Metro Manila. Check your province or postal code.";
     const isMindanao = MINDANAO.includes(province);
-    if (isMindanao && zip < 7000) return "That postal code does not match " + province + ". Please check it.";
-    if (!isMindanao && province !== METRO_MANILA && zip >= 7000) return "That postal code is for Mindanao, not " + province + ". Please check it.";
+    if (isMindanao && zip < 7000) return "That postal code does not match " + province + ". Check it.";
+    if (!isMindanao && province !== METRO_MANILA && zip >= 7000) return "That postal code is for Mindanao, not " + province + ". Check it.";
   }
   return "";
 }
 
 export function validatePaymentMethod(value) {
-  if (value !== "cod" && value !== "direct_transfer") return "Please choose a payment method.";
+  if (value !== "cod" && value !== "direct_transfer") return "Choose a payment method.";
   return "";
 }
 
@@ -483,7 +483,7 @@ export function validateDeliveryNotes(text) {
 
 // Reason shown to the other person when an order is cancelled.
 export function validateCancelReason(text) {
-  if (!text || text.trim().length < 5) return "Please write a reason of at least 5 characters.";
+  if (!text || text.trim().length < 5) return "Write a reason of at least 5 characters.";
   if (text.length > 500) return "The reason must be 500 characters or fewer.";
   return "";
 }
@@ -491,7 +491,7 @@ export function validateCancelReason(text) {
 // ---------- Reviews ----------
 export function validateRating(value) {
   const number = Number(value);
-  if (!Number.isInteger(number) || number < 1 || number > 5) return "Please choose a rating from 1 to 5 stars.";
+  if (!Number.isInteger(number) || number < 1 || number > 5) return "Choose a rating from 1 to 5 stars.";
   return "";
 }
 
@@ -565,7 +565,7 @@ const SAMPLE_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 // 1 to 3 photos of the applicant's own work (images only, up to 5 MB each).
 export function validateSampleFiles(files) {
-  if (!files || files.length === 0) return "Please add at least one photo of your work.";
+  if (!files || files.length === 0) return "Add at least one photo of your work.";
   if (files.length > MAX_SAMPLE_IMAGES) return "You can add up to " + MAX_SAMPLE_IMAGES + " photos.";
   for (const file of files) {
     if (!SAMPLE_IMAGE_TYPES.includes(file.type)) return "Sample photos must be JPG, PNG or WebP.";

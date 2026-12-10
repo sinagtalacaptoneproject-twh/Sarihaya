@@ -183,7 +183,7 @@
 }
 .mosaic-tile:hover .mosaic-cap, .mosaic-tile:focus-visible .mosaic-cap { opacity: 1; transform: none; }
 .mosaic-cap-tag { font-size: 0.62rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #ffd76a; }
-.mosaic-cap-title { font-family: var(--font-heading); font-size: 1rem; letter-spacing: 0.03em; text-transform: uppercase; line-height: 1.15; }
+.mosaic-cap-title { font-family: var(--font-heading); font-size: 1rem; letter-spacing: 0.03em; line-height: 1.15; text-transform: uppercase; }
 .mosaic-cap-price { font-size: 0.8rem; font-weight: 600; color: #fff; }
 .mosaic-item[data-size="big"] .mosaic-cap-title { font-size: clamp(1.1rem, 2vw, 1.5rem); }
 
@@ -312,7 +312,7 @@ body.lb-open { overflow: hidden; }
 }
 .lb-count { margin: 0 0 0.6rem; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; color: rgba(255, 255, 255, 0.65); }
 .lb .ap-eyebrow { margin: 0; color: #ffd76a; }
-.lb h2 { margin: 0; font-family: var(--font-heading); font-size: clamp(1.4rem, 3vw, 2rem); letter-spacing: 0.03em; text-transform: uppercase; color: #fff; }
+.lb h2 { margin: 0; font-family: var(--font-heading); font-size: clamp(1.4rem, 3vw, 2rem); letter-spacing: 0.03em; color: #fff; text-transform: uppercase; }
 .lb-desc { margin: 0.4rem 0 0; font-size: 0.88rem; line-height: 1.6; color: rgba(255, 255, 255, 0.82); overflow-wrap: anywhere; }
 .lb-price { margin: 0.8rem 0 0; font-size: 1.4rem; font-weight: 700; color: #ffd76a; }
 .lb-stock { margin: 0; font-size: 0.82rem; font-weight: 600; color: #ffd76a; }

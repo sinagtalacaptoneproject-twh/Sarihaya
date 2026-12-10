@@ -359,7 +359,7 @@ async function handleSubmit(event) {
         await loadUpdates();
     } catch (problem) {
         console.error("Posting the update failed:", problem);
-        $("form-message").textContent = "Something went wrong while posting your update. Please try again.";
+        $("form-message").textContent = "Your update wasn't posted. Try again.";
     } finally {
         button.disabled = false;
         resetCompletedConfirm();
@@ -375,7 +375,7 @@ async function showThread(id) {
     }
     if (!row) {
         $("page-status").textContent = "";
-        $("page-error").textContent = "We could not find this commission.";
+        $("page-error").textContent = "We couldn’t find this commission.";
         return;
     }
     request = row;

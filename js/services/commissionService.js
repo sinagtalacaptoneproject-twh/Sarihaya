@@ -66,9 +66,9 @@ export async function submitCommissionRequest(values) {
     if (uploadedPaths.length > 0) await supabase.storage.from(BUCKET).remove(uploadedPaths);
 
     if (insertError.code === "23505") {
-      return { error: "You already have a request waiting for this artist. Please wait for their answer or cancel it first." };
+      return { error: "You already have a request waiting for this artist. Wait for their answer or cancel it first." };
     }
-    return { error: "Could not send your request. This artist may not be accepting commissions right now." };
+    return { error: "Couldn’t send your request. This artist may not be accepting commissions right now." };
   }
   return { error: null };
 }
@@ -87,7 +87,7 @@ export async function getMyCommissionRequests() {
 
   if (error) {
     console.error("Could not load requests:", error.message);
-    return { requests: [], error: "Could not load your requests. Please try again later." };
+    return { requests: [], error: "Couldn’t load your requests. Try again in a few minutes." };
   }
   return { requests: data, error: null };
 }
@@ -102,7 +102,7 @@ export async function cancelCommissionRequest(requestId) {
 
   if (error || !data || data.length === 0) {
     console.error("Could not cancel request:", error ? error.message : "no row updated");
-    return { error: "Could not cancel this request. It may already have been answered." };
+    return { error: "Couldn’t cancel this request. It may already have been answered." };
   }
   return { error: null };
 }
@@ -123,7 +123,7 @@ export async function getIncomingCommissionRequests() {
 
   if (error) {
     console.error("Could not load requests:", error.message);
-    return { requests: [], error: "Could not load commission requests. Please try again later." };
+    return { requests: [], error: "Couldn’t load commission requests. Try again in a few minutes." };
   }
   return { requests: data, error: null };
 }
@@ -157,7 +157,7 @@ export async function respondToCommission(requestId, accept, note) {
 
   if (error) {
     console.error("Could not answer request:", error.message);
-    return { conversationId: null, error: "Could not save your answer. The request may already have been answered or cancelled." };
+    return { conversationId: null, error: "Couldn’t save your answer. The request may already have been answered or cancelled." };
   }
   window.dispatchEvent(new Event("commissions-changed")); // refresh the count in the menu
   return { conversationId: data, error: null };
@@ -173,7 +173,7 @@ export async function cancelCommission(requestId, note) {
 
   if (error) {
     console.error("Could not cancel commission:", error.message);
-    return { conversationId: null, error: "Could not cancel this commission. It may already be completed or cancelled." };
+    return { conversationId: null, error: "Couldn’t cancel this commission. It may already be completed or cancelled." };
   }
   window.dispatchEvent(new Event("commissions-changed"));
   return { conversationId: data, error: null };
@@ -187,7 +187,7 @@ export async function getReferenceImageUrls(paths) {
 
   if (error || !data) {
     console.error("Could not open reference images:", error ? error.message : "no links");
-    return { urls: [], error: "Could not open the reference images. Please try again." };
+    return { urls: [], error: "Couldn’t open the reference images. Try again." };
   }
   return { urls: data.filter((item) => item.signedUrl).map((item) => item.signedUrl), error: null };
 }
@@ -204,7 +204,7 @@ export async function getCommissionRequest(requestId) {
 
   if (error) {
     console.error("Could not load commission:", error.message);
-    return { request: null, error: "Could not load this commission. Please try again later." };
+    return { request: null, error: "Couldn’t load this commission. Try again in a few minutes." };
   }
   return { request: data, error: null };
 }
@@ -220,7 +220,7 @@ export async function getCommissionUpdates(requestId) {
 
   if (error) {
     console.error("Could not load updates:", error.message);
-    return { updates: [], error: "Could not load the updates. Please try again later." };
+    return { updates: [], error: "Couldn’t load the updates. Try again in a few minutes." };
   }
   return { updates: data, error: null };
 }
@@ -261,7 +261,7 @@ export async function postCommissionUpdate({ requestId, body, files = [], newSta
   if (error) {
     console.error("Could not post update:", error.message);
     if (uploadedPaths.length > 0) await supabase.storage.from(UPDATE_BUCKET).remove(uploadedPaths);
-    return { error: "Could not post your update. Updates are only available after the artist accepts the commission." };
+    return { error: "Couldn’t post your update. Updates are only available after the artist accepts the commission." };
   }
   return { error: null };
 }
@@ -272,7 +272,7 @@ export async function getUpdateImageUrls(paths) {
 
   if (error || !data) {
     console.error("Could not open update pictures:", error ? error.message : "no links");
-    return { urls: [], error: "Could not open the pictures. Please try again." };
+    return { urls: [], error: "Couldn’t open the pictures. Try again." };
   }
   return { urls: data.filter((item) => item.signedUrl).map((item) => item.signedUrl), error: null };
 }
