@@ -549,7 +549,7 @@ export function renderSiteHeader(profile, currentHref = window.location.pathname
 
   // Admins and artists: left sidebar (desktop/tablet) + the phone chrome, instead of the top navigation.
   // Logged-in customers get the same sidebar on their Home page.
-  const isCustomerHome = Boolean(profile && profile.role === ROLES.BUYER) && samePage(ROUTES.home, window.location.pathname);
+  const isCustomerHome = Boolean(profile && profile.role === ROLES.BUYER); // every page, not just Home
   const useSidebar = isAdmin || isArtist;
   document.body.classList.toggle("has-sidebar", useSidebar);
   header.classList.toggle("site-header--sidebar", useSidebar);
@@ -664,15 +664,10 @@ export function renderSiteHeader(profile, currentHref = window.location.pathname
     const accountStatus = el("p", { class: "header-menu-status" });
     accountStatus.append("Signed in as ", el("strong", {}, accountName));
     accountMenu.appendChild(accountStatus);
-    if (profile.role === ROLES.BUYER) {
-      accountMenu.appendChild(el("a", { class: "header-menu-link", href: ROUTES.myOrders }, "My Orders"));
-    }
-    if (profile.role === ROLES.BUYER || profile.role === ROLES.ARTIST) {
+    // Customers have these in their sidebar, so the dropdown only keeps Profile and Log Out
+    if (profile.role === ROLES.ARTIST) {
       anchors.messages = el("a", { class: "header-menu-link", href: ROUTES.inbox }, "Messages");
       accountMenu.appendChild(anchors.messages);
-    }
-    if (profile.role === ROLES.BUYER) {
-      accountMenu.appendChild(el("a", { class: "header-menu-link", href: ROUTES.myCommissions }, "My Commissions"));
     }
     accountMenu.appendChild(el("a", { class: "header-menu-link", href: profileHref(profile) }, "Profile"));
     accountMenu.appendChild(el("button", { type: "button", id: "logout-button", class: "btn btn-secondary header-menu-logout" }, "Log Out"));

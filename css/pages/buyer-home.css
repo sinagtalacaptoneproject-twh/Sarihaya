@@ -278,6 +278,8 @@
 
 /* ---------- Categories ---------- */
 .bh-category-list {
+    --bh-category-size: 180px;
+    /* change this one number to resize every category picture box */
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 0.75rem;
@@ -310,7 +312,7 @@
 .bh-category-media {
     display: grid;
     place-items: center;
-    width: min(100%, 120px);
+    width: min(100%, var(--bh-category-size));
     aspect-ratio: 1 / 1;
     overflow: hidden;
     background: var(--color-bg-soft);
@@ -320,7 +322,8 @@
 .bh-category-media img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
+    /* show the whole picture; use "cover" to fill the box and crop the edges */
 }
 
 .bh-category-media.is-empty {

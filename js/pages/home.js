@@ -42,7 +42,14 @@ const SIDE_BANNERS = [
 
 // Category pictures, by category value from DISCOVER_GROUPS (pottery, jewelry, weaving, art, woodwork).
 // Example: { pottery: "../assets/images/Landing Page/pottery.svg" }. Missing ones show "Visual not available".
-const CATEGORY_IMAGES = {};
+const categoryPicture = (file) => new URL("../../assets/images/Landing Page/" + file, import.meta.url).pathname;
+const CATEGORY_IMAGES = {
+  pottery: categoryPicture("pottery.svg"),
+  jewelry: categoryPicture("jewelry.svg"),
+  weaving: categoryPicture("weavingAndTextile.svg"),
+  art: categoryPicture("artsAndPrints.svg"),
+  // woodwork: left empty on purpose (shows "Visual not available")
+};
 
 // true  = show real artworks from the database and fill any empty slots with "Item not available".
 // false = show "Item not available" in every slot (nothing is loaded).
