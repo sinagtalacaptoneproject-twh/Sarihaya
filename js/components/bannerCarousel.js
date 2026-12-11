@@ -1,7 +1,7 @@
 // ============================================================
 // Banner carousel (Shopee style) for the logged-in Home page.
 //   - moves by itself every few seconds (loops forever, no jump at the end)
-//   - arrows (left / right), dots and a Pause / Play button
+//   - arrows (left / right) and dots
 //   - pauses while the mouse is over it, while a keyboard user is inside it, or while the tab is hidden
 //   - phones and tablets: swipe left / right
 //   - people who asked their device for reduced motion: it starts paused and does not slide
@@ -14,10 +14,6 @@ const ARROW_LEFT =
     '<svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
 const ARROW_RIGHT =
     '<svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
-const PAUSE_ICON =
-    '<svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
-const PLAY_ICON =
-    '<svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
 const IMAGE_ICON =
     '<svg aria-hidden="true" viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg>';
 
@@ -119,7 +115,6 @@ export function createBannerCarousel(slides, { interval = 5000, label = "Feature
 
     let position = looping ? 1 : 0; // place in the track (0 and count + 1 are the copies)
     let dots = [];
-    let pauseButton = null;
 
     function currentIndex() {
         if (position === 0) return count - 1;
@@ -187,7 +182,7 @@ export function createBannerCarousel(slides, { interval = 5000, label = "Feature
         viewport.setAttribute("aria-live", userPaused ? "polite" : "off");
     }
 
-    // ----- Arrows, dots, pause -----
+    // ----- Arrows and dots -----
     if (looping) {
         const previous = el("button", "bh-arrow bh-arrow--prev");
         previous.type = "button";
@@ -202,20 +197,6 @@ export function createBannerCarousel(slides, { interval = 5000, label = "Feature
         next.addEventListener("click", () => move(1));
 
         const controls = el("div", "bh-controls");
-
-        pauseButton = el("button", "bh-pause");
-        pauseButton.type = "button";
-        const paintPause = () => {
-            pauseButton.innerHTML = userPaused ? PLAY_ICON : PAUSE_ICON;
-            pauseButton.setAttribute("aria-label", userPaused ? "Play banner rotation" : "Pause banner rotation");
-        };
-        paintPause();
-        pauseButton.addEventListener("click", () => {
-            userPaused = !userPaused;
-            paintPause();
-            restartTimer();
-        });
-        controls.appendChild(pauseButton);
 
         const dotList = el("div", "bh-dots");
         list.forEach((slide, index) => {

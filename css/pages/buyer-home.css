@@ -162,7 +162,7 @@
     box-shadow: 0 4px 12px rgba(17, 24, 39, 0.3);
 }
 
-/* Dots + pause button, on a dark pill so they show on any picture */
+/* Dots, on a dark pill so they show on any picture */
 .bh-controls {
     position: absolute;
     left: 50%;
@@ -171,27 +171,10 @@
     display: flex;
     align-items: center;
     gap: 0.35rem;
-    padding: 0.2rem 0.5rem 0.2rem 0.3rem;
+    padding: 0.2rem 0.5rem;
     background: rgba(17, 24, 39, 0.68);
     border-radius: var(--radius-pill);
     transform: translateX(-50%);
-}
-
-.bh-pause {
-    display: grid;
-    place-items: center;
-    width: 28px;
-    height: 28px;
-    padding: 0;
-    color: #fff;
-    background: transparent;
-    border: 0;
-    border-radius: 50%;
-    cursor: pointer;
-}
-
-.bh-pause:hover {
-    background: rgba(255, 255, 255, 0.2);
 }
 
 .bh-dots {
