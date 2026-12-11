@@ -412,7 +412,7 @@ async function init() {
         setBackLink(ROUTES.artistCommissionInbox, "Back to commission requests");
 
         // setupPage already drew the menu; mark the right link for artists
-        const link = document.querySelector('.main-nav a[href$="artist/commissions.html"], .main-nav a[href$="artist/commissions"]');
+        const link = document.querySelector('.sb-nav a[href$="artist/commissions.html"], .sb-nav a[href$="artist/commissions"], .main-nav a[href$="artist/commissions.html"], .main-nav a[href$="artist/commissions"]');
         if (link) link.setAttribute("aria-current", "page");
     } else {
         setBackLink(ROUTES.myCommissions, "Back to my commissions");

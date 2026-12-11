@@ -16,6 +16,7 @@ import { getCartCount } from "../services/cartService.js";
 import { getPendingCommissionCount } from "../services/commissionService.js";
 import { getNewOrderCount } from "../services/orderService.js";
 import { getUnansweredReviewCount } from "../services/reviewService.js";
+import { getPendingApplicationCount } from "../services/sellerApplicationService.js";
 import { validateEmail } from "../utils/validators.js";
 import { subscribeToNewsletter } from "../services/newsletterService.js";
 import { setupLogoutButton } from "./logoutButton.js";
@@ -63,6 +64,20 @@ const ICONS = {
     '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20.5 7.5v9L12 21l-8.5-4.5v-9L12 3Z"></path><path d="M3.8 7.7 12 12l8.2-4.3"></path><path d="M12 12v9"></path></svg>',
   chat:
     '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8 8 0 0 1-11.7 7.1L3.5 20.5l1.4-4.9A8 8 0 1 1 20.5 12Z"></path></svg>',
+  plus:
+    '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>',
+  star:
+    '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3Z"></path></svg>',
+  eye:
+    '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg>',
+  users:
+    '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"></path><circle cx="10" cy="7" r="4"></circle><path d="M21 21v-2a4 4 0 0 0-3-3.9"></path><path d="M16 3.1a4 4 0 0 1 0 7.8"></path></svg>',
+  clipboard:
+    '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"></path><path d="M14 3v5h5"></path><path d="m9 15 2 2 4-4"></path></svg>',
+  mail:
+    '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3.5 7 8.5 6 8.5-6"></path></svg>',
+  logout:
+    '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>',
   close:
     '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>',
 };
@@ -292,6 +307,114 @@ function buildMobileChrome(profile, currentHref, options, links) {
   return { topbar, searchbar, menu, tabbar, cartTab };
 }
 
+// ---------- Sidebar (admins and artists, tablets and desktops) ----------
+// Admins and artists get a left sidebar instead of the top navigation: every page of their area, live
+// counts for the things waiting for them, and their account (profile + Log Out) pinned at the bottom.
+// Phones keep the top bar, slide-down menu and bottom tab bar from buildMobileChrome (the sidebar is
+// hidden there by navbar.css), so nothing is lost on small screens.
+function sidebarGroups(profile) {
+  if (profile.role === ROLES.ADMIN) {
+    return [
+      { title: "Overview", items: [
+        { label: "Dashboard", href: ROUTES.adminDashboard, icon: ICONS.grid },
+      ] },
+      { title: "Manage", items: [
+        { label: "Seller Applications", href: ROUTES.adminApplications, icon: ICONS.clipboard, kind: "applications" },
+        { label: "Users", href: ROUTES.adminUsers, icon: ICONS.users },
+        { label: "Artworks", href: ROUTES.adminArtworks, icon: ICONS.palette },
+        { label: "Reviews", href: ROUTES.adminReviews, icon: ICONS.star },
+      ] },
+      { title: "Account", items: [
+        { label: "Profile", href: ROUTES.profile, icon: ICONS.user },
+      ] },
+    ];
+  }
+  return [
+    { title: "Your shop", items: [
+      { label: "Dashboard", href: ROUTES.artistDashboard, icon: ICONS.grid, kind: "stock" },
+      { label: "My Artworks", href: ROUTES.myArtworks, icon: ICONS.palette },
+      { label: "Upload Artwork", href: ROUTES.addArtwork, icon: ICONS.plus },
+    ] },
+    { title: "Sales & requests", items: [
+      { label: "Orders", href: ROUTES.artistOrders, icon: ICONS.box, kind: "orders" },
+      { label: "Commission Requests", href: ROUTES.artistCommissionInbox, icon: ICONS.clipboard, kind: "commissions" },
+      { label: "Reviews", href: ROUTES.artistReviews, icon: ICONS.star, kind: "reviews" },
+    ] },
+    { title: "Community", items: [
+      { label: "Messages", href: ROUTES.inbox, icon: ICONS.chat, kind: "messages" },
+      { label: "Public Profile", href: publicProfileHref(profile), icon: ICONS.eye },
+    ] },
+    { title: "Account", items: [
+      { label: "Manage Profile", href: profileHref(profile), icon: ICONS.user },
+    ] },
+  ];
+}
+
+// Builds the sidebar. Returns { sidebar, anchors } where anchors maps a link "kind" to its <a>
+// so the live counts can be written into it.
+function buildSidebar(profile, currentHref) {
+  const isAdmin = profile.role === ROLES.ADMIN;
+  const groups = sidebarGroups(profile);
+  const everyLink = groups.flatMap((group) => group.items);
+
+  // Pages such as "Upload Artwork" pass the parent page as currentHref; prefer the real address
+  // when it is one of the sidebar links, so the right link is highlighted.
+  const realPath = window.location.pathname;
+  const activeHref = everyLink.some((link) => samePage(link.href, realPath)) ? realPath : currentHref;
+
+  const sidebar = el("div", { class: "sb-panel" });
+  const anchors = {};
+
+  const brand = el("a", {
+    class: "sb-brand",
+    href: isAdmin ? ROUTES.adminDashboard : ROUTES.artistDashboard,
+    "aria-label": SITE_NAME + " home",
+  });
+  brand.appendChild(el("img", {
+    class: "sb-brand-logo",
+    src: new URL("../../assets/images/logo2.svg", import.meta.url).pathname,
+    alt: "",
+  }));
+  const roleTag = el("p", { class: "sb-role" }, isAdmin ? "Admin portal" : "Artist studio");
+
+  const nav = el("nav", { class: "sb-nav", "aria-label": isAdmin ? "Admin" : "Artist" });
+  groups.forEach((group, index) => {
+    const headingId = "sb-group-" + index;
+    const section = el("div", { class: "sb-group" });
+    section.appendChild(el("p", { class: "sb-group-title", id: headingId }, group.title));
+    const list = el("ul", { class: "sb-list", "aria-labelledby": headingId });
+    group.items.forEach((link) => {
+      const item = el("li");
+      const anchor = el("a", { class: "sb-link", href: link.href });
+      if (samePage(link.href, activeHref)) anchor.setAttribute("aria-current", "page");
+      const icon = el("span", { class: "sb-icon" });
+      icon.innerHTML = link.icon;
+      anchor.append(icon, el("span", { class: "sb-label" }, link.label), el("span", { class: "sb-badge", hidden: "" }));
+      if (link.kind) anchors[link.kind] = anchor;
+      item.appendChild(anchor);
+      list.appendChild(item);
+    });
+    section.appendChild(list);
+    nav.appendChild(section);
+  });
+
+  // Account block: who is signed in + Log Out (the id is what setupLogoutButton() looks for)
+  const name = (profile.full_name || profile.email || "Account").trim();
+  const account = el("div", { class: "sb-account" });
+  const who = el("div", { class: "sb-who", title: "Signed in as " + name });
+  const textBox = el("span", { class: "sb-who-text" });
+  textBox.append(el("span", { class: "sb-who-name" }, name), el("span", { class: "sb-who-role" }, isAdmin ? "Administrator" : "Artist"));
+  who.append(el("span", { class: "header-avatar", "aria-hidden": "true" }, name.charAt(0).toUpperCase()), textBox);
+  const logout = el("button", { type: "button", id: "logout-button", class: "sb-logout" });
+  const logoutIcon = el("span", { class: "sb-icon", "aria-hidden": "true" });
+  logoutIcon.innerHTML = ICONS.logout;
+  logout.append(logoutIcon, el("span", { class: "sb-label" }, "Log Out"));
+  account.append(who, logout);
+
+  sidebar.append(brand, roleTag, nav, account);
+  return { sidebar, anchors };
+}
+
 // profile: the logged-in user's profile, or null for a visitor.
 // currentHref: which menu link to mark as the current page (defaults to the page's own address).
 // options.hideAccount: leave out the account icon (used on the Log in / Create account pages,
@@ -345,6 +468,35 @@ export function renderSiteHeader(profile, currentHref = window.location.pathname
         { label: "Artist", href: ROUTES.artists },
         { label: "About", href: ROUTES.about },
       ];
+
+  // Admins and artists: left sidebar (desktop/tablet) + the phone chrome, instead of the top navigation
+  document.body.classList.toggle("has-sidebar", isAdmin || isArtist);
+  header.classList.toggle("site-header--sidebar", isAdmin || isArtist);
+  if (isAdmin || isArtist) {
+    const { sidebar, anchors: sidebarAnchors } = buildSidebar(profile, currentHref);
+    const phone = buildMobileChrome(profile, currentHref, options, links);
+    header.replaceChildren(sidebar, phone.topbar, phone.menu, phone.tabbar);
+    setupLogoutButton("mobile-logout-button");
+    loadAvatarPhoto(profile);
+
+    // Counts load after the sidebar is shown (they fail silently)
+    if (sidebarAnchors.messages) showUnreadCount(sidebarAnchors.messages, null, null);
+    if (sidebarAnchors.stock) showStockAlerts(sidebarAnchors.stock);
+    if (sidebarAnchors.applications) showApplicationCount(sidebarAnchors.applications);
+    if (sidebarAnchors.reviews) {
+      showReviewCount(sidebarAnchors.reviews);
+      window.addEventListener("reviews-changed", () => showReviewCount(sidebarAnchors.reviews));
+    }
+    if (sidebarAnchors.orders) {
+      showOrderCount(sidebarAnchors.orders);
+      window.addEventListener("orders-changed", () => showOrderCount(sidebarAnchors.orders));
+    }
+    if (sidebarAnchors.commissions) {
+      showCommissionCount(sidebarAnchors.commissions);
+      window.addEventListener("commissions-changed", () => showCommissionCount(sidebarAnchors.commissions));
+    }
+    return;
+  }
 
   const nav = el("nav", { class: "main-nav", "aria-label": "Main" });
   const list = el("ul");
@@ -691,13 +843,25 @@ async function showCartCount(anchor) {
   }
 }
 
+// Writes a count onto a header/sidebar link. Sidebar links get a number badge; plain links keep the
+// older text style, e.g. "Orders (2 new)".
+function showLinkCount(anchor, count, text, ariaLabel) {
+  const badge = anchor.querySelector(".sb-badge");
+  if (badge) {
+    badge.textContent = count > 99 ? "99+" : String(count);
+    badge.hidden = count <= 0;
+  } else {
+    anchor.textContent = text;
+  }
+  anchor.setAttribute("aria-label", ariaLabel);
+}
+
 // Add the unread count to the Messages link, e.g. "Messages (2)". Fails silently.
 async function showUnreadCount(anchor, dot, toggleButton) {
   try {
     const count = await getUnreadCount();
     if (count > 0) {
-      anchor.textContent = "Messages (" + count + ")";
-      anchor.setAttribute("aria-label", "Messages, " + count + " unread");
+      showLinkCount(anchor, count, "Messages (" + count + ")", "Messages, " + count + " unread");
       if (dot) dot.hidden = false;
       if (toggleButton) toggleButton.setAttribute("aria-label", "Account menu, " + count + " unread messages");
     }
@@ -711,11 +875,30 @@ async function showStockAlerts(anchor) {
   try {
     const { artworks } = await getLowStockArtworks();
     if (artworks.length > 0) {
-      anchor.textContent = "Artist Dashboard (" + artworks.length + " stock alert" + (artworks.length === 1 ? ")" : "s)");
-      anchor.setAttribute("aria-label", "Artist Dashboard, " + artworks.length + " artworks need restocking");
+      const count = artworks.length;
+      showLinkCount(
+        anchor, count,
+        "Artist Dashboard (" + count + " stock alert" + (count === 1 ? ")" : "s)"),
+        "Dashboard, " + count + (count === 1 ? " artwork needs" : " artworks need") + " restocking"
+      );
+      anchor.querySelector(".sb-badge")?.classList.add("sb-badge--alert");
     }
   } catch (error) {
     console.error("Could not load stock alerts:", error);
+  }
+}
+
+// Admin: how many seller applications wait for review. Fails silently.
+async function showApplicationCount(anchor) {
+  try {
+    const { count, error } = await getPendingApplicationCount();
+    if (error) return;
+    showLinkCount(
+      anchor, count, "Seller Applications",
+      count > 0 ? "Seller Applications, " + count + " waiting for review" : "Seller Applications"
+    );
+  } catch (error) {
+    console.error("Could not load application count:", error);
   }
 }
 
@@ -723,8 +906,11 @@ async function showStockAlerts(anchor) {
 async function showCommissionCount(anchor) {
   try {
     const count = await getPendingCommissionCount();
-    anchor.textContent = count > 0 ? "Commission Requests (" + count + " new)" : "Commission Requests";
-    anchor.setAttribute("aria-label", count > 0 ? "Commission Requests, " + count + " waiting for your answer" : "Commission Requests");
+    showLinkCount(
+      anchor, count,
+      count > 0 ? "Commission Requests (" + count + " new)" : "Commission Requests",
+      count > 0 ? "Commission Requests, " + count + " waiting for your answer" : "Commission Requests"
+    );
   } catch (error) {
     console.error("Could not load commission count:", error);
   }
@@ -734,19 +920,25 @@ async function showCommissionCount(anchor) {
 async function showOrderCount(anchor) {
   try {
     const count = await getNewOrderCount();
-    anchor.textContent = count > 0 ? "Orders (" + count + " new)" : "Orders";
-    anchor.setAttribute("aria-label", count > 0 ? "Orders, " + count + " waiting for you to confirm" : "Orders");
+    showLinkCount(
+      anchor, count,
+      count > 0 ? "Orders (" + count + " new)" : "Orders",
+      count > 0 ? "Orders, " + count + " waiting for you to confirm" : "Orders"
+    );
   } catch (error) {
     console.error("Could not load order count:", error);
   }
 }
 
-// Show how many reviews wait for the artist's reply, e.g. "Reviews (3 new)".
+// Show how many reviews wait for the artist's reply, e.g. "Reviews (3 to reply)".
 async function showReviewCount(anchor) {
   try {
     const count = await getUnansweredReviewCount();
-    anchor.textContent = count > 0 ? "Reviews (" + count + " to reply)" : "Reviews";
-    anchor.setAttribute("aria-label", count > 0 ? "Reviews, " + count + " waiting for your reply" : "Reviews");
+    showLinkCount(
+      anchor, count,
+      count > 0 ? "Reviews (" + count + " to reply)" : "Reviews",
+      count > 0 ? "Reviews, " + count + " waiting for your reply" : "Reviews"
+    );
   } catch (error) {
     console.error("Could not load review count:", error);
   }
