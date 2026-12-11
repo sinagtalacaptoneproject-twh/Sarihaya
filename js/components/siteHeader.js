@@ -392,6 +392,20 @@ function buildSidebar(profile, currentHref) {
       anchor.append(icon, el("span", { class: "sb-label" }, link.label), el("span", { class: "sb-badge", hidden: "" }));
       if (link.kind) anchors[link.kind] = anchor;
       item.appendChild(anchor);
+      // Manage Profile categories are always listed under it, on every artist page
+      if (link.href === ROUTES.artistEditProfile) {
+        const onPage = samePage(link.href, window.location.pathname);
+        const sub = el("ul", { class: "sb-sub" });
+        [["profile", "Profile"], ["about", "About you"], ["shop", "Shop & commissions"], ["links", "Links"], ["stories", "Stories"]]
+          .forEach(([name, label]) => {
+            const entry = el("li");
+            const subLink = el("a", { class: "sb-link", href: ROUTES.artistEditProfile + "#" + name }, label);
+            if (onPage && (window.location.hash || "#profile") === "#" + name) subLink.setAttribute("aria-current", "true");
+            entry.appendChild(subLink);
+            sub.appendChild(entry);
+          });
+        item.appendChild(sub);
+      }
       list.appendChild(item);
     });
     section.appendChild(list);

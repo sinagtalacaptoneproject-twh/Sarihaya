@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="../css/pages/shop.css" />
   <link rel="stylesheet" href="../css/pages/artist-profile.css" />
   <link rel="stylesheet" href="../css/pages/artist-tabs.css" />
+  <link rel="stylesheet" href="../css/pages/stories.css" />
 </head>
 
 <body>
@@ -87,6 +88,8 @@
               aria-controls="panel-products" aria-selected="false" tabindex="-1">Products</button>
             <button type="button" role="tab" id="tab-collection" class="ap-pill" data-tab="collection"
               aria-controls="panel-collection" aria-selected="false" tabindex="-1">Collection</button>
+            <button type="button" role="tab" id="tab-story" class="ap-pill" data-tab="story"
+              aria-controls="panel-story" aria-selected="false" tabindex="-1">Story</button>
             <button type="button" role="tab" id="tab-commissions" class="ap-pill" data-tab="commissions"
               aria-controls="panel-commissions" aria-selected="false" tabindex="-1">Commissions</button>
           </div>
@@ -145,6 +148,20 @@
       </section>
 
       <!-- ================= PRODUCTS ================= -->
+      <section id="panel-story" class="ap-panel" role="tabpanel" aria-labelledby="tab-story" tabindex="-1" hidden>
+        <div class="ap-wrap st-read">
+          <p id="written-status" role="status">Loading stories...</p>
+          <p id="written-edit" hidden><a>Write or edit your stories</a></p>
+          <article id="written" hidden>
+            <h2 id="written-title"></h2>
+            <p id="written-by"></p>
+            <div id="written-body" class="st-body"></div>
+          </article>
+          <ul id="written-more" class="st-more" aria-label="More stories"></ul>
+          <a class="st-explore" id="written-explore" href="#portfolio" hidden></a>
+        </div>
+      </section>
+
       <section id="panel-products" class="ap-panel" role="tabpanel" aria-labelledby="tab-products" tabindex="-1" hidden>
         <div class="ap-wrap">
           <div id="pr-layout" class="pr-layout">

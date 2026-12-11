@@ -14,6 +14,7 @@ import { createPager } from "../components/pager.js";
 import { createRating } from "../components/rating.js";
 import { createReviewItem } from "../components/reviewParts.js";
 import { getPublicArtistProfile } from "../services/artistProfileService.js";
+import { getPublicStories, getCover } from "../services/storyService.js";
 import { getArtistReviews } from "../services/reviewService.js";
 import { buildLoginUrl } from "../auth/authGuard.js";
 import { formatPrice } from "../utils/formatters.js";
@@ -223,11 +224,13 @@ function parseMilestones(artist) {
   });
 }
 
-function showStories(artist) {
+function showStories(artist, written) {
   const name = artist.full_name || "the artist";
   const milestones = parseMilestones(artist);
 
   const stories = [
+    // Stories the artist wrote and published come first, newest at the top
+    ...written.map((story) => ({ title: story.title, text: story.body })),
     { title: "The threads we carry", text: artist.journey },
     { title: "What inspires me", text: artist.inspirations },
     { title: "Exhibits and awards", text: artist.achievements },
@@ -293,9 +296,47 @@ function makeReviewPager() {
   });
 }
 
+// ---------- Story tab ----------
+
+async function loadStories() {
+  const name = artistData.full_name || "the artist";
+  if (viewer && viewer.id === artistData.id) {
+    $("written-edit").querySelector("a").href = ROUTES.artistEditProfile + "#stories";
+    $("written-edit").hidden = false;
+  }
+  const { stories, error } = await getPublicStories({ artistId: artistData.id, size: 20 });
+  $("written-status").textContent = error || (stories.length ? "" : "No stories have been published yet.");
+  if (!stories.length) return;
+
+  const read = (story) => {
+    const minutes = Math.max(1, Math.round(story.body.trim().split(/\s+/).length / 200));
+    $("written-title").textContent = story.title;
+    $("written-by").textContent = "A story by " + name + " • " + minutes + " min. read";
+    $("written-body").textContent = story.body;
+    $("written").hidden = false;
+    $("written-more").replaceChildren(...stories.filter((other) => other.id !== story.id).map((other) => {
+      const item = el("li");
+      const button = el("button", "", other.title);
+      button.type = "button";
+      button.addEventListener("click", () => { read(other); $("written").scrollIntoView(); });
+      item.append(button);
+      return item;
+    }));
+  };
+  read(stories[0]);
+  $("written-explore").textContent = "Explore " + name + "’s stories and works →";
+  $("written-explore").hidden = false;
+  // Jump to the matching "Explore ... stories and works" section on the Portfolio tab
+  $("written-explore").onclick = (event) => {
+    event.preventDefault();
+    showTab("portfolio", { push: true });
+    $("started").scrollIntoView();
+  };
+}
+
 // ---------- Tabs ----------
 
-const TABS = ["portfolio", "products", "collection", "commissions"];
+const TABS = ["portfolio", "products", "collection", "story", "commissions"];
 // Older links used these anchors
 const LEGACY_TABS = { about: "portfolio", reviews: "portfolio", works: "products", commission: "commissions" };
 let activeTab = null;
@@ -318,6 +359,8 @@ function loadTab(name) {
     productsApi = initProducts({ artist: artistData, profile: viewer });
   } else if (name === "collection") {
     initCollection({ artist: artistData });
+  } else if (name === "story") {
+    loadStories();
   } else if (name === "commissions") {
     initCommission({ artist: artistData, profile: viewer, goToTab: showTab });
   }
@@ -429,7 +472,15 @@ async function init() {
   viewer = profile;
   showHeader(artist, profile);
   showAbout(artist);
-  showStories(artist);
+  const { stories: written } = await getPublicStories({ artistId: artist.id, size: 20 });
+  showStories(artist, written);
+  if (written.length) $("story-empty").hidden = true;
+  getCover(artist.id).then((url) => {
+    if (!url) return;
+    const hero = document.querySelector(".ap-hero");
+    hero.style.setProperty("--cover", "url(" + JSON.stringify(url) + ")");
+    hero.classList.add("has-cover");
+  });
   $("artist-profile").hidden = false;
   document.querySelector(".ap-state").hidden = true; // the breadcrumb in the hero replaces the back link
 

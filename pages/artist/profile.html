@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="../../css/components/forms.css" />
   <link rel="stylesheet" href="../../css/components/navbar.css" />
   <link rel="stylesheet" href="../../css/pages/artist-publicprofile.css" />
+  <link rel="stylesheet" href="../../css/pages/stories.css" />
 </head>
 
 <body>
@@ -38,12 +39,20 @@
       </a>
     </section>
 
+    <nav class="pp-tabs" aria-label="Profile categories">
+      <button type="button" data-tab="profile">Profile</button>
+      <button type="button" data-tab="about">About you</button>
+      <button type="button" data-tab="shop">Shop &amp; commissions</button>
+      <button type="button" data-tab="links">Links</button>
+      <button type="button" data-tab="stories">Stories</button>
+    </nav>
+
     <form id="artist-profile-form" class="pp-layout" novalidate>
 
       <div class="pp-col pp-col--main">
 
         <!-- Photo -->
-        <section class="pp-card pp-photo" aria-labelledby="photo-heading">
+        <section data-group="profile" class="pp-card pp-photo" aria-labelledby="photo-heading">
           <h2 id="photo-heading">Profile photo</h2>
           <p class="pp-card-sub">A clear photo of you or your work helps buyers recognise your shop. Until you add one,
             the Sarihaya default picture is shown.</p>
@@ -87,7 +96,17 @@
         </section>
 
         <!-- Account details: display name and contact information -->
-        <section class="pp-card pp-account" aria-labelledby="account-heading">
+        <section data-group="profile" class="pp-card pp-photo">
+          <h2>Background photo</h2>
+          <p class="pp-card-sub">Shown behind your profile and stories. A wide photo works best. It saves as soon as you choose it.</p>
+          <img id="cover-preview" class="st-cover" alt="Your current background photo" hidden />
+          <p><label for="cover-file">Choose a photo (JPG, PNG or WebP)</label>
+            <input type="file" id="cover-file" accept="image/jpeg,image/png,image/webp" /></p>
+          <button type="button" id="cover-remove" class="btn btn-secondary" hidden>Remove photo</button>
+          <p id="cover-status" role="status"></p>
+        </section>
+
+        <section data-group="profile" class="pp-card pp-account" aria-labelledby="account-heading">
           <h2 id="account-heading">Account details</h2>
           <p class="pp-card-sub">Your name is shown on your public profile. Your email and contact number are private.
             Buyers cannot see them.</p>
@@ -115,7 +134,7 @@
         </section>
 
         <!-- Introduction -->
-        <section class="pp-card pp-intro" aria-labelledby="intro-heading">
+        <section data-group="profile" class="pp-card pp-intro" aria-labelledby="intro-heading">
           <h2 id="intro-heading">Introduction</h2>
           <p class="pp-card-sub">The first thing buyers read about you.</p>
 
@@ -153,7 +172,7 @@
         </section>
 
         <!-- Story -->
-        <section class="pp-card pp-story" aria-labelledby="story-heading">
+        <section data-group="about" class="pp-card pp-story" aria-labelledby="story-heading">
           <h2 id="story-heading">Your story</h2>
           <p class="pp-card-sub">Share who you are and what shapes your work. Buyers love knowing the person behind the
             art.</p>
@@ -202,7 +221,7 @@
         </section>
 
         <!-- Find me online -->
-        <section class="pp-card pp-online" aria-labelledby="online-heading">
+        <section data-group="links" class="pp-card pp-online" aria-labelledby="online-heading">
           <h2 id="online-heading">Find me online</h2>
           <p class="pp-card-sub">Links must start with <strong>https://</strong>. Leave a box empty to hide it.</p>
 
@@ -257,7 +276,7 @@
         </section>
 
         <!-- Commissions -->
-        <section class="pp-card pp-commissions" aria-labelledby="commission-heading">
+        <section data-group="shop" class="pp-card pp-commissions" aria-labelledby="commission-heading">
           <h2 id="commission-heading">Commissions</h2>
           <p class="pp-card-sub">Let buyers ask you to create a custom piece.</p>
 
@@ -306,7 +325,7 @@
         </section>
 
         <!-- Shipping -->
-        <section class="pp-card pp-shipping" aria-labelledby="shipping-heading">
+        <section data-group="shop" class="pp-card pp-shipping" aria-labelledby="shipping-heading">
           <h2 id="shipping-heading">Shipping</h2>
           <p class="pp-card-sub">One flat fee, charged once per order.</p>
 
@@ -366,6 +385,25 @@
         </section>
       </div>
     </form>
+    <section id="stories" class="st" hidden>
+      <h2>Your stories</h2>
+      <p>Published stories appear in the Story tab of your profile.</p>
+      <form id="story-form" class="st-form">
+        <h3 id="form-title">Write a new story</h3>
+        <label for="title">Title</label>
+        <input id="title" required maxlength="120" />
+        <label for="body">Your story</label>
+        <textarea id="body" required maxlength="20000" rows="14"></textarea>
+        <p class="st-actions">
+          <button class="btn btn-accent" value="published">Publish</button>
+          <button class="btn btn-secondary" value="draft">Save as draft</button>
+          <button type="button" id="new-story" class="btn btn-secondary">Start a new story</button>
+        </p>
+        <p id="form-status" role="status"></p>
+      </form>
+      <p id="list-status" role="status">Loading your stories...</p>
+      <ul id="story-list" class="st-list"></ul>
+    </section>
   </main>
 
   <script type="module" src="../../js/pages/artistEditProfile.js"></script>

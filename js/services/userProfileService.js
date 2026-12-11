@@ -176,3 +176,20 @@ export async function clearMyDeliveryAddress() {
   }
   return { error: null };
 }
+
+// Save only the contact number (used by the artist's Manage Profile page). Returns { error }.
+export async function saveMyContactPhone(phone) {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { error: "You are not logged in." };
+
+  const { error } = await supabase.from("user_profiles").upsert(
+    { user_id: user.id, phone: phone || null, updated_at: new Date().toISOString() },
+    { onConflict: "user_id" }
+  );
+
+  if (error) {
+    console.error("Could not save contact number:", error.message);
+    return { error: "Couldn’t save your contact number. Try again." };
+  }
+  return { error: null };
+}
