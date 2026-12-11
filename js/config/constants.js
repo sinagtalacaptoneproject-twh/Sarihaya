@@ -27,6 +27,7 @@ export const ROUTES = {
   checkout: BASE + "pages/shop/checkout.html",
   orderConfirmation: BASE + "pages/shop/order-confirmation.html", // ?ids=<order id>,<order id>
   myOrders: BASE + "pages/shop/orders.html",
+  favorites: BASE + "pages/shop/favorites.html",
   orderDetail: BASE + "pages/shop/order-detail.html", // ?id=<order id>
   artistOrders: BASE + "pages/artist/orders.html",
   artistReviews: BASE + "pages/artist/reviews.html",

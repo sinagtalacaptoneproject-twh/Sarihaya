@@ -78,6 +78,8 @@ const ICONS = {
     '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3.5 7 8.5 6 8.5-6"></path></svg>',
   collapse:
     '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="2.5"></rect><line x1="9.5" y1="4" x2="9.5" y2="20"></line><polyline points="16 9.5 13.5 12 16 14.5"></polyline></svg>',
+  heart:
+    '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-9.2-9.4C1.7 7.9 3.6 4.5 7 4.5c2 0 3.5 1.1 5 3 1.5-1.9 3-3 5-3 3.4 0 5.3 3.4 4.2 6.6C19.5 15.9 12 20.5 12 20.5z"></path></svg>',
   logout:
     '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>',
   close:
@@ -264,6 +266,7 @@ function buildMobileChrome(profile, currentHref, options, links) {
     if (profile.role === ROLES.BUYER) menuLinks.push(["My Orders", ROUTES.myOrders]);
     if (profile.role === ROLES.BUYER || profile.role === ROLES.ARTIST) menuLinks.push(["Messages", ROUTES.inbox]);
     if (profile.role === ROLES.BUYER) menuLinks.push(["My Commissions", ROUTES.myCommissions]);
+    if (profile.role === ROLES.BUYER) menuLinks.push(["My Favorites", ROUTES.favorites]);
   }
   if (menuLinks.length) {
     const list = el("ul", { class: "m-menu-list" });
@@ -328,6 +331,7 @@ function sidebarGroups(profile) {
           { label: "My Orders", href: ROUTES.myOrders, icon: ICONS.box },
           { label: "My Commissions", href: ROUTES.myCommissions, icon: ICONS.clipboard },
           { label: "Messages", href: ROUTES.inbox, icon: ICONS.chat, kind: "messages" },
+          { label: "My Favorites", href: ROUTES.favorites, icon: ICONS.heart },
           { label: "My Cart", href: ROUTES.cart, icon: ICONS.cart },
         ]
       },

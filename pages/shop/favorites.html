@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="../../css/components/loader.css" />
+    <script src="../../js/components/loader.js"></script>
+    <title>My Favorites | Sarihaya</title>
+    <link rel="stylesheet" href="../../css/variable.css" />
+    <link rel="stylesheet" href="../../css/base.css" />
+    <link rel="stylesheet" href="../../css/components/forms.css" />
+    <link rel="stylesheet" href="../../css/components/navbar.css" />
+    <link rel="stylesheet" href="../../css/components/banner.css" />
+    <link rel="stylesheet" href="../../css/pages/shop.css" />
+    <link rel="stylesheet" href="../../css/pages/cart.css" />
+</head>
+
+<body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+
+    <header id="site-header" class="site-header"></header>
+
+    <!-- Hidden until the login/role check passes -->
+    <main id="main" hidden>
+        <section class="page-hero page-hero--red" aria-labelledby="fav-title">
+            <div class="page-hero__inner">
+                <div class="page-hero__text">
+                    <h1 id="fav-title" class="page-hero__title">My Favorites</h1>
+                    <p class="page-hero__sub">The creations you saved with the heart</p>
+                </div>
+            </div>
+            <div class="page-hero__weave" aria-hidden="true"></div>
+        </section>
+
+        <div class="container">
+            <p id="fav-status" role="status">Loading your favorites...</p>
+            <p id="fav-error" class="form-message form-message--error" role="alert"></p>
+
+            <ul id="fav-list" class="discover-grid recommend-grid"></ul>
+
+            <section id="fav-empty" class="cart-empty" hidden>
+                <h2>No favorites yet</h2>
+                <p>Tap the heart on any creation and it will wait for you here.</p>
+                <a id="fav-shop-link" class="btn btn-primary" href="#">Browse artworks</a>
+            </section>
+        </div>
+    </main>
+
+    <script type="module" src="../../js/pages/favorites.js"></script>
+</body>
+
+</html>

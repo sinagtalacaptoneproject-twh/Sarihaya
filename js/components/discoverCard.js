@@ -83,6 +83,12 @@ export function createDiscoverCard({ onAddToCart, onSavedChange }) {
       heart.setAttribute("aria-label", (saved ? "Remove " : "Save ") + artwork.title + (saved ? " from saved" : " to saved"));
     }
     paintHeart(isSaved(artwork.id));
+    // Favorites load from the database a moment after the cards appear: repaint when they arrive
+    const repaintHeart = () => {
+      if (!heart.isConnected) return;
+      paintHeart(isSaved(artwork.id));
+    };
+    window.addEventListener("wishlist-changed", repaintHeart);
     heart.addEventListener("click", () => {
       const saved = toggleSaved(artwork.id);
       paintHeart(saved);
