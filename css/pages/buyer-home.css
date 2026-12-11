@@ -1,0 +1,521 @@
+/* ============================================================
+   Home page for a LOGGED-IN CUSTOMER (Shopee style)
+   Moving banner + two small banners, shortcuts, categories, product rows.
+   Everything here starts with "bh-" so it never touches the visitor landing page.
+   Product cards reuse .dcard from shop.css.
+   Empty spots show "Banner / Visual / Item not available" until real content is added (see js/pages/home.js).
+   ============================================================ */
+
+.buyer-container {
+    padding-top: var(--space-2);
+    padding-bottom: var(--space-4);
+}
+
+.bh-welcome {
+    margin: 0 0 var(--space-1);
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+}
+
+/* ---------- Top: moving banner (2/3) + two small banners (1/3) ---------- */
+.bh-top {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 0.75rem;
+    margin-bottom: var(--space-2);
+}
+
+.bh-main {
+    /* wide banner shape, like Shopee */
+    aspect-ratio: 2.6 / 1;
+    min-width: 0;
+}
+
+.bh-side {
+    display: grid;
+    grid-template-rows: 1fr 1fr;
+    gap: 0.75rem;
+    min-width: 0;
+}
+
+.bh-side-item {
+    position: relative;
+    overflow: hidden;
+    border-radius: 10px;
+    min-height: 0;
+}
+
+/* ---------- Carousel ---------- */
+.bh-carousel {
+    position: relative;
+    height: 100%;
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--color-bg-soft);
+}
+
+.bh-viewport {
+    height: 100%;
+    overflow: hidden;
+    touch-action: pan-y;
+    /* up/down still scrolls the page; left/right is our swipe */
+}
+
+.bh-track {
+    display: flex;
+    height: 100%;
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bh-slide {
+    position: relative;
+    flex: 0 0 100%;
+    min-width: 0;
+    height: 100%;
+}
+
+.bh-banner-link {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.bh-banner-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    user-select: none;
+}
+
+/* "Banner not available" box (also used by the two small banners) */
+.bh-ph {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    width: 100%;
+    height: 100%;
+    padding: var(--space-1);
+    text-align: center;
+    color: #374151;
+    /* 9:1 or better on every tint below */
+    border: 2px dashed #9ca3af;
+    border-radius: 10px;
+}
+
+.bh-ph--tone0 {
+    background: var(--color-bg-soft);
+}
+
+.bh-ph--tone1 {
+    background: var(--color-gold-soft);
+}
+
+.bh-ph--tone2 {
+    background: #fdecec;
+}
+
+.bh-ph-icon {
+    display: inline-flex;
+    opacity: 0.7;
+}
+
+.bh-ph-text {
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+/* Arrows */
+.bh-arrow {
+    position: absolute;
+    top: 50%;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    color: var(--color-ink);
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(17, 24, 39, 0.18);
+    border-radius: 50%;
+    box-shadow: 0 2px 8px rgba(17, 24, 39, 0.22);
+    cursor: pointer;
+    transform: translateY(-50%);
+    transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.bh-arrow--prev {
+    left: 0.6rem;
+}
+
+.bh-arrow--next {
+    right: 0.6rem;
+}
+
+.bh-arrow:hover {
+    background: #fff;
+    box-shadow: 0 4px 12px rgba(17, 24, 39, 0.3);
+}
+
+/* Dots + pause button, on a dark pill so they show on any picture */
+.bh-controls {
+    position: absolute;
+    left: 50%;
+    bottom: 0.65rem;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.2rem 0.5rem 0.2rem 0.3rem;
+    background: rgba(17, 24, 39, 0.68);
+    border-radius: var(--radius-pill);
+    transform: translateX(-50%);
+}
+
+.bh-pause {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    color: #fff;
+    background: transparent;
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.bh-pause:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.bh-dots {
+    display: flex;
+    align-items: center;
+}
+
+/* The visible dot is small; the button around it is a comfortable size to press */
+.bh-dot {
+    position: relative;
+    width: 22px;
+    height: 28px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+}
+
+.bh-dot::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 8px;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.6);
+    border-radius: var(--radius-pill);
+    transform: translate(-50%, -50%);
+    transition: width 0.25s ease, background-color 0.25s ease;
+}
+
+.bh-dot:hover::before {
+    background: #fff;
+}
+
+.bh-dot.is-active::before {
+    width: 18px;
+    background: var(--color-accent);
+}
+
+/* ---------- Panels (categories and product rows) ---------- */
+.bh-panel {
+    margin-bottom: var(--space-2);
+    padding: var(--space-2) var(--space-2) var(--space-3);
+    background: #fff;
+    border: 1px solid var(--color-line);
+    border-radius: 12px;
+}
+
+.bh-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-1);
+    margin-bottom: var(--space-2);
+    padding-bottom: 0.7rem;
+    border-bottom: 3px solid var(--color-accent);
+}
+
+.bh-panel-title {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: clamp(1.1rem, 2vw, 1.35rem);
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    color: var(--color-ink);
+}
+
+.bh-see-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    min-height: 32px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--color-primary-dark);
+    text-decoration: none;
+}
+
+.bh-see-all:hover {
+    text-decoration: underline;
+}
+
+/* ---------- Categories ---------- */
+.bh-category-list {
+    --bh-category-size: 180px;
+    /* change this one number to resize every category picture box */
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.bh-category {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.5rem 0.25rem 0.7rem;
+    color: var(--color-ink);
+    text-align: center;
+    text-decoration: none;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+}
+
+.bh-category:hover {
+    color: var(--color-ink);
+    background: var(--color-gold-soft);
+    border-color: var(--color-accent);
+    transform: translateY(-3px);
+}
+
+.bh-category-media {
+    display: grid;
+    place-items: center;
+    width: min(100%, var(--bh-category-size));
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    background: var(--color-bg-soft);
+    border-radius: 12px;
+}
+
+.bh-category-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    /* show the whole picture; use "cover" to fill the box and crop the edges */
+}
+
+.bh-category-media.is-empty {
+    padding: 0.35rem;
+    background: var(--color-gold-soft);
+    border: 2px dashed #9ca3af;
+}
+
+.bh-category-missing {
+    font-size: 0.72rem;
+    font-weight: 600;
+    line-height: 1.25;
+    color: #374151;
+}
+
+.bh-category-label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+/* ---------- Product rows ---------- */
+.bh-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* A product slot with nothing in it yet ("Item not available") */
+.bh-empty-card,
+.bh-empty-card:hover {
+    transform: none;
+    border-color: #d1d5db;
+    border-style: dashed;
+    box-shadow: none;
+}
+
+.bh-empty-media {
+    display: grid;
+    place-items: center;
+    padding: 0.5rem;
+    background: #f9fafb;
+}
+
+.bh-empty-text {
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-align: center;
+    color: #374151;
+}
+
+.bh-empty-body {
+    display: grid;
+    gap: 0.55rem;
+    padding: 0.85rem 0.8rem 1rem;
+}
+
+.bh-empty-line {
+    display: block;
+    height: 0.7rem;
+    background: #e5e7eb;
+    border-radius: 4px;
+}
+
+.bh-empty-line--short {
+    width: 55%;
+}
+
+.bh-more {
+    display: flex;
+    justify-content: center;
+    margin: var(--space-3) 0 var(--space-4);
+}
+
+.bh-more-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: min(100%, 280px);
+    min-height: var(--tap-size);
+    padding: 0.7rem 1.6rem;
+    color: var(--color-ink);
+    font-weight: 700;
+    text-decoration: none;
+    background: #fff;
+    border: 2px solid var(--color-ink);
+    border-radius: 8px;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.bh-more-btn:hover {
+    color: #fff;
+    background: var(--color-ink);
+}
+
+/* ---------- Tablets ---------- */
+@media (max-width: 1024px) {
+    .bh-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    /* the 5th slot would sit alone on a second row: keep rows tidy */
+    .bh-grid>li:nth-child(n + 5) {
+        display: none;
+    }
+}
+
+@media (max-width: 860px) {
+    .bh-top {
+        grid-template-columns: 1fr;
+    }
+
+    .bh-main {
+        aspect-ratio: 2 / 1;
+    }
+
+    .bh-side {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: none;
+    }
+
+    .bh-side-item {
+        aspect-ratio: 2 / 1;
+    }
+}
+
+/* ---------- Phones ---------- */
+@media (max-width: 640px) {
+    .bh-panel {
+        padding: var(--space-2) 0.75rem var(--space-2);
+    }
+
+    .bh-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.7rem;
+    }
+
+    .bh-grid>li:nth-child(n + 5) {
+        display: none;
+    }
+
+    /* categories slide sideways, like Shopee */
+    .bh-category-list {
+        display: flex;
+        gap: 0.5rem;
+        margin: 0 -0.75rem;
+        padding: 0 0.75rem 0.5rem;
+        overflow-x: auto;
+        scroll-snap-type: x proximity;
+    }
+
+    .bh-category-item {
+        flex: 0 0 96px;
+        scroll-snap-align: start;
+    }
+
+    .bh-category-media {
+        width: 80px;
+    }
+
+    .bh-arrow {
+        width: 38px;
+        height: 38px;
+    }
+
+    .bh-arrow--prev {
+        left: 0.35rem;
+    }
+
+    .bh-arrow--next {
+        right: 0.35rem;
+    }
+
+    .bh-ph-text {
+        font-size: 0.85rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bh-track {
+        transition: none;
+    }
+
+    .bh-dot::before,
+    .bh-category {
+        transition: none;
+    }
+
+    .bh-category:hover {
+        transform: none;
+    }
+}
