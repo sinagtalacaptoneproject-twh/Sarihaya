@@ -12,6 +12,7 @@
 // ============================================================
 import { supabase } from "../supabase/supabaseClient.js";
 import { getFavoriteIds, addFavorite, removeFavorite } from "../services/favoriteService.js";
+import { showToast } from "../components/toast.js";
 
 const GUEST_KEY = "sarihaya:wishlist"; // visitors (and hearts saved before favorites moved to the database)
 const userKey = (userId) => GUEST_KEY + ":" + userId;
@@ -103,17 +104,18 @@ export function toggleSaved(id) {
     wishlistReady.then(async () => {
       if (!userId) return;
       const { error } = nowSaved ? await addFavorite(userId, id) : await removeFavorite(userId, id);
-      if (error) revert(id, wasSaved);
+      if (error) revert(id, wasSaved, error);
     });
   } else if (userId) {
     (nowSaved ? addFavorite(userId, id) : removeFavorite(userId, id)).then(({ error }) => {
-      if (error) revert(id, wasSaved);
+      if (error) revert(id, wasSaved, error);
     });
   }
   return nowSaved;
 }
 
-function revert(id, wasSaved) {
+function revert(id, wasSaved, message) {
+  if (message) showToast(message);
   ids = wasSaved ? [...new Set([...ids, id])] : ids.filter((entry) => entry !== id);
   if (userId) writeLocal(userKey(userId), ids);
   announce();
