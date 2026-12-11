@@ -9,6 +9,7 @@ Run these files in the Supabase SQL Editor, in this order. Every file is safe to
 5. user_profiles.sql
 6. messages.sql
 7. commissions.sql
+7b. message_features.sql  (replies and pictures in Messages; run after commissions.sql)
 8. seller_applications.sql
 9. cart.sql
 10. items.sql        (picture gallery, previews and upload safety rules)

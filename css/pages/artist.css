@@ -339,7 +339,7 @@ main:has(.artist-apply-banner) {
     font-weight: 800;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: #C95D1F;
+    color: #2b1409; /* dark brown on the gold band: 7:1 contrast */
 }
 
 .artist-apply-title {
@@ -350,16 +350,17 @@ main:has(.artist-apply-banner) {
     line-height: 1.1;
     letter-spacing: -0.01em;
     text-transform: uppercase;
-    color: #352015;
+    color: #1f0f07;
 }
 
 .artist-apply-text {
     margin: 0;
     max-width: 49ch;
     font-family: var(--font-body);
-    font-size: 0.92rem;
-    line-height: 1.5;
-    color: #77665B;
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.6;
+    color: #2b1409; /* readable on the gold band */
 }
 
 .artist-apply-btn {
@@ -383,10 +384,10 @@ main:has(.artist-apply-banner) {
 
 .artist-apply-btn:hover,
 .artist-apply-btn:focus-visible {
-    background: #2c2621;
-    color: #ffd9a6;
+    background: var(--color-primary, #2563eb);
+    color: #ffffff;
     transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(53, 32, 21, 0.25);
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
 }
 
 /* ---------- Responsive ---------- */

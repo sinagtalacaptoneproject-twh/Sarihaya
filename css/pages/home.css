@@ -578,7 +578,7 @@
 
 /* ---------- Meet the Makers ---------- */
 .makers-section {
-  margin: var(--space-5) calc(50% - 50vw);
+  margin: var(--space-5) calc(50% - 50vw + var(--sb-shift, 0px));
   padding: clamp(2.5rem, 5vw, 4rem) var(--space-3);
   background: #F5E8D2;
 }
@@ -883,11 +883,12 @@
 /* ---------- Request a Commission ---------- */
 .commission-section {
   display: grid;
-  margin: var(--space-5) calc(56% - 50vw);
+  margin: var(--space-5) calc(56% - 50vw + var(--sb-shift, 0px));
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: clamp(1.5rem, 3vw, 2.5rem);
   align-items: stretch;
-  margin-bottom: clamp(3rem, 6vw, 5rem);   /* space so the cards don't touch the footer */
+  margin-bottom: clamp(3rem, 6vw, 5rem);
+  /* space so the cards don't touch the footer */
 }
 
 /* Left card */
@@ -1151,6 +1152,7 @@
    Placed last so it wins over the earlier rules.
    ============================================================ */
 @media (max-width: 640px) {
+
   .hero-banner,
   .hero-actions {
     display: none;
@@ -1310,10 +1312,21 @@
     filter: none;
   }
 
-  .category-grid li:nth-child(1) .category-card-media img { --zoom: 1.3;}
-  .category-grid li:nth-child(2) .category-card-media img { --zoom: 1.3;}
-  .category-grid li:nth-child(3) .category-card-media img { --zoom: 1.3;}
-  .category-grid li:nth-child(4) .category-card-media img { --zoom: 1.3;}
+  .category-grid li:nth-child(1) .category-card-media img {
+    --zoom: 1.3;
+  }
+
+  .category-grid li:nth-child(2) .category-card-media img {
+    --zoom: 1.3;
+  }
+
+  .category-grid li:nth-child(3) .category-card-media img {
+    --zoom: 1.3;
+  }
+
+  .category-grid li:nth-child(4) .category-card-media img {
+    --zoom: 1.3;
+  }
 
   .category-card-label {
     position: static;

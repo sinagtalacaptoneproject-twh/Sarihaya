@@ -3,6 +3,10 @@
 // Row Level Security makes sure only the two people in a conversation can read it.
 // ============================================================
 import { supabase } from "../supabase/supabaseClient.js";
+import { prepareImageForUpload } from "../utils/imageProcessing.js";
+
+const MESSAGE_IMAGE_BUCKET = "message-images"; // private bucket created by database/message_features.sql
+const SIGNED_URL_SECONDS = 3600;
 
 const CONVERSATION_COLUMNS = "id, buyer_id, artist_id, other_name, other_avatar_url, last_message, last_message_at, unread_count";
 
@@ -80,7 +84,7 @@ export async function findConversationWithBuyer(buyerId) {
 export async function getMessages(conversationId) {
   const { data, error } = await supabase
     .from("messages")
-    .select("id, sender_id, body, kind, created_at, read_at")
+    .select("id, sender_id, body, kind, created_at, read_at, reply_to_id, image_path")
     .eq("conversation_id", conversationId)
     .order("created_at", { ascending: true })
     .limit(500);
@@ -93,10 +97,19 @@ export async function getMessages(conversationId) {
 }
 
 // Send a message. Buyers can start a NEW conversation by passing artistId instead of conversationId.
-// Returns { conversationId, error }.
-export async function sendMessage({ conversationId, artistId, body }) {
+// Optional: replyToId (the message being replied to) and imageFile (a picture, checked and re-saved
+// before upload). Either body or imageFile is needed. Returns { conversationId, error }.
+export async function sendMessage({ conversationId, artistId, body, replyToId = null, imageFile = null }) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { conversationId: null, error: "You are not logged in." };
+
+  // Check the picture first so a bad file does not start an empty conversation
+  let prepared = null;
+  if (imageFile) {
+    const result = await prepareImageForUpload(imageFile, { maxDimension: 1600 });
+    if (result.error) return { conversationId, error: result.error };
+    prepared = result.file;
+  }
 
   let id = conversationId;
 
@@ -123,15 +136,51 @@ export async function sendMessage({ conversationId, artistId, body }) {
     }
   }
 
-  const { error: messageError } = await supabase
-    .from("messages")
-    .insert({ conversation_id: id, sender_id: user.id, body });
+  // Upload the picture to <conversation id>/<my id>/<random name>
+  let imagePath = null;
+  if (prepared) {
+    const extension = prepared.type === "image/webp" ? "webp" : "jpg";
+    imagePath = id + "/" + user.id + "/" + crypto.randomUUID() + "." + extension;
+    const { error: uploadError } = await supabase.storage
+      .from(MESSAGE_IMAGE_BUCKET)
+      .upload(imagePath, prepared, { contentType: prepared.type, upsert: false });
+    if (uploadError) {
+      console.error("Could not upload message picture:", uploadError.message);
+      return { conversationId: id, error: "Your picture could not be uploaded. Try again." };
+    }
+  }
+
+  const row = { conversation_id: id, sender_id: user.id, body };
+  if (replyToId) row.reply_to_id = replyToId;
+  if (imagePath) row.image_path = imagePath;
+
+  const { error: messageError } = await supabase.from("messages").insert(row);
 
   if (messageError) {
     console.error("Could not send message:", messageError.message);
+    if (imagePath) await supabase.storage.from(MESSAGE_IMAGE_BUCKET).remove([imagePath]);
     return { conversationId: id, error: "Your message could not be sent. Try again." };
   }
   return { conversationId: id, error: null };
+}
+
+// Temporary links for message pictures (the bucket is private).
+// Returns { urls: { [path]: url }, error }.
+export async function getMessageImageUrls(paths) {
+  const unique = [...new Set(paths.filter(Boolean))];
+  if (unique.length === 0) return { urls: {}, error: null };
+
+  const { data, error } = await supabase.storage
+    .from(MESSAGE_IMAGE_BUCKET)
+    .createSignedUrls(unique, SIGNED_URL_SECONDS);
+
+  if (error) {
+    console.error("Could not load message pictures:", error.message);
+    return { urls: {}, error: "Couldn’t load some pictures." };
+  }
+  const urls = {};
+  data.forEach((item) => { if (item.signedUrl) urls[item.path] = item.signedUrl; });
+  return { urls, error: null };
 }
 
 // Mark the other person's messages in this conversation as read.

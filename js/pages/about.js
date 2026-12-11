@@ -1,6 +1,6 @@
 // ============================================================
 // About page (PUBLIC): our story, mission/vision, values and a
-// "Meet the makers" strip that features real artists from the database.
+// "Meet the artists" strip that features real artists from the database.
 // ============================================================
 import { setupPublicPage } from "../components/pageSetup.js";
 import { createAvatarImage } from "../components/avatar.js";
@@ -76,7 +76,7 @@ async function showMakers() {
     return;
   }
   if (artists.length === 0) {
-    status.textContent = "Our first featured makers are joining soon. Check back.";
+    status.textContent = "Our first featured artists are joining soon. Check back.";
     return;
   }
   list.replaceChildren(...artists.map(createMakerCard));

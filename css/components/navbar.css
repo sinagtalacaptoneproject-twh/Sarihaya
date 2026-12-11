@@ -682,6 +682,12 @@
   }
 }
 
+@property --sidebar-width {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 264px;
+}
+
 /* ============================================================
    SIDEBAR (admins and artists). Replaces the top navigation on tablets and desktops.
    Built by buildSidebar() in js/components/siteHeader.js; body gets .has-sidebar.
@@ -698,6 +704,10 @@ body.has-sidebar {
 @media (min-width: 641px) {
   body.has-sidebar {
     padding-left: var(--sidebar-width);
+    /* Full-bleed sections (margin: calc(50% - 50vw)) assume the page is centred in the viewport.
+       With the sidebar the page is centred in the space to its right, so they shift by half the
+       sidebar width; this lets them correct for it and stay clear of the sidebar. */
+    --sb-shift: calc(var(--sidebar-width) / 2);
   }
 
   /* The header becomes the fixed left column */
@@ -729,6 +739,46 @@ body.has-sidebar {
     text-decoration: none;
   }
 
+  /* Top row: logo (or "My Sarihaya") on the left, collapse button on the right */
+  .sb-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-height: 44px;
+    flex-shrink: 0;
+    /* never squash the row: the logo is taller than 44px and would spill onto the role label */
+  }
+
+  .sb-top .sb-role {
+    margin: 0 0 0 0.4rem;
+  }
+
+  .sb-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    margin-left: auto;
+    color: var(--color-text-muted);
+    background: transparent;
+    border: 0;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+
+  .sb-toggle:hover {
+    color: #1D4ED8;
+    background: var(--color-bg-soft);
+  }
+
+  .sb-toggle:focus-visible {
+    outline: 3px solid #2563EB;
+    outline-offset: 2px;
+  }
+
   .sb-brand-logo {
     display: block;
     height: 52px;
@@ -736,7 +786,8 @@ body.has-sidebar {
   }
 
   .sb-role {
-    margin: 0.35rem 0.4rem var(--space-2);
+    flex-shrink: 0;
+    margin: 0.6rem 0.4rem var(--space-2);
     font-size: 0.72rem;
     font-weight: 700;
     letter-spacing: 0.1em;
@@ -753,7 +804,7 @@ body.has-sidebar {
     padding: 0 0.35rem;
   }
 
-  .sb-group + .sb-group {
+  .sb-group+.sb-group {
     margin-top: var(--space-2);
   }
 
@@ -955,9 +1006,78 @@ body.has-sidebar {
   }
 }
 
+/* Collapsed sidebar: a slim icon rail (the button reopens it) */
+@media (min-width: 641px) {
+  body.has-sidebar.sb-collapsed {
+    --sidebar-width: 76px;
+  }
+
+  /* Animate the sidebar width itself (a registered length), so the sidebar, the page padding and the
+     full-bleed sections (--sb-shift) all follow the same curve every frame instead of jumping. */
+  body.has-sidebar {
+    transition: --sidebar-width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    body.has-sidebar {
+      transition: none;
+    }
+  }
+
+  body.sb-collapsed .sb-panel {
+    padding-left: 0.55rem;
+    padding-right: 0.55rem;
+  }
+
+  body.sb-collapsed .sb-top {
+    justify-content: center;
+  }
+
+  body.sb-collapsed .sb-brand,
+  body.sb-collapsed .sb-top .sb-role,
+  body.sb-collapsed .sb-role,
+  body.sb-collapsed .sb-group-title,
+  body.sb-collapsed .sb-label,
+  body.sb-collapsed .sb-who-text,
+  body.sb-collapsed .sb-sub {
+    display: none;
+  }
+
+  body.sb-collapsed .sb-toggle {
+    margin-left: 0;
+  }
+
+  body.sb-collapsed .sb-link,
+  body.sb-collapsed .sb-logout {
+    justify-content: center;
+    padding-left: 0.4rem;
+    padding-right: 0.4rem;
+  }
+
+  body.sb-collapsed .sb-who {
+    justify-content: center;
+    padding: 0;
+  }
+
+  /* Counts become a small dot on the icon */
+  body.sb-collapsed .sb-badge {
+    position: absolute;
+    top: 4px;
+    right: 6px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    font-size: 0.65rem;
+  }
+
+  body.sb-collapsed .sb-link[aria-current="page"]::before {
+    left: -0.55rem;
+  }
+}
+
 /* Narrower tablets: slimmer sidebar */
 @media (min-width: 641px) and (max-width: 960px) {
-  body.has-sidebar {
+  body.has-sidebar:not(.sb-collapsed) {
     --sidebar-width: 224px;
   }
 
@@ -990,7 +1110,7 @@ body.has-sidebar {
     padding-bottom: 0.25rem;
   }
 
-  .sb-group + .sb-group {
+  .sb-group+.sb-group {
     margin-top: 0.7rem;
   }
 
@@ -1000,5 +1120,12 @@ body.has-sidebar {
 }
 
 /* Manage Profile categories, indented under their sidebar link */
-.sb-sub { list-style: none; margin: .25rem 0 0; padding: 0 0 0 2rem; }
-.sb-sub .sb-link { font-size: .85rem; }
+.sb-sub {
+  list-style: none;
+  margin: .25rem 0 0;
+  padding: 0 0 0 2rem;
+}
+
+.sb-sub .sb-link {
+  font-size: .85rem;
+}

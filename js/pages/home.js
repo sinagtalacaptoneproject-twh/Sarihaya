@@ -1,7 +1,10 @@
 // ============================================================
-// Home page (PUBLIC): hero, categories, featured artworks and artists.
+// Home page (PUBLIC).
+//   - Visitors (not logged in): the landing page (hero, categories, featured crafts, makers).
+//   - Logged-in customers: a Shopee-style home (moving banner, shortcuts, categories, product rows,
+//     makers, commission steps). Banners, category pictures and empty product slots show
+//     "... not available" until real content is added in the SETTINGS block below.
 // Anyone can browse; logging in is only needed for actions (cart, messages...).
-// Featured crafts and makers come from the database; the category shortcuts keep their fixed pictures.
 // ============================================================
 import { setupPublicPage } from "../components/pageSetup.js";
 import { createDiscoverCard } from "../components/discoverCard.js";
@@ -10,10 +13,48 @@ import { createRating } from "../components/rating.js";
 import { createAvatarImage } from "../components/avatar.js";
 import { getPublishedArtworks, getArtists } from "../services/artworkService.js";
 import { mountChatLauncher } from "../components/chatLauncher.js";
-import { ROUTES } from "../config/constants.js";
+import { createBannerCarousel, createBannerContent } from "../components/bannerCarousel.js";
+import { getCachedProfile } from "../auth/profileCache.js";
+import { ROUTES, ROLES, DISCOVER_GROUPS } from "../config/constants.js";
 
 const FEATURED_ARTWORKS = 4;
 const FEATURED_MAKERS = 3;
+
+// ============================================================
+// SETTINGS for the logged-in (customer) home page: change the content here later.
+// ============================================================
+
+// Moving banner. To fill one in: image = picture address, href = where a click goes, alt = what the picture says.
+// Add or remove lines to change the number of slides. An empty image shows "Banner not available".
+const BANNER_SLIDES = [
+  { image: "", href: "", alt: "" },
+  { image: "", href: "", alt: "" },
+  { image: "", href: "", alt: "" },
+  { image: "", href: "", alt: "" },
+];
+const BANNER_SECONDS = 5; // how long each banner stays before moving on by itself
+
+// The two small banners beside the moving banner (same fields as above).
+const SIDE_BANNERS = [
+  { image: "", href: "", alt: "" },
+  { image: "", href: "", alt: "" },
+];
+
+// Category pictures, by category value from DISCOVER_GROUPS (pottery, jewelry, weaving, art, woodwork).
+// Example: { pottery: "../assets/images/Landing Page/pottery.svg" }. Missing ones show "Visual not available".
+const categoryPicture = (file) => new URL("../../assets/images/Landing Page/" + file, import.meta.url).pathname;
+const CATEGORY_IMAGES = {
+  pottery: categoryPicture("pottery.svg"),
+  jewelry: categoryPicture("jewelry.svg"),
+  weaving: categoryPicture("weavingAndTextile.svg"),
+  art: categoryPicture("artsAndPrints.svg"),
+  // woodwork: left empty on purpose (shows "Visual not available")
+};
+
+// true  = show real artworks from the database and fill any empty slots with "Item not available".
+// false = show "Item not available" in every slot (nothing is loaded).
+const SHOW_LIVE_ITEMS = true;
+const ITEMS_PER_ROW = 5;
 
 const LANDING_CATEGORIES = [
   { label: "Pottery", category: "pottery", image: "pottery.svg" },
@@ -85,11 +126,11 @@ async function showFeatured(profile, request) {
 }
 
 // ---------- Meet the Makers (most popular artists with published work) ----------
-async function showMakers(request) {
+async function showMakers(request, anchorOverride) {
   const { artists } = await request;
   if (artists.length === 0) return;
 
-  const anchor = document.querySelector(".feature-section") || document.querySelector(".category-section");
+  const anchor = anchorOverride || document.querySelector(".feature-section") || document.querySelector(".category-section");
 
   const section = document.createElement("section");
   section.className = "makers-section";
@@ -244,9 +285,10 @@ const COMMISSION_STEPS = [
 ];
 
 // "Request a Commission" block: call-to-action card and three step cards.
-function showCommission() {
+function showCommission(anchorOverride) {
   const anchor =
     document.querySelector(".makers-section") ||
+    anchorOverride ||
     document.querySelector(".feature-section") ||
     document.getElementById("category-list").closest("section, .category-section");
 
@@ -306,29 +348,175 @@ function showCommission() {
   anchor.after(section);
 }
 
+// ============================================================
+// LOGGED-IN CUSTOMER HOME (Shopee style)
+// ============================================================
+
+function el(tag, className, text) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (text) element.textContent = text;
+  return element;
+}
+
+// Moving banner on the left, two small banners stacked on the right.
+function showBuyerBanners() {
+  const top = document.getElementById("bh-top");
+
+  const main = createBannerCarousel(BANNER_SLIDES, { interval: BANNER_SECONDS * 1000, label: "Featured banners", placeholder: "Banner not available" });
+  main.classList.add("bh-main");
+
+  const side = el("div", "bh-side");
+  SIDE_BANNERS.slice(0, 2).forEach((banner, index) => {
+    const tile = el("div", "bh-side-item");
+    tile.appendChild(createBannerContent(banner, { placeholder: "Banner not available", tone: index + 1 }));
+    side.appendChild(tile);
+  });
+
+  top.append(main, side);
+}
+
+// One tile per category group of the Discover page; each opens the Shop filtered by that category.
+function showBuyerCategories() {
+  const list = document.getElementById("bh-category-list");
+  document.getElementById("bh-categories-all").href = ROUTES.shop;
+
+  const tiles = DISCOVER_GROUPS.map((group) => {
+    const item = el("li", "bh-category-item");
+    const link = el("a", "bh-category");
+    link.href = ROUTES.shop + "?category=" + encodeURIComponent(group.value);
+
+    const media = el("span", "bh-category-media");
+    const picture = CATEGORY_IMAGES[group.value];
+    if (picture) {
+      const img = document.createElement("img");
+      img.src = picture;
+      img.alt = "";
+      img.loading = "lazy";
+      media.appendChild(img);
+    } else {
+      media.classList.add("is-empty");
+      media.appendChild(el("span", "bh-category-missing", "Visual not available"));
+    }
+
+    link.append(media, el("span", "bh-category-label", group.label));
+    item.appendChild(link);
+    return item;
+  });
+  list.replaceChildren(...tiles);
+}
+
+// A product slot with nothing in it yet.
+function createEmptyItem() {
+  const item = el("li", "dcard-item");
+  const card = el("article", "dcard bh-empty-card");
+
+  const media = el("div", "dcard-media bh-empty-media");
+  media.appendChild(el("span", "bh-empty-text", "Item not available"));
+  card.appendChild(media);
+
+  const body = el("div", "dcard-body bh-empty-body");
+  body.setAttribute("aria-hidden", "true");
+  body.append(el("span", "bh-empty-line"), el("span", "bh-empty-line bh-empty-line--short"));
+  card.appendChild(body);
+
+  item.appendChild(card);
+  return item;
+}
+
+function createEmptyItems(count) {
+  return Array.from({ length: count }, () => createEmptyItem());
+}
+
+// A titled row of products. It starts full of "Item not available" and is replaced by real artworks if there are any.
+function createProductRow({ id, title, sort }, profile) {
+  const section = el("section", "bh-panel bh-row");
+  section.setAttribute("aria-labelledby", id);
+
+  const head = el("div", "bh-panel-head");
+  const heading = el("h2", "bh-panel-title", title);
+  heading.id = id;
+  const seeAll = el("a", "bh-see-all");
+  seeAll.href = ROUTES.shop;
+  const arrow = el("span", null, "→");
+  arrow.setAttribute("aria-hidden", "true");
+  seeAll.append("See all ", arrow);
+  head.append(heading, seeAll);
+
+  const list = el("ul", "bh-grid");
+  list.append(...createEmptyItems(ITEMS_PER_ROW));
+  section.append(head, list);
+
+  if (SHOW_LIVE_ITEMS) {
+    getPublishedArtworks({ limit: ITEMS_PER_ROW, sort }).then(({ artworks }) => {
+      if (!artworks || artworks.length === 0) return;
+      const renderCard = createDiscoverCard({ onAddToCart: createQuickAdd(profile) });
+      const cards = artworks.slice(0, ITEMS_PER_ROW).map((artwork) => renderCard(artwork));
+      list.replaceChildren(...cards, ...createEmptyItems(ITEMS_PER_ROW - cards.length));
+    });
+  }
+  return section;
+}
+
+// Builds the whole customer home. Returns the last section, so makers and commission steps can follow it.
+function showBuyerHome(profile) {
+  document.getElementById("buyer-welcome").textContent =
+    "Welcome back, " + (profile.full_name || profile.email) + "!";
+
+  showBuyerBanners();
+  showBuyerCategories();
+
+  const holder = document.getElementById("bh-products");
+  const featured = createProductRow({ id: "bh-featured-heading", title: "Featured Crafts", sort: "best-selling" }, profile);
+  const fresh = createProductRow({ id: "bh-new-heading", title: "New Arrivals", sort: "newest" }, profile);
+  holder.append(featured, fresh);
+
+  const more = el("div", "bh-more");
+  const moreLink = el("a", "bh-more-btn", "See more crafts");
+  moreLink.href = ROUTES.shop;
+  more.appendChild(moreLink);
+  holder.appendChild(more);
+  return more;
+}
+
 async function init() {
-  // Start the database requests right away so they run side by side with the login check
-  // (they are drawn in order further down).
-  const featuredRequest = getPublishedArtworks({ limit: FEATURED_ARTWORKS, sort: "best-selling" });
+  // Start the database request that both views need right away, so it runs side by side with the login check.
   const makersRequest = getArtists({ limit: FEATURED_MAKERS, sort: "popular" });
 
+  // Visitors' featured crafts can start early too. A customer already remembered by this tab does not need them.
+  const remembered = await getCachedProfile();
+  let featuredRequest = remembered ? null : getPublishedArtworks({ limit: FEATURED_ARTWORKS, sort: "best-selling" });
+
   const profile = await setupPublicPage(ROUTES.home);
+
+  // Customers get the Shopee-style home; visitors keep the landing page. The other one is removed.
+  const isCustomer = Boolean(profile) && profile.role === ROLES.BUYER;
+  const visitorHome = document.getElementById("visitor-home");
+  const buyerHome = document.getElementById("buyer-home");
+
+  // The floating Help button (the chat itself only loads when someone opens it)
+  mountChatLauncher(profile);
+
+  if (isCustomer) {
+    visitorHome.remove();
+    buyerHome.hidden = false;
+    const last = showBuyerHome(profile);
+    // Meet the makers, then the commission steps (they sit after the product rows)
+    await showMakers(makersRequest, last);
+    showCommission(last);
+    return;
+  }
+
+  buyerHome.remove();
+  visitorHome.hidden = false;
 
   document.getElementById("hero-shop").href = ROUTES.shop;
   document.getElementById("hero-artists").href = ROUTES.artists;
   document.getElementById("categories-see-all").href = ROUTES.shop;
 
-  // The floating Help button (the chat itself only loads when someone opens it)
-  mountChatLauncher(profile);
-
-  // A friendly greeting for logged-in users
-  if (profile) {
-    document.getElementById("welcome").textContent =
-      "Welcome back, " + (profile.full_name || profile.email) + "! Discover new artworks from Filipino artists with disabilities.";
-  }
-
   showCategories();
   // Database-driven sections, placed in order once loaded
+  if (!featuredRequest) featuredRequest = getPublishedArtworks({ limit: FEATURED_ARTWORKS, sort: "best-selling" });
   await showFeatured(profile, featuredRequest);
   await showMakers(makersRequest);
   showCommission();
