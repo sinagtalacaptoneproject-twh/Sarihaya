@@ -199,14 +199,6 @@
   text-transform: uppercase;
 }
 
-.ap-intro {
-  max-width: 60ch;
-  margin: 0.35rem 0 0;
-  font-size: 0.9rem;
-  line-height: 1.5;
-  color: rgba(255, 255, 255, 0.95);
-}
-
 .ap-rating,
 .ap-hero-meta {
   margin: 0 0 0.2rem;
