@@ -76,6 +76,8 @@ const ICONS = {
     '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"></path><path d="M14 3v5h5"></path><path d="m9 15 2 2 4-4"></path></svg>',
   mail:
     '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3.5 7 8.5 6 8.5-6"></path></svg>',
+  collapse:
+    '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="2.5"></rect><line x1="9.5" y1="4" x2="9.5" y2="20"></line><polyline points="16 9.5 13.5 12 16 14.5"></polyline></svg>',
   logout:
     '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>',
   close:
@@ -313,47 +315,81 @@ function buildMobileChrome(profile, currentHref, options, links) {
 // Phones keep the top bar, slide-down menu and bottom tab bar from buildMobileChrome (the sidebar is
 // hidden there by navbar.css), so nothing is lost on small screens.
 function sidebarGroups(profile) {
+  if (profile.role === ROLES.BUYER) {
+    // Customers: Profile on top (no heading), then their own pages. Browse links stay in the top header.
+    return [
+      {
+        items: [
+          { label: "Profile", href: ROUTES.profile, icon: ICONS.user },
+        ]
+      },
+      {
+        title: "My account", items: [
+          { label: "My Orders", href: ROUTES.myOrders, icon: ICONS.box },
+          { label: "My Commissions", href: ROUTES.myCommissions, icon: ICONS.clipboard },
+          { label: "Messages", href: ROUTES.inbox, icon: ICONS.chat, kind: "messages" },
+          { label: "My Cart", href: ROUTES.cart, icon: ICONS.cart },
+        ]
+      },
+    ];
+  }
   if (profile.role === ROLES.ADMIN) {
     return [
-      { title: "Overview", items: [
-        { label: "Dashboard", href: ROUTES.adminDashboard, icon: ICONS.grid },
-      ] },
-      { title: "Manage", items: [
-        { label: "Seller Applications", href: ROUTES.adminApplications, icon: ICONS.clipboard, kind: "applications" },
-        { label: "Users", href: ROUTES.adminUsers, icon: ICONS.users },
-        { label: "Artworks", href: ROUTES.adminArtworks, icon: ICONS.palette },
-        { label: "Reviews", href: ROUTES.adminReviews, icon: ICONS.star },
-      ] },
-      { title: "Account", items: [
-        { label: "Profile", href: ROUTES.profile, icon: ICONS.user },
-      ] },
+      {
+        title: "Overview", items: [
+          { label: "Dashboard", href: ROUTES.adminDashboard, icon: ICONS.grid },
+        ]
+      },
+      {
+        title: "Manage", items: [
+          { label: "Seller Applications", href: ROUTES.adminApplications, icon: ICONS.clipboard, kind: "applications" },
+          { label: "Users", href: ROUTES.adminUsers, icon: ICONS.users },
+          { label: "Artworks", href: ROUTES.adminArtworks, icon: ICONS.palette },
+          { label: "Reviews", href: ROUTES.adminReviews, icon: ICONS.star },
+        ]
+      },
+      {
+        title: "Account", items: [
+          { label: "Profile", href: ROUTES.profile, icon: ICONS.user },
+        ]
+      },
     ];
   }
   return [
-    { title: "Your shop", items: [
-      { label: "Dashboard", href: ROUTES.artistDashboard, icon: ICONS.grid, kind: "stock" },
-      { label: "My Artworks", href: ROUTES.myArtworks, icon: ICONS.palette },
-      { label: "Upload Artwork", href: ROUTES.addArtwork, icon: ICONS.plus },
-    ] },
-    { title: "Sales & requests", items: [
-      { label: "Orders", href: ROUTES.artistOrders, icon: ICONS.box, kind: "orders" },
-      { label: "Commission Requests", href: ROUTES.artistCommissionInbox, icon: ICONS.clipboard, kind: "commissions" },
-      { label: "Reviews", href: ROUTES.artistReviews, icon: ICONS.star, kind: "reviews" },
-    ] },
-    { title: "Community", items: [
-      { label: "Messages", href: ROUTES.inbox, icon: ICONS.chat, kind: "messages" },
-      { label: "Public Profile", href: publicProfileHref(profile), icon: ICONS.eye },
-    ] },
-    { title: "Account", items: [
-      { label: "Manage Profile", href: profileHref(profile), icon: ICONS.user },
-    ] },
+    {
+      title: "Your shop", items: [
+        { label: "Dashboard", href: ROUTES.artistDashboard, icon: ICONS.grid, kind: "stock" },
+        { label: "My Artworks", href: ROUTES.myArtworks, icon: ICONS.palette },
+        { label: "Upload Artwork", href: ROUTES.addArtwork, icon: ICONS.plus },
+      ]
+    },
+    {
+      title: "Sales & requests", items: [
+        { label: "Orders", href: ROUTES.artistOrders, icon: ICONS.box, kind: "orders" },
+        { label: "Commission Requests", href: ROUTES.artistCommissionInbox, icon: ICONS.clipboard, kind: "commissions" },
+        { label: "Reviews", href: ROUTES.artistReviews, icon: ICONS.star, kind: "reviews" },
+      ]
+    },
+    {
+      title: "Community", items: [
+        { label: "Messages", href: ROUTES.inbox, icon: ICONS.chat, kind: "messages" },
+        { label: "Public Profile", href: publicProfileHref(profile), icon: ICONS.eye },
+      ]
+    },
+    {
+      title: "Account", items: [
+        { label: "Manage Profile", href: profileHref(profile), icon: ICONS.user },
+      ]
+    },
   ];
 }
 
 // Builds the sidebar. Returns { sidebar, anchors } where anchors maps a link "kind" to its <a>
 // so the live counts can be written into it.
-function buildSidebar(profile, currentHref) {
+function buildSidebar(profile, currentHref, logoutId = "logout-button") {
   const isAdmin = profile.role === ROLES.ADMIN;
+  const isBuyer = profile.role === ROLES.BUYER;
+  const roleName = isAdmin ? "Administrator" : isBuyer ? "Customer" : "Artist";
   const groups = sidebarGroups(profile);
   const everyLink = groups.flatMap((group) => group.items);
 
@@ -365,27 +401,55 @@ function buildSidebar(profile, currentHref) {
   const sidebar = el("div", { class: "sb-panel" });
   const anchors = {};
 
-  const brand = el("a", {
-    class: "sb-brand",
-    href: isAdmin ? ROUTES.adminDashboard : ROUTES.artistDashboard,
-    "aria-label": SITE_NAME + " home",
-  });
-  brand.appendChild(el("img", {
-    class: "sb-brand-logo",
-    src: new URL("../../assets/images/logo2.svg", import.meta.url).pathname,
-    alt: "",
-  }));
-  const roleTag = el("p", { class: "sb-role" }, isAdmin ? "Admin portal" : "Artist studio");
+  const top = el("div", { class: "sb-top" });
+  const roleTag = el("p", { class: "sb-role" }, isAdmin ? "Admin portal" : isBuyer ? "My Sarihaya" : "Artist studio");
 
-  const nav = el("nav", { class: "sb-nav", "aria-label": isAdmin ? "Admin" : "Artist" });
+  // Customers already have the logo in the top header, so their sidebar has no logo of its own
+  if (!isBuyer) {
+    const brand = el("a", {
+      class: "sb-brand",
+      href: isAdmin ? ROUTES.adminDashboard : ROUTES.artistDashboard,
+      "aria-label": SITE_NAME + " home",
+    });
+    brand.appendChild(el("img", {
+      class: "sb-brand-logo",
+      src: new URL("../../assets/images/logo2.svg", import.meta.url).pathname,
+      alt: "",
+    }));
+    top.appendChild(brand);
+  } else {
+    top.appendChild(roleTag);
+  }
+
+  // Collapse / expand button (the choice is remembered in this browser)
+  const toggle = el("button", { type: "button", class: "sb-toggle" });
+  toggle.innerHTML = ICONS.collapse;
+  const applyCollapsed = (collapsed) => {
+    document.body.classList.toggle("sb-collapsed", collapsed);
+    toggle.setAttribute("aria-expanded", String(!collapsed));
+    toggle.setAttribute("aria-label", collapsed ? "Open sidebar" : "Close sidebar");
+    toggle.title = collapsed ? "Open sidebar" : "Close sidebar";
+  };
+  let startCollapsed = false;
+  try { startCollapsed = localStorage.getItem("sarihaya-sidebar-collapsed") === "1"; } catch (error) { /* storage blocked: stay open */ }
+  applyCollapsed(startCollapsed);
+  toggle.addEventListener("click", () => {
+    const collapsed = !document.body.classList.contains("sb-collapsed");
+    applyCollapsed(collapsed);
+    try { localStorage.setItem("sarihaya-sidebar-collapsed", collapsed ? "1" : "0"); } catch (error) { /* ignore */ }
+  });
+  top.appendChild(toggle);
+
+  const nav = el("nav", { class: "sb-nav", "aria-label": roleName });
   groups.forEach((group, index) => {
     const headingId = "sb-group-" + index;
     const section = el("div", { class: "sb-group" });
-    section.appendChild(el("p", { class: "sb-group-title", id: headingId }, group.title));
-    const list = el("ul", { class: "sb-list", "aria-labelledby": headingId });
+    if (group.title) section.appendChild(el("p", { class: "sb-group-title", id: headingId }, group.title));
+    const list = el("ul", { class: "sb-list" });
+    if (group.title) list.setAttribute("aria-labelledby", headingId);
     group.items.forEach((link) => {
       const item = el("li");
-      const anchor = el("a", { class: "sb-link", href: link.href });
+      const anchor = el("a", { class: "sb-link", href: link.href, title: link.label });
       if (samePage(link.href, activeHref)) anchor.setAttribute("aria-current", "page");
       const icon = el("span", { class: "sb-icon" });
       icon.innerHTML = link.icon;
@@ -417,15 +481,15 @@ function buildSidebar(profile, currentHref) {
   const account = el("div", { class: "sb-account" });
   const who = el("div", { class: "sb-who", title: "Signed in as " + name });
   const textBox = el("span", { class: "sb-who-text" });
-  textBox.append(el("span", { class: "sb-who-name" }, name), el("span", { class: "sb-who-role" }, isAdmin ? "Administrator" : "Artist"));
+  textBox.append(el("span", { class: "sb-who-name" }, name), el("span", { class: "sb-who-role" }, roleName));
   who.append(el("span", { class: "header-avatar", "aria-hidden": "true" }, name.charAt(0).toUpperCase()), textBox);
-  const logout = el("button", { type: "button", id: "logout-button", class: "sb-logout" });
+  const logout = el("button", { type: "button", id: logoutId, class: "sb-logout" });
   const logoutIcon = el("span", { class: "sb-icon", "aria-hidden": "true" });
   logoutIcon.innerHTML = ICONS.logout;
   logout.append(logoutIcon, el("span", { class: "sb-label" }, "Log Out"));
   account.append(who, logout);
 
-  sidebar.append(brand, roleTag, nav, account);
+  sidebar.append(top, ...(isBuyer ? [] : [roleTag]), nav, account);
   return { sidebar, anchors };
 }
 
@@ -483,10 +547,13 @@ export function renderSiteHeader(profile, currentHref = window.location.pathname
         { label: "About", href: ROUTES.about },
       ];
 
-  // Admins and artists: left sidebar (desktop/tablet) + the phone chrome, instead of the top navigation
-  document.body.classList.toggle("has-sidebar", isAdmin || isArtist);
-  header.classList.toggle("site-header--sidebar", isAdmin || isArtist);
-  if (isAdmin || isArtist) {
+  // Admins and artists: left sidebar (desktop/tablet) + the phone chrome, instead of the top navigation.
+  // Logged-in customers get the same sidebar on their Home page.
+  const isCustomerHome = Boolean(profile && profile.role === ROLES.BUYER) && samePage(ROUTES.home, window.location.pathname);
+  const useSidebar = isAdmin || isArtist;
+  document.body.classList.toggle("has-sidebar", useSidebar);
+  header.classList.toggle("site-header--sidebar", useSidebar);
+  if (useSidebar) {
     const { sidebar, anchors: sidebarAnchors } = buildSidebar(profile, currentHref);
     const phone = buildMobileChrome(profile, currentHref, options, links);
     header.replaceChildren(sidebar, phone.topbar, phone.menu, phone.tabbar);
@@ -510,6 +577,18 @@ export function renderSiteHeader(profile, currentHref = window.location.pathname
       window.addEventListener("commissions-changed", () => showCommissionCount(sidebarAnchors.commissions));
     }
     return;
+  }
+
+  // Customer home: the normal top header below, plus the sidebar as its own fixed column
+  document.getElementById("customer-sidebar")?.remove();
+  document.body.classList.toggle("has-sidebar", isCustomerHome);
+  if (isCustomerHome) {
+    const { sidebar, anchors: sbAnchors } = buildSidebar(profile, currentHref, "sidebar-logout-button");
+    const wrap = el("div", { id: "customer-sidebar", class: "site-header site-header--sidebar" });
+    wrap.appendChild(sidebar);
+    document.body.prepend(wrap);
+    setupLogoutButton("sidebar-logout-button");
+    if (sbAnchors.messages) showUnreadCount(sbAnchors.messages, null, null);
   }
 
   const nav = el("nav", { class: "main-nav", "aria-label": "Main" });

@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="../css/components/footer.css" />
   <link rel="stylesheet" href="../css/pages/shop.css" />
   <link rel="stylesheet" href="../css/pages/home.css" />
+  <link rel="stylesheet" href="../css/pages/buyer-home.css" />
   <link rel="stylesheet" href="../css/components/chatbot.css" />
 </head>
 
@@ -25,32 +26,58 @@
 
   <!-- Hidden until the page script has checked who is logged in (visitors are welcome here) -->
   <main id="main" hidden>
-    <section class="hero" aria-labelledby="hero-heading">
-      <div class="hero-text">
-        <p class="eyebrow">Celebrating Filipino Creativity</p>
-        <h1 id="hero-heading">Every creation<br /> has a story.</h1>
-        <p id="welcome" class="hero-lead">Discover unique handmade crafts and original artworks created by talented
-          Filipino artists with disabilities</p>
-        <div class="hero-actions">
-          <a id="hero-shop" class="hero-btn-primary" href="#">Explore creations <span
-              aria-hidden="true">&rarr;</span></a>
-          <a id="hero-artists" class="hero-link-secondary" href="#">Meet our artists</a>
+    <!-- ===== Visitors (not logged in): the original landing page ===== -->
+    <div id="visitor-home" hidden>
+      <section class="hero" aria-labelledby="hero-heading">
+        <div class="hero-text">
+          <p class="eyebrow">Celebrating Filipino Creativity</p>
+          <h1 id="hero-heading">Every creation<br /> has a story.</h1>
+          <p id="welcome" class="hero-lead">Discover unique handmade crafts and original artworks created by talented
+            Filipino artists with disabilities</p>
+          <div class="hero-actions">
+            <a id="hero-shop" class="hero-btn-primary" href="#">Explore creations <span
+                aria-hidden="true">&rarr;</span></a>
+            <a id="hero-artists" class="hero-link-secondary" href="#">Meet our artists</a>
+          </div>
         </div>
-      </div>
-      <div class="hero-art" aria-hidden="true"></div>
-    </section>
-
-    <div class="hero-banner">Every purchase supports a Filipino artist</div>
-
-    <div class="container home-sections">
-      <section class="section category-section" aria-labelledby="categories-heading">
-        <div class="section-header category-section-header">
-          <h2 id="categories-heading">Shop by Category</h2>
-          <a id="categories-see-all" class="section-link-underlined" href="#">See all <span
-              aria-hidden="true">&rarr;</span></a>
-        </div>
-        <ul id="category-list" class="category-grid"></ul>
+        <div class="hero-art" aria-hidden="true"></div>
       </section>
+
+      <div class="hero-banner">Every purchase supports a Filipino artist</div>
+
+      <div class="container home-sections">
+        <section class="section category-section" aria-labelledby="categories-heading">
+          <div class="section-header category-section-header">
+            <h2 id="categories-heading">Shop by Category</h2>
+            <a id="categories-see-all" class="section-link-underlined" href="#">See all <span
+                aria-hidden="true">&rarr;</span></a>
+          </div>
+          <ul id="category-list" class="category-grid"></ul>
+        </section>
+      </div>
+    </div>
+
+    <!-- ===== Logged-in customer: Shopee-style home (filled in by js/pages/home.js) ===== -->
+    <div id="buyer-home" class="buyer-home" hidden>
+      <div class="container buyer-container">
+        <h1 class="visually-hidden">Sarihaya home</h1>
+        <p id="buyer-welcome" class="bh-welcome"></p>
+
+        <!-- Moving banner (left) and two small banners (right) -->
+        <section id="bh-top" class="bh-top" aria-label="Featured promotions"></section>
+
+        <!-- Product categories -->
+        <section class="bh-panel bh-categories" aria-labelledby="bh-categories-heading">
+          <div class="bh-panel-head">
+            <h2 id="bh-categories-heading" class="bh-panel-title">Categories</h2>
+            <a id="bh-categories-all" class="bh-see-all" href="#">See all <span aria-hidden="true">&rarr;</span></a>
+          </div>
+          <ul id="bh-category-list" class="bh-category-list"></ul>
+        </section>
+
+        <!-- Product sections are added here by home.js -->
+        <div id="bh-products"></div>
+      </div>
     </div>
   </main>
 
