@@ -16,7 +16,7 @@ import { getUnreadCount } from "../services/messageService.js";
 import { getMyArtistProfile, setOpenForCommission } from "../services/artistProfileService.js";
 import { summarizeOrders } from "../utils/orderSummary.js";
 import { formatPrice, formatDate } from "../utils/formatters.js";
-import { ROLES, ROUTES, LOW_STOCK_THRESHOLD, PAYMENT_METHOD_LABELS, getArtistPublicUrl } from "../config/constants.js";
+import { ROLES, ROUTES, LOW_STOCK_THRESHOLD, PAYMENT_METHOD_LABELS } from "../config/constants.js";
 
 const $ = (id) => document.getElementById(id);
 const SHOWN_ROWS = 3; // how many orders each "to do" list shows (the rest are on the Orders page)
