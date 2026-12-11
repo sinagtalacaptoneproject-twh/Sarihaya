@@ -28,6 +28,8 @@ import {
   validateStartingPrice,
   validateTurnaroundDays,
 } from "../utils/validators.js";
+import { initProfileTabs } from "../components/profileTabs.js";
+import { initStoryEditor } from "../components/storyEditor.js";
 import { ROLES, ROUTES, getArtistPublicUrl } from "../config/constants.js";
 
 const form = document.getElementById("artist-profile-form");
@@ -386,6 +388,7 @@ async function init() {
   // Only artists can open this page; others go to their own page
   const profile = await setupPage([ROLES.ARTIST], ROUTES.artistEditProfile);
   if (!profile) return;
+  initStoryEditor(profile);
 
   // Navigation only: the public profile is display-only, and this page is where it is managed
   document.getElementById("view-public-link").href = getArtistPublicUrl(profile.id);
@@ -397,6 +400,7 @@ async function init() {
   artistName = savedName;
 
   form.addEventListener("submit", handleSave);
+  initProfileTabs(form); // after handleSave, so errors are already marked
   form.addEventListener("input", refreshExtras);
   form.addEventListener("change", refreshExtras);
   setupAvatarPreview();

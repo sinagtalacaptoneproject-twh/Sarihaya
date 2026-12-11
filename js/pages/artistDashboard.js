@@ -415,7 +415,6 @@ async function init() {
   $("my-artworks-link").href = ROUTES.myArtworks;
   $("orders-link").href = ROUTES.artistOrders;
   $("edit-profile-link").href = ROUTES.artistEditProfile;
-  $("public-profile-link").href = getArtistPublicUrl(profile.id);
   $("task-orders").href = ROUTES.artistOrders;
   $("task-commissions").href = ROUTES.artistCommissionInbox;
   $("task-reviews").href = ROUTES.artistReviews;

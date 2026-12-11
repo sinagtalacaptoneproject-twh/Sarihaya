@@ -18,6 +18,8 @@ Run these files in the Supabase SQL Editor, in this order. Every file is safe to
 14. chatbot.sql      (help chatbot: topics, answers and keywords; needs schema.sql for admin checks)
 15. catalog.sql      (search, speed indexes and the public views: always run this LAST)
 
+For artist stories and background photos, run admin_tools.sql and then stories.sql.
+
 Optional: seed.sql adds three sample artworks. verify_rls.sql checks that users only see their own data.
 
 ## What protects the data

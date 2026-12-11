@@ -1,0 +1,36 @@
+/* Background photo behind the profile hero: red wash, fading out at the bottom */
+.ap-hero.has-cover { padding-bottom: 2.5rem; background:
+  linear-gradient(rgba(160, 20, 20, .65) 0%, rgba(160, 20, 20, .65) 85%, #fff 100%),
+  var(--cover) center / cover no-repeat; }
+.ap-hero.has-cover::before { display: none; }
+
+.st-read { max-width: 46rem; padding-block: 2rem; overflow-wrap: anywhere; }
+.st-read h2 { margin: 0; font-weight: 800; text-transform: uppercase; }
+#written-by { margin-top: .25rem; }
+.st-body { white-space: pre-wrap; line-height: 1.8; }
+.st-more, .st-list { list-style: none; padding: 0; }
+.st-more button { background: none; border: 0; padding: .5rem 0; font: inherit; text-decoration: underline; cursor: pointer; }
+.st-explore { display: block; margin-top: 2rem; padding: 1.25rem; border-radius: var(--radius); box-shadow: var(--shadow); color: inherit; }
+
+/* Editor inside Manage profile */
+.st { max-width: 46rem; margin-top: 2.5rem; overflow-wrap: anywhere; }
+.st-cover { width: 100%; max-height: 14rem; object-fit: cover; border-radius: var(--radius); }
+.st-form { display: grid; gap: .5rem; margin-bottom: 2rem; }
+.st-form input, .st-form textarea { width: 100%; box-sizing: border-box; font: inherit; padding: .75rem;
+  border: 1px solid var(--color-border); border-radius: 8px; }
+.st-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+.st-list li { padding-block: 1.25rem; border-bottom: 1px solid var(--color-line); }
+
+/* Pop-up reader keeps the paragraphs the artist typed */
+#story-dialog-text { white-space: pre-wrap; }
+
+/* Manage Profile category tabs */
+.pp-tabs { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.5rem; }
+.pp-tabs button { padding: .6rem 1.1rem; font: inherit; font-weight: 600; background: none; color: inherit; cursor: pointer;
+  border: 1px solid var(--color-border); border-radius: 999px; }
+.pp-tabs button[aria-pressed="true"] { background: var(--color-ink, #111827); color: #fff; border-color: transparent; }
+.pp [hidden] { display: none !important; }
+.st { margin-top: 0; }
+
+/* Categories live in the sidebar on tablets and desktops; the buttons are for phones */
+@media (min-width: 641px) { .pp-tabs { display: none; } }
