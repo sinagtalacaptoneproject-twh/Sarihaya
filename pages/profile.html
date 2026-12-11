@@ -273,20 +273,27 @@
             </li>
             <li>
               <button type="button" class="pf-row" data-open="address-dialog">
-                <span class="pf-chip"><svg width="22" height="22" aria-hidden="true"><use href="#i-pin" /></svg></span>
-                <span class="pf-row-text"><span class="pf-row-title">My Addresses</span><span class="pf-row-sub" id="address-sub">Manage shipping and delivery addresses</span></span>
-                <svg class="pf-chev" width="22" height="22" aria-hidden="true"><use href="#i-chev" /></svg>
+                <span class="pf-chip"><svg width="22" height="22" aria-hidden="true">
+                    <use href="#i-pin" />
+                  </svg></span>
+                <span class="pf-row-text"><span class="pf-row-title">My Addresses</span><span class="pf-row-sub"
+                    id="address-sub">Manage shipping and delivery addresses</span></span>
+                <svg class="pf-chev" width="22" height="22" aria-hidden="true">
+                  <use href="#i-chev" />
+                </svg>
               </button>
             </li>
             <li>
-              <div class="pf-row is-soon">
+              <a class="pf-row" href="shop/favorites.html">
                 <span class="pf-chip"><svg width="22" height="22" aria-hidden="true">
                     <use href="#i-bookmark" />
                   </svg></span>
                 <span class="pf-row-text"><span class="pf-row-title">My Favorites</span><span class="pf-row-sub"
                     id="favorites-sub">View your saved creations</span></span>
-                <span class="pf-pill">Coming soon</span>
-              </div>
+                <svg class="pf-chev" width="22" height="22" aria-hidden="true">
+                  <use href="#i-chev" />
+                </svg>
+              </a>
             </li>
             <li>
               <a class="pf-row" href="messages/inbox.html">
@@ -599,21 +606,33 @@
     <div class="pf-sheet-head">
       <h2 id="address-title">My Address</h2>
       <button type="button" class="pf-icon-btn" data-close aria-label="Close">
-        <svg width="24" height="24" aria-hidden="true"><use href="#i-close"/></svg>
+        <svg width="24" height="24" aria-hidden="true">
+          <use href="#i-close" />
+        </svg>
       </button>
     </div>
 
     <form id="address-form" class="pf-sheet-form" novalidate>
       <div class="pf-sheet-body">
-        <p class="pf-note">This address is filled in for you at checkout. Only you can see it. The artist sees it only for orders you place.</p>
+        <p class="pf-note">This address is filled in for you at checkout. Only you can see it. The artist sees it only
+          for orders you place.</p>
 
         <div class="pf-gps">
           <button type="button" id="addr-use-location" class="btn btn-secondary">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"></circle><circle cx="12" cy="12" r="8"></circle><line x1="12" y1="1.5" x2="12" y2="4"></line><line x1="12" y1="20" x2="12" y2="22.5"></line><line x1="1.5" y1="12" x2="4" y2="12"></line><line x1="20" y1="12" x2="22.5" y2="12"></line></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3.2"></circle>
+              <circle cx="12" cy="12" r="8"></circle>
+              <line x1="12" y1="1.5" x2="12" y2="4"></line>
+              <line x1="12" y1="20" x2="12" y2="22.5"></line>
+              <line x1="1.5" y1="12" x2="4" y2="12"></line>
+              <line x1="20" y1="12" x2="22.5" y2="12"></line>
+            </svg>
             Use my current location
           </button>
           <p id="addr-gps-status" class="pf-gps-status" role="status" hidden></p>
-          <p class="pf-hint">Uses your device&rsquo;s location once to fill in the form. Your location is not saved. Only the coordinates are sent to OpenStreetMap to find the street.</p>
+          <p class="pf-hint">Uses your device&rsquo;s location once to fill in the form. Your location is not saved.
+            Only the coordinates are sent to OpenStreetMap to find the street.</p>
         </div>
 
         <div class="field">
@@ -624,19 +643,23 @@
 
         <div class="field">
           <label for="addr-phone">Contact number <span class="pf-hint-inline">(mobile or landline)</span></label>
-          <input type="tel" id="addr-phone" autocomplete="tel" inputmode="tel" maxlength="30" placeholder="0917 123 4567" aria-describedby="addr-phone-error" />
+          <input type="tel" id="addr-phone" autocomplete="tel" inputmode="tel" maxlength="30"
+            placeholder="0917 123 4567" aria-describedby="addr-phone-error" />
           <p id="addr-phone-error" class="field-error" role="alert"></p>
         </div>
 
         <div class="field">
-          <label for="addr-line">Street address <span class="pf-hint-inline">(house number, street, barangay)</span></label>
-          <input type="text" id="addr-line" autocomplete="street-address" maxlength="200" aria-describedby="addr-line-error" />
+          <label for="addr-line">Street address <span class="pf-hint-inline">(house number, street,
+              barangay)</span></label>
+          <input type="text" id="addr-line" autocomplete="street-address" maxlength="200"
+            aria-describedby="addr-line-error" />
           <p id="addr-line-error" class="field-error" role="alert"></p>
         </div>
 
         <div class="field">
           <label for="addr-city">City / municipality</label>
-          <input type="text" id="addr-city" autocomplete="address-level2" maxlength="100" aria-describedby="addr-city-error" />
+          <input type="text" id="addr-city" autocomplete="address-level2" maxlength="100"
+            aria-describedby="addr-city-error" />
           <p id="addr-city-error" class="field-error" role="alert"></p>
         </div>
 
@@ -650,7 +673,8 @@
 
         <div class="field">
           <label for="addr-postal">Postal code</label>
-          <input type="text" id="addr-postal" autocomplete="postal-code" inputmode="numeric" maxlength="4" placeholder="4 digits" aria-describedby="addr-postal-error" />
+          <input type="text" id="addr-postal" autocomplete="postal-code" inputmode="numeric" maxlength="4"
+            placeholder="4 digits" aria-describedby="addr-postal-error" />
           <p id="addr-postal-error" class="field-error" role="alert"></p>
           <p id="addr-postal-help" class="pf-hint" role="status" hidden></p>
           <label for="addr-postal-choice" class="visually-hidden">Choose your area to fill in the postal code</label>

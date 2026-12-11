@@ -268,7 +268,7 @@ function setupBuySection(artwork, profile) {
   quantityInput.max = maxQuantity;
   $("view-cart-link").href = ROUTES.cart;
 
-  // The bookmark works for everyone: it saves the artwork in this browser
+  // The bookmark adds the artwork to My Favorites (saved to the account when logged in)
   const save = $("save-button");
   function paintSave() {
     const saved = isSaved(artwork.id);
@@ -277,6 +277,7 @@ function setupBuySection(artwork, profile) {
     save.setAttribute("aria-label", saved ? "Remove from saved" : "Save this artwork");
   }
   paintSave();
+  window.addEventListener("wishlist-changed", paintSave); // favorites arrive from the database a moment later
   save.addEventListener("click", () => {
     const saved = toggleSaved(artwork.id);
     paintSave();

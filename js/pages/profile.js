@@ -19,7 +19,7 @@ import { getMyLatestApplication } from "../services/sellerApplicationService.js"
 import { getMyOrderCounts } from "../services/orderService.js";
 import { setupLogoutButton } from "../components/logoutButton.js";
 import { showToast } from "../components/toast.js";
-import { savedCount } from "../utils/wishlist.js";
+import { savedCount, wishlistReady } from "../utils/wishlist.js";
 import {
   validateFullName,
   validateLocation,
@@ -559,8 +559,10 @@ async function init() {
   document.querySelectorAll(".pf-site-name").forEach((element) => { element.textContent = SITE_NAME; });
   fields.fullName.input.value = profile.full_name || "";
 
-  const saved = savedCount();
-  if (saved > 0) document.getElementById("favorites-sub").textContent = saved + " saved on this device";
+  wishlistReady.then(() => {
+    const saved = savedCount();
+    if (saved > 0) document.getElementById("favorites-sub").textContent = saved + (saved === 1 ? " saved creation" : " saved creations");
+  });
 
   applyRoles(profile.role);
   setupDialogs();
