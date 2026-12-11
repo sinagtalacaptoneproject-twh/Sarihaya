@@ -58,10 +58,6 @@ function showHeader(artist, profile) {
   setText("artist-specialty", artist.specialty ? artist.specialty : "Artist and shop owner");
   setText("artist-location", artist.location ? "Based in " + artist.location : "");
 
-  // Short intro: the first part of the bio (the full text is in the About section)
-  const bio = (artist.bio || "").replace(/\s+/g, " ").trim();
-  setText("artist-tagline", bio.length > 190 ? bio.slice(0, 187).trimEnd() + "..." : bio);
-
   const ratingElement = $("artist-rating");
   ratingElement.replaceChildren(createRating(artist.rating_avg, artist.review_count, { showEmpty: true }));
   ratingElement.hidden = false;
