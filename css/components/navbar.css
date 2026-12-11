@@ -682,6 +682,12 @@
   }
 }
 
+@property --sidebar-width {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 264px;
+}
+
 /* ============================================================
    SIDEBAR (admins and artists). Replaces the top navigation on tablets and desktops.
    Built by buildSidebar() in js/components/siteHeader.js; body gets .has-sidebar.
@@ -698,6 +704,10 @@ body.has-sidebar {
 @media (min-width: 641px) {
   body.has-sidebar {
     padding-left: var(--sidebar-width);
+    /* Full-bleed sections (margin: calc(50% - 50vw)) assume the page is centred in the viewport.
+       With the sidebar the page is centred in the space to its right, so they shift by half the
+       sidebar width; this lets them correct for it and stay clear of the sidebar. */
+    --sb-shift: calc(var(--sidebar-width) / 2);
   }
 
   /* The header becomes the fixed left column */
@@ -999,12 +1009,16 @@ body.has-sidebar {
     --sidebar-width: 76px;
   }
 
+  /* Animate the sidebar width itself (a registered length), so the sidebar, the page padding and the
+     full-bleed sections (--sb-shift) all follow the same curve every frame instead of jumping. */
   body.has-sidebar {
-    transition: padding-left 0.2s ease;
+    transition: --sidebar-width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
-  .site-header--sidebar {
-    transition: width 0.2s ease;
+  @media (prefers-reduced-motion: reduce) {
+    body.has-sidebar {
+      transition: none;
+    }
   }
 
   body.sb-collapsed .sb-panel {
