@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Manage Admins | Sarihaya</title>
+    <link rel="stylesheet" href="../../css/variable.css" />
+    <link rel="stylesheet" href="../../css/base.css" />
+    <link rel="stylesheet" href="../../css/components/forms.css" />
+    <link rel="stylesheet" href="../../css/components/navbar.css" />
+    <link rel="stylesheet" href="../../css/pages/admin.css" />
+    <style>
+        /* Small page-only additions; everything else comes from admin.css */
+        .row-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+        .row-actions .btn { margin: 0; }
+        .dialog-body .field + .field { margin-top: var(--space-2); }
+        .dialog-body textarea { min-height: 5rem; }
+        .cred-warning { color: var(--color-error); font-weight: 700; }
+        .dialog-body code { font-size: 1.1rem; font-weight: 700; user-select: all; overflow-wrap: anywhere; }
+    </style>
+</head>
+
+<body class="admin-body">
+    <a class="skip-link" href="#main">Skip to main content</a>
+
+    <header id="site-header" class="site-header"></header>
+
+    <!-- Hidden until the login/role check passes -->
+    <main id="main" class="container admin-main" hidden>
+        <div class="page-head">
+            <a id="back-link" class="breadcrumb" href="../admin/dashboard.html">Admin Dashboard</a>
+            <p class="eyebrow">Super Admin</p>
+            <h1>Manage Admins</h1>
+            <p class="page-lead">Create admin accounts, promote customers, and suspend or demote admins. Super admin
+                accounts are protected: they cannot be suspended, demoted or deleted. Every change is recorded in the
+                audit log.</p>
+        </div>
+
+        <p id="page-error" class="form-message form-message--error" role="alert"></p>
+        <p id="page-success" class="form-message form-message--success" role="status"></p>
+
+        <section aria-labelledby="admins-heading" class="panel">
+            <div class="panel-head">
+                <h2 id="admins-heading" tabindex="-1">Admin accounts</h2>
+                <button type="button" id="create-button" class="btn btn-primary">Create Admin</button>
+            </div>
+            <p id="list-status" class="list-status list-status--panel" role="status">Loading admin accounts...</p>
+            <div class="table-wrap" role="region" aria-labelledby="admins-heading" tabindex="0">
+                <table class="admin-table">
+                    <caption class="visually-hidden">Super admin and admin accounts</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Name</th>
+                            <th scope="col">Email</th>
+                            <th scope="col">Role</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Must change password</th>
+                            <th scope="col">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-list"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section aria-labelledby="promote-heading" class="panel">
+            <div class="panel-head">
+                <h2 id="promote-heading">Promote an existing customer</h2>
+            </div>
+            <div class="panel-body">
+                <p>Enter the email of a customer account. Only customers can be made admins (artists and other admins
+                    cannot).</p>
+                <form id="promote-form" class="filter-bar" novalidate>
+                    <div class="field">
+                        <label for="promote-email">Customer email</label>
+                        <input type="email" id="promote-email" name="email" maxlength="254" autocomplete="off"
+                            required aria-describedby="promote-error" placeholder="e.g. maria@example.com" />
+                        <p id="promote-error" class="field-error" role="alert"></p>
+                    </div>
+                    <div class="field"><button type="submit" id="promote-button" class="btn btn-primary">Find and
+                            promote</button></div>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <!-- Create Admin -->
+    <dialog id="create-dialog" class="admin-dialog" aria-labelledby="create-title">
+        <form id="create-form" novalidate>
+            <div class="dialog-body">
+                <h2 id="create-title">Create admin account</h2>
+                <p>A temporary password is generated once. The new admin must change it the first time they sign in.</p>
+
+                <div class="field">
+                    <label for="create-email">Email</label>
+                    <input type="email" id="create-email" name="email" maxlength="254" autocomplete="off" required
+                        aria-describedby="create-email-error" />
+                    <p id="create-email-error" class="field-error"></p>
+                </div>
+                <div class="field">
+                    <label for="create-name">Full name</label>
+                    <input type="text" id="create-name" name="full_name" minlength="2" maxlength="100"
+                        autocomplete="off" required aria-describedby="create-name-error" />
+                    <p id="create-name-error" class="field-error"></p>
+                </div>
+                <div class="field">
+                    <label for="create-notes">Notes (optional, saved in the audit log)</label>
+                    <textarea id="create-notes" name="notes" maxlength="500" aria-describedby="create-notes-error"></textarea>
+                    <p id="create-notes-error" class="field-error"></p>
+                </div>
+                <p id="create-error" class="field-error" role="alert"></p>
+            </div>
+            <div class="dialog-actions">
+                <button type="button" id="create-cancel" class="btn btn-secondary">Cancel</button>
+                <button type="submit" id="create-submit" class="btn btn-primary">Create admin</button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- One-time credential handover (Escape does not close it, so the password cannot be lost by accident) -->
+    <dialog id="credentials-dialog" class="admin-dialog" aria-labelledby="cred-title" aria-describedby="cred-warning">
+        <div class="dialog-body">
+            <h2 id="cred-title">Admin account created</h2>
+            <p id="cred-warning" class="cred-warning">This password is shown only once and cannot be retrieved later.
+                Copy it now and share it securely. The new admin must change it when they first sign in.</p>
+            <dl class="meta-grid">
+                <div class="meta-item meta-item--wide">
+                    <dt>Email</dt>
+                    <dd id="cred-email"></dd>
+                </div>
+                <div class="meta-item meta-item--wide">
+                    <dt>Temporary password</dt>
+                    <dd><code id="cred-password"></code></dd>
+                </div>
+            </dl>
+            <p id="copy-status" role="status"></p>
+        </div>
+        <div class="dialog-actions">
+            <button type="button" id="copy-button" class="btn btn-secondary">Copy Credentials</button>
+            <button type="button" id="cred-close" class="btn btn-primary">I have saved these credentials</button>
+        </div>
+    </dialog>
+
+    <script type="module" src="../../js/pages/adminManageAdmins.js"></script>
+</body>
+
+</html>
