@@ -37,7 +37,7 @@ import {
 } from "../utils/validators.js";
 import { ALL_PROVINCES } from "../config/philippines.js";
 import { TEXT_SIZES, getTextSize, saveTextSize } from "../utils/preferences.js";
-import { ADMIN_ROLES, ROLES, ROUTES, SITE_NAME, ORDER_TABS, ADMIN_LINKS, isAdminRole } from "../config/constants.js";
+import { ROLES, ROUTES, SITE_NAME, ORDER_TABS, ADMIN_ROLES, isAdminRole } from "../config/constants.js";
 
 const form = document.getElementById("profile-form");
 const saveButton = document.getElementById("save-button");
@@ -532,26 +532,14 @@ async function showPurchaseCounts() {
   });
 }
 
-// Admins have no storefront: their quick-links menu and phone tab bar hold only the admin pages.
-function useAdminNavigation() {
-  const menu = document.getElementById("app-menu");
-  menu.replaceChildren();
-  ADMIN_LINKS.forEach((link) => {
-    const anchor = document.createElement("a");
-    anchor.href = link.href;
-    anchor.textContent = link.label;
-    menu.appendChild(anchor);
-  });
-
-  const tabbar = document.querySelector(".pf-tabbar");
-  if (tabbar) tabbar.style.display = "none"; // the menu button at the top has the same links
-  document.querySelectorAll(".pf-appbar-logo").forEach((logo) => { logo.href = ROUTES.adminDashboard; });
-}
-
 async function init() {
   const profile = await setupPage([ROLES.BUYER, ROLES.ARTIST, ...ADMIN_ROLES]);
   if (!profile) return;
-  if (isAdminRole(profile.role)) useAdminNavigation();
+  // Admins have their own profile page
+  if (isAdminRole(profile.role)) {
+    window.location.replace(ROUTES.adminProfile);
+    return;
+  }
 
   // Page header
   document.getElementById("profile-name").textContent = profile.full_name || profile.email;
@@ -580,7 +568,7 @@ async function init() {
     loadDetails(),
     loadAddress(profile),
     showSellerRow(profile),
-    isAdminRole(profile.role) ? Promise.resolve() : showPurchaseCounts(),
+    showPurchaseCounts(),
   ]);
 }
 

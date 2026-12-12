@@ -41,6 +41,7 @@ export const ROUTES = {
   adminUsers: BASE + "pages/admin/manage-users.html",
   adminArtworks: BASE + "pages/admin/manage-artworks.html",
   adminReviews: BASE + "pages/admin/manage-reviews.html",
+  adminProfile: BASE + "pages/admin/profile.html",
   commissionRequest: BASE + "pages/commissions/request.html", // ?artist=<artist id>
   myCommissions: BASE + "pages/commissions/my-requests.html",
   commissionUpdates: BASE + "pages/commissions/updates.html", // the list; use getCommissionUpdatesUrl(id) for one commission
@@ -238,4 +239,5 @@ export const ADMIN_LINKS = [
   { label: "Manage Users", href: ROUTES.adminUsers },
   { label: "Manage Artworks", href: ROUTES.adminArtworks },
   { label: "Manage Reviews", href: ROUTES.adminReviews },
+  { label: "My Profile", href: ROUTES.adminProfile },
 ];

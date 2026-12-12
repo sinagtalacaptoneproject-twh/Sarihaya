@@ -1,110 +1,49 @@
 // ============================================================
-// Admin: Manage Users (search, filter by role, view details, suspend or reactivate).
-// Roles are never changed here: a customer becomes an artist only when a seller application is approved.
+// Admin: Manage Users. A table of every account; selecting a user shows their information.
+// A customer becomes an artist only when a seller application is approved. Only a super admin
+// can make or remove admins.
 // ============================================================
 import { setupPage } from "../components/pageSetup.js";
-import { createPager } from "../components/pager.js";
-import { el, addLine, createAvatar, createBadge, createMeta, createRecordHead, makeButton, setupFilters } from "../components/adminList.js";
+import { makeButton } from "../components/adminList.js";
 import { confirmDialog } from "../components/adminDialog.js";
-import { getUsers, getArtworkCountForArtist, setUserSuspended, setUserRole } from "../services/adminService.js";
-import { formatDateTime } from "../utils/formatters.js";
-import { ADMIN_ROLES, ROLES, ROLE_LABELS, ROUTES, PAGE_SIZE, isAdminRole } from "../config/constants.js";
+import {
+    createTable, setupTableFilters, matchesUser, userCell, roleBadge, statusBadge,
+    showUserPanel, showDetailHeading, displayName, shortDate, byDate,
+} from "../components/adminTable.js";
+import { getAllUsers, getArtworkIndex, getReviewIndex, setUserSuspended, setUserRole } from "../services/adminService.js";
+import { ROLES, ROUTES, ADMIN_ROLES, isAdminRole } from "../config/constants.js";
 
-const list = document.getElementById("user-list");
-const status = document.getElementById("list-status");
+const userId = new URLSearchParams(window.location.search).get("user");
+const form = document.getElementById("filter-form");
 const errorMessage = document.getElementById("list-error");
-const filterForm = document.getElementById("filter-form");
-let pager = null;
+const status = document.getElementById("list-status");
+let users = [];
+let table = null;
 let myId = null;
 let iAmSuperAdmin = false;
 
-const ROLE_TONES = { [ROLES.SUPER_ADMIN]: "dark", [ROLES.ADMIN]: "dark", [ROLES.ARTIST]: "warn" };
+const detailHref = (user) => ROUTES.adminUsers + "?user=" + encodeURIComponent(user.id);
 
-function createUserItem(user) {
-    const item = document.createElement("li");
-    item.className = "application" + (user.suspended ? " application--hidden" : "");
-
-    const name = (user.full_name || "").trim() || user.email || "Unnamed user";
-    const badges = [createBadge(ROLE_LABELS[user.role] || user.role, ROLE_TONES[user.role] || "")];
-    if (user.suspended) badges.push(createBadge("Suspended", "bad"));
-
-    item.appendChild(createRecordHead({
-        lead: createAvatar(name, { large: true, tone: user.suspended ? "red" : "" }),
-        title: name,
-        subtitle: user.email,
-        badges,
-    }));
-
-    const body = el("div", "record-body");
-    body.appendChild(createMeta([
-        ["Joined", formatDateTime(user.created_at)],
-        ["Account status", user.suspended ? "Suspended" + (user.suspended_at ? " since " + formatDateTime(user.suspended_at) : "") : "Active"],
-    ]));
-
-    // More details open on request; an artist's artwork count loads the first time they are opened
-    const details = document.createElement("details");
-    details.className = "admin-details";
-    const summary = document.createElement("summary");
-    summary.textContent = "More details";
-    summary.setAttribute("aria-label", "More details of " + name);
-    details.appendChild(summary);
-    addLine(details, "User ID", user.id);
-    if (user.role === ROLES.ARTIST) {
-        const artworks = addLine(details, "Artworks", "Loading...");
-        details.addEventListener("toggle", async () => {
-            if (!details.open || details.dataset.loaded) return;
-            details.dataset.loaded = "yes";
-            const count = await getArtworkCountForArtist(user.id);
-            artworks.textContent = "Artworks: " + (count === null ? "could not load" : count);
-        });
-    }
-    body.appendChild(details);
-    item.appendChild(body);
-
-    // Admin accounts can be suspended only by a super admin. Super admins and your own account never can.
-    const isAdminAccount = user.role === ROLES.ADMIN;
-    const canSuspend = user.id !== myId && user.role !== ROLES.SUPER_ADMIN && (!isAdminAccount || iAmSuperAdmin);
-    // Only a super admin changes who is an admin: customers can be promoted, admins can be demoted
-    const canPromote = iAmSuperAdmin && user.role === ROLES.BUYER && !user.suspended;
-    const canDemote = iAmSuperAdmin && isAdminAccount;
-    if (canSuspend || canPromote || canDemote) {
-        const actions = el("div", "record-actions");
-        if (canPromote || canDemote) {
-            const makeAdmin = canPromote;
-            const roleButton = makeButton(
-                makeAdmin ? "Make admin" : "Remove admin role",
-                makeAdmin ? "btn-primary" : "btn-danger-outline",
-                (makeAdmin ? "Make " + name + " an admin" : "Remove the admin role from " + name),
-                () => handleRole(user, makeAdmin ? ROLES.ADMIN : ROLES.BUYER, name, roleButton)
-            );
-            actions.appendChild(roleButton);
-        }
-        if (canSuspend) {
-            const suspend = !user.suspended;
-            const button = makeButton(
-                suspend ? "Suspend account" : "Reactivate account",
-                suspend ? "btn-danger-outline" : "btn-primary",
-                (suspend ? "Suspend " : "Reactivate ") + name,
-                () => handleSuspend(user, suspend, name, button)
-            );
-            actions.appendChild(button);
-        }
-        item.appendChild(actions);
-    }
-    return item;
+function render() {
+    const { q, role, account } = form.elements;
+    table.show(byDate(users.filter((user) =>
+        matchesUser(user, q.value) &&
+        (!role.value || user.role === role.value) &&
+        (!account.value || (account.value === "suspended") === Boolean(user.suspended))
+    ), form));
 }
 
-async function fetchPage({ from, limit }) {
-    const result = await getUsers({
-        from,
-        limit,
-        search: filterForm.elements.search.value,
-        role: filterForm.elements.role.value,
-    });
-    return { items: result.users, hasMore: result.hasMore, error: result.error };
+async function load() {
+    const result = await getAllUsers();
+    errorMessage.textContent = result.error || "";
+    if (result.error) status.textContent = "";
+    else users = result.rows;
+    return !result.error;
 }
 
-async function handleSuspend(user, suspend, name, button) {
+async function handleSuspend(user, button) {
+    const suspend = !user.suspended;
+    const name = displayName(user);
     const ok = await confirmDialog(suspend
         ? { title: "Suspend " + name + "?", message: "They will be signed out and cannot log in until you reactivate the account.", confirmText: "Suspend", danger: true }
         : { title: "Reactivate " + name + "?", message: "They will be able to log in again.", confirmText: "Reactivate" });
@@ -117,8 +56,86 @@ async function handleSuspend(user, suspend, name, button) {
         button.disabled = false;
         return;
     }
-    errorMessage.textContent = "";
-    await pager.refresh();
+    if (await load()) await showDetail();
+}
+
+async function handleRole(user, role, button) {
+    const makeAdmin = role === ROLES.ADMIN;
+    const name = displayName(user);
+    const ok = await confirmDialog(makeAdmin
+        ? { title: "Make " + name + " an admin?", message: "They will be able to review seller applications and manage users, artworks and reviews. They will no longer be able to shop.", confirmText: "Make admin" }
+        : { title: "Remove admin role from " + name + "?", message: "They will become a customer again.", confirmText: "Remove admin role", danger: true });
+    if (!ok) return;
+
+    button.disabled = true;
+    const { error } = await setUserRole(user.id, role);
+    if (error) {
+        errorMessage.textContent = error;
+        button.disabled = false;
+        return;
+    }
+    if (await load()) await showDetail();
+}
+
+// One user: their information, plus how much they have on the site (linking to those tables).
+async function showDetail() {
+    const user = users.find((entry) => entry.id === userId);
+    status.textContent = "";
+    if (!user) {
+        errorMessage.textContent = "That user was not found.";
+        return;
+    }
+    const [artworks, reviews] = await Promise.all([getArtworkIndex(), getReviewIndex()]);
+    errorMessage.textContent = artworks.error || reviews.error || "";
+
+    const link = (text, href) => {
+        const anchor = document.createElement("a");
+        anchor.href = href;
+        anchor.textContent = text;
+        return anchor;
+    };
+    const id = encodeURIComponent(user.id);
+    const count = (result, column) => result.rows.filter((row) => row[column] === user.id).length;
+
+    // Admins can be suspended only by a super admin. Super admins and your own account never can.
+    const isAdminAccount = user.role === ROLES.ADMIN;
+    const actions = document.createDocumentFragment();
+
+    // Only a super admin changes who is an admin: customers can be promoted, admins demoted
+    const canPromote = iAmSuperAdmin && user.role === ROLES.BUYER && !user.suspended;
+    if (canPromote || (iAmSuperAdmin && isAdminAccount)) {
+        const roleButton = makeButton(
+            canPromote ? "Make admin" : "Remove admin role",
+            canPromote ? "btn-primary" : "btn-danger-outline",
+            "",
+            () => handleRole(user, canPromote ? ROLES.ADMIN : ROLES.BUYER, roleButton)
+        );
+        actions.appendChild(roleButton);
+    }
+    if (user.id !== myId && user.role !== ROLES.SUPER_ADMIN && (!isAdminAccount || iAmSuperAdmin)) {
+        const button = makeButton(
+            user.suspended ? "Reactivate account" : "Suspend account",
+            user.suspended ? "btn-primary" : "btn-danger-outline",
+            "",
+            () => handleSuspend(user, button)
+        );
+        actions.appendChild(button);
+    }
+    showUserPanel(user, [], actions.childElementCount ? actions : null);
+
+    // Counts are added as links under the information
+    const links = document.createElement("p");
+    links.className = "user-links";
+    if (user.role === ROLES.ARTIST) {
+        links.append(
+            link("Artworks (" + count(artworks, "artist_id") + ")", ROUTES.adminArtworks + "?user=" + id),
+            link("Reviews received (" + count(reviews, "artist_id") + ")", ROUTES.adminReviews + "?by=artist&user=" + id)
+        );
+    }
+    if (!isAdminRole(user.role)) {
+        links.append(link("Reviews written (" + count(reviews, "buyer_id") + ")", ROUTES.adminReviews + "?by=buyer&user=" + id));
+    }
+    document.querySelector("#user-panel .record-body").appendChild(links);
 }
 
 async function handleRole(user, role, name, button) {
@@ -144,22 +161,28 @@ async function init() {
     if (!profile) return;
     myId = profile.id;
     iAmSuperAdmin = profile.role === ROLES.SUPER_ADMIN;
-
     document.getElementById("back-link").href = ROUTES.adminDashboard;
 
-    pager = createPager({
-        listElement: list,
-        statusElement: status,
-        errorElement: errorMessage,
-        moreButton: document.getElementById("more-button"),
-        pageSize: PAGE_SIZE.list,
-        fetchPage,
-        renderItem: createUserItem,
-        emptyText: "No users match your search.",
-        countText: (shown, hasMore) => "Showing " + shown + " user" + (shown === 1 ? "" : "s") + (hasMore ? ". Use \"Show more\" to see more." : "."),
+    if (userId) {
+        showDetailHeading("User information", ROUTES.adminUsers);
+        form.hidden = true;
+        document.querySelector(".admin-table").closest(".panel").hidden = true;
+        if (await load()) await showDetail();
+        return;
+    }
+
+    table = createTable({
+        noun: "user",
+        emptyText: "No users match your filters.",
+        columns: [
+            { label: "User", cell: (user) => userCell(user, detailHref(user)) },
+            { label: "Role", cell: roleBadge },
+            { label: "Status", cell: statusBadge },
+            { label: "Joined", cell: (user) => shortDate(user.created_at) },
+        ],
     });
-    setupFilters(filterForm, () => pager.reset());
-    await pager.reset();
+    setupTableFilters(form, render);
+    if (await load()) render();
 }
 
 init();

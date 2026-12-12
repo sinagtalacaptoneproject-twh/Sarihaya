@@ -22,31 +22,39 @@
         <div class="page-head">
             <a id="back-link" class="breadcrumb" href="dashboard.html">Admin Dashboard</a>
             <p class="eyebrow">Moderation</p>
-            <h1>Manage Reviews</h1>
-            <p class="page-lead">Remove reviews that break the rules. Removing a review is permanent, and the artwork's
-                rating updates automatically.</p>
+            <h1 id="page-title">Manage Reviews</h1>
+            <p id="page-lead" class="page-lead">Reviews are grouped by user. Select a user to see their information and reviews.</p>
         </div>
 
+        <div id="user-panel" class="panel" hidden></div>
+
         <form id="filter-form" class="filter-bar" role="search">
-            <div class="field">
-                <label for="rating">Rating</label>
-                <select id="rating" name="rating">
-                    <option value="">All ratings</option>
-                    <option value="5">5 stars</option>
-                    <option value="4">4 stars</option>
-                    <option value="3">3 stars</option>
-                    <option value="2">2 stars</option>
-                    <option value="1">1 star</option>
-                </select>
-            </div>
+            <div class="field field--search"><label for="q"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg> <span class="visually-hidden">Search user</span></label><input type="search" id="q" name="q" maxlength="100" autocomplete="off" placeholder="Search name or email" /></div>
+            <div class="field"><label class="visually-hidden" for="by">Reviews by</label><select id="by" name="by"><option value="buyer">By customer</option><option value="artist">By artist</option></select></div>
+            <div class="field"><label class="visually-hidden" for="has">Rating</label><select id="has" name="has"><option value="">All ratings</option><option value="5" aria-label="5 stars">★★★★★</option><option value="4" aria-label="4 stars">★★★★</option><option value="3" aria-label="3 stars">★★★</option><option value="2" aria-label="2 stars">★★</option><option value="1" aria-label="1 star">★</option></select></div>
+            <div class="field"><label class="visually-hidden" for="filter-form-sort">Sort order</label><select id="filter-form-sort" name="sort"><option value="">Newest first</option><option value="old">Oldest first</option></select></div>
+            <button type="reset" class="filter-clear" disabled>Clear filters</button>
+        </form>
+        <form id="detail-form" class="filter-bar" role="search" hidden>
+            <div class="field field--search"><label for="title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg> <span class="visually-hidden">Search by artwork</span></label><input type="search" id="title" name="title" maxlength="100" autocomplete="off" placeholder="Search artwork title" /></div>
+            <div class="field"><label class="visually-hidden" for="rating">Rating</label><select id="rating" name="rating"><option value="">All ratings</option><option value="5" aria-label="5 stars">★★★★★</option><option value="4" aria-label="4 stars">★★★★</option><option value="3" aria-label="3 stars">★★★</option><option value="2" aria-label="2 stars">★★</option><option value="1" aria-label="1 star">★</option></select></div>
+            <div class="field"><label class="visually-hidden" for="detail-form-sort">Sort order</label><select id="detail-form-sort" name="sort"><option value="">Newest first</option><option value="old">Oldest first</option></select></div>
+            <button type="reset" class="filter-clear" disabled>Clear filters</button>
         </form>
 
-        <p id="list-status" class="list-status" role="status">Loading reviews...</p>
+        <p id="list-status" class="list-status" role="status">Loading...</p>
         <p id="list-error" class="form-message form-message--error" role="alert"></p>
 
-        <ul id="review-list" class="application-list"></ul>
-        <p class="more-row"><button type="button" id="more-button" class="btn btn-secondary" hidden>Show more</button>
-        </p>
+        <div class="panel">
+            <div class="table-wrap">
+                <table class="admin-table admin-table--stack">
+                    <caption class="visually-hidden">Manage Reviews</caption>
+                    <thead id="table-head"></thead>
+                    <tbody id="table-body"></tbody>
+                </table>
+            </div>
+        </div>
+        <p class="more-row"><button type="button" id="more-button" class="btn btn-secondary" hidden>Show more</button></p>
     </main>
 
     <script type="module" src="../../js/pages/adminReviews.js"></script>
