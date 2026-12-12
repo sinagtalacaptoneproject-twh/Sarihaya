@@ -29,8 +29,8 @@ const FEATURED_MAKERS = 3;
 const BANNER_SLIDES = [
   { image: "../assets/images/banners/Main Banner/1.svg", mobileImage: "../assets/images/banners/Mobile Banner/1.svg", href: "", alt: "" },
   { image: "../assets/images/banners/Main Banner/2.svg", mobileImage: "../assets/images/banners/Mobile Banner/2.svg", href: "", alt: "" },
-  { image: "../assets/images/banners/Main Banner/3.svg", mobileImage: "../assets/images/banners/Mobile Banner/3.svg", href: "", alt: "" },
   { image: "../assets/images/banners/Main Banner/4.svg", mobileImage: "../assets/images/banners/Mobile Banner/4.svg", href: "", alt: "" },
+  { image: "../assets/images/banners/Main Banner/3.svg", mobileImage: "../assets/images/banners/Mobile Banner/2.svg", href: "", alt: "" },
 ];
 const BANNER_SECONDS = 5; // how long each banner stays before moving on by itself
 
