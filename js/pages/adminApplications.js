@@ -13,7 +13,7 @@ import {
 } from "../services/sellerApplicationService.js";
 import { formatDateTime } from "../utils/formatters.js";
 import { validateRejectionReason } from "../utils/validators.js";
-import { ROLES, ROUTES, getDisabilityLabel } from "../config/constants.js";
+import { ADMIN_ROLES, ROLES, ROUTES, getDisabilityLabel } from "../config/constants.js";
 
 const list = document.getElementById("application-list");
 const status = document.getElementById("apps-status");
@@ -167,7 +167,7 @@ async function handleReject(app, button) {
 
 async function init() {
   // Only admins can open this page; everyone else goes to their own page
-  const profile = await setupPage([ROLES.ADMIN], ROUTES.adminApplications);
+  const profile = await setupPage(ADMIN_ROLES, ROUTES.adminApplications);
   if (!profile) return;
 
   document.getElementById("back-link").href = ROUTES.adminDashboard;

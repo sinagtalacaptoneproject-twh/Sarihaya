@@ -8,7 +8,7 @@ import { confirmDialog } from "../components/adminDialog.js";
 import { getAllArtworks, hideArtwork, restoreArtwork, removeArtwork } from "../services/adminService.js";
 import { getArtworkThumbUrl } from "../services/artworkService.js";
 import { formatPrice, formatDateTime } from "../utils/formatters.js";
-import { ROLES, ROUTES, PAGE_SIZE, getCategoryLabel } from "../config/constants.js";
+import { ADMIN_ROLES, ROLES, ROUTES, PAGE_SIZE, getCategoryLabel } from "../config/constants.js";
 
 const list = document.getElementById("artwork-list");
 const status = document.getElementById("list-status");
@@ -121,7 +121,7 @@ async function handleRemove(artwork, button) {
 }
 
 async function init() {
-    const profile = await setupPage([ROLES.ADMIN], ROUTES.adminArtworks);
+    const profile = await setupPage(ADMIN_ROLES, ROUTES.adminArtworks);
     if (!profile) return;
 
     document.getElementById("back-link").href = ROUTES.adminDashboard;

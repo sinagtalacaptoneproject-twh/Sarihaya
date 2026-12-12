@@ -11,7 +11,7 @@
 alter table public.profiles add column if not exists suspended boolean not null default false;
 alter table public.profiles add column if not exists suspended_at timestamptz;
 
--- Suspend or reactivate an account. Admins only. An admin cannot suspend themselves or another admin.
+-- Suspend or reactivate an account. Admins only. Nobody can suspend themselves or a super admin; only a super admin can suspend an admin.
 create or replace function public.admin_set_user_suspended(target_id uuid, suspend boolean)
 returns void
 language plpgsql
@@ -28,8 +28,14 @@ begin
   if not found then
     raise exception 'SINAG: User not found';
   end if;
-  if target.role = 'admin' then
-    raise exception 'SINAG: Admin accounts cannot be suspended here';
+  if target.role::text = 'super_admin' then
+    raise exception 'SINAG: Super admin accounts cannot be suspended here';
+  end if;
+  if target.role::text = 'admin' and not public.is_super_admin() then
+    raise exception 'SINAG: Only a super admin can suspend an admin';
+  end if;
+  if target.id = (select auth.uid()) then
+    raise exception 'SINAG: You cannot suspend your own account';
   end if;
 
   update public.profiles

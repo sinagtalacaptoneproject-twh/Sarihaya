@@ -37,7 +37,7 @@ import {
 } from "../utils/validators.js";
 import { ALL_PROVINCES } from "../config/philippines.js";
 import { TEXT_SIZES, getTextSize, saveTextSize } from "../utils/preferences.js";
-import { ROLES, ROUTES, SITE_NAME, ORDER_TABS, ADMIN_LINKS } from "../config/constants.js";
+import { ADMIN_ROLES, ROLES, ROUTES, SITE_NAME, ORDER_TABS, ADMIN_LINKS, isAdminRole } from "../config/constants.js";
 
 const form = document.getElementById("profile-form");
 const saveButton = document.getElementById("save-button");
@@ -365,7 +365,7 @@ function setupHelpCenter(profile) {
     button.addEventListener("click", mountChat); // (setupDialogs opens the sheet)
   });
 
-  if (window.location.hash === "#help" && profile.role !== ROLES.ADMIN) {
+  if (window.location.hash === "#help" && !isAdminRole(profile.role)) {
     openDialog(dialog);
     mountChat();
   }
@@ -472,6 +472,7 @@ const ROLE_LABELS = {
   [ROLES.BUYER]: "Customer account",
   [ROLES.ARTIST]: "Artist account",
   [ROLES.ADMIN]: "Admin account",
+  [ROLES.SUPER_ADMIN]: "Super Admin account",
 };
 
 // Every element with data-roles="buyer artist" is shown only to those roles.
@@ -548,9 +549,9 @@ function useAdminNavigation() {
 }
 
 async function init() {
-  const profile = await setupPage([ROLES.BUYER, ROLES.ARTIST, ROLES.ADMIN]);
+  const profile = await setupPage([ROLES.BUYER, ROLES.ARTIST, ...ADMIN_ROLES]);
   if (!profile) return;
-  if (profile.role === ROLES.ADMIN) useAdminNavigation();
+  if (isAdminRole(profile.role)) useAdminNavigation();
 
   // Page header
   document.getElementById("profile-name").textContent = profile.full_name || profile.email;
@@ -579,7 +580,7 @@ async function init() {
     loadDetails(),
     loadAddress(profile),
     showSellerRow(profile),
-    profile.role === ROLES.ADMIN ? Promise.resolve() : showPurchaseCounts(),
+    isAdminRole(profile.role) ? Promise.resolve() : showPurchaseCounts(),
   ]);
 }
 

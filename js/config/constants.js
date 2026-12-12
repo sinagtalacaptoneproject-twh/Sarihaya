@@ -63,7 +63,16 @@ export const ROLES = {
   BUYER: "buyer",
   ARTIST: "artist",
   ADMIN: "admin",
+  SUPER_ADMIN: "super_admin", // everything an admin can do, plus managing the admin accounts
 };
+
+// Roles that may open the admin pages.
+export const ADMIN_ROLES = [ROLES.ADMIN, ROLES.SUPER_ADMIN];
+
+// True for an admin or a super admin.
+export function isAdminRole(role) {
+  return ADMIN_ROLES.includes(role);
+}
 
 // Customers land on the Home page after login. Artists land on their dashboard and admins on the Admin
 // Dashboard (artists and admins never see the storefront pages).
@@ -71,6 +80,7 @@ export const ROLE_HOME = {
   [ROLES.BUYER]: ROUTES.home,
   [ROLES.ARTIST]: ROUTES.artistDashboard,
   [ROLES.ADMIN]: ROUTES.adminDashboard,
+  [ROLES.SUPER_ADMIN]: ROUTES.adminDashboard,
 };
 
 // Returns the landing page for a role (falls back to the home page).
@@ -218,6 +228,7 @@ export const ROLE_LABELS = {
   buyer: "Customer",
   artist: "Artist",
   admin: "Admin",
+  super_admin: "Super Admin",
 };
 
 // The admin menu: the ONLY links an admin sees (used by the header).

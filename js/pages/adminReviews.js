@@ -7,7 +7,7 @@ import { el, createAvatar, createMeta, createRecordHead, createStars, makeButton
 import { confirmDialog } from "../components/adminDialog.js";
 import { getAllReviews, removeReview } from "../services/adminService.js";
 import { formatDateTime } from "../utils/formatters.js";
-import { ROLES, ROUTES, PAGE_SIZE } from "../config/constants.js";
+import { ADMIN_ROLES, ROLES, ROUTES, PAGE_SIZE } from "../config/constants.js";
 
 const list = document.getElementById("review-list");
 const status = document.getElementById("list-status");
@@ -82,7 +82,7 @@ async function handleRemove(review, artworkTitle, button) {
 }
 
 async function init() {
-    const profile = await setupPage([ROLES.ADMIN], ROUTES.adminReviews);
+    const profile = await setupPage(ADMIN_ROLES, ROUTES.adminReviews);
     if (!profile) return;
 
     document.getElementById("back-link").href = ROUTES.adminDashboard;

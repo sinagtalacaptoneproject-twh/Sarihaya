@@ -7,7 +7,7 @@ import { buildLoginUrl } from "../auth/authGuard.js";
 import { showToast } from "./toast.js";
 import { chooseOption } from "./chooseOption.js";
 import { getArtworkGallery } from "../services/artworkService.js";
-import { ROLES, ROUTES } from "../config/constants.js";
+import { ROLES, ROUTES, isAdminRole } from "../config/constants.js";
 
 // profile: the logged-in profile, or null for a visitor. Returns a function: (artwork, button) => Promise.
 export function createQuickAdd(profile) {
@@ -16,7 +16,7 @@ export function createQuickAdd(profile) {
       window.location.href = buildLoginUrl(window.location.pathname + window.location.search);
       return;
     }
-    if (profile.role === ROLES.ADMIN) {
+    if (isAdminRole(profile.role)) {
       showToast("Admin accounts can’t buy artworks.");
       return;
     }

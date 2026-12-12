@@ -6,7 +6,7 @@
 -- 1. Allowed roles
 do $$
 begin
-  create type public.user_role as enum ('buyer', 'artist', 'admin');
+  create type public.user_role as enum ('buyer', 'artist', 'admin', 'super_admin');
 exception when duplicate_object then null;
 end $$;
 
@@ -44,7 +44,8 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
 
--- 4. Helper used by policies: is the current user an admin?
+-- 4. Helpers used by policies. is_admin() is true for admins AND super admins, so a super admin can do
+--    everything an admin can. (role is compared as text so this also works in the same run that adds the value.)
 create or replace function public.is_admin()
 returns boolean
 language sql
@@ -53,7 +54,19 @@ stable
 as $$
   select exists (
     select 1 from public.profiles
-    where id = (select auth.uid()) and role = 'admin'
+    where id = (select auth.uid()) and role::text in ('admin', 'super_admin')
+  );
+$$;
+
+create or replace function public.is_super_admin()
+returns boolean
+language sql
+security definer set search_path = ''
+stable
+as $$
+  select exists (
+    select 1 from public.profiles
+    where id = (select auth.uid()) and role::text = 'super_admin'
   );
 $$;
 
@@ -88,6 +101,8 @@ grant update (full_name) on public.profiles to authenticated;
 -- Lock down the helper functions so only logged-in users can call them
 revoke execute on function public.is_admin() from public, anon;
 grant  execute on function public.is_admin() to authenticated;
+revoke execute on function public.is_super_admin() from public, anon;
+grant  execute on function public.is_super_admin() to authenticated;
 revoke execute on function public.handle_new_user() from public, anon, authenticated;
 
 -- 7. Create profiles for users who registered BEFORE this script was run
@@ -97,5 +112,7 @@ on conflict (id) do nothing;
 
 -- 8. Make yourself admin (edit the email, then run this line by itself)
 -- update public.profiles set role = 'admin' where email = 'you@example.com';
+-- Make yourself super admin (can also make and remove admins):
+-- update public.profiles set role = 'super_admin' where email = 'you@example.com';
 -- Make someone an artist:
 -- update public.profiles set role = 'artist' where email = 'artist@example.com';

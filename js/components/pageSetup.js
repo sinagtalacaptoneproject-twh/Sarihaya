@@ -15,7 +15,7 @@ import { requireRole, getOptionalProfile } from "../auth/authGuard.js";
 import { getCachedProfile, saveCachedProfile, clearCachedProfile } from "../auth/profileCache.js";
 import { renderSiteHeader, renderSiteFooter } from "./siteHeader.js";
 import { setupLogoutButton } from "./logoutButton.js";
-import { ROLES, ROUTES } from "../config/constants.js";
+import { ROLES, ROUTES, isAdminRole } from "../config/constants.js";
 
 function showPage(profile, currentHref) {
   renderSiteHeader(profile, currentHref);
@@ -65,7 +65,7 @@ function applyPublicRules(profile, currentHref, options) {
     }
   }
   // Admins do not shop or browse: they only have the admin pages
-  if (profile && profile.role === ROLES.ADMIN) {
+  if (profile && isAdminRole(profile.role)) {
     window.location.replace(ROUTES.adminDashboard);
     return { redirected: true, activeHref };
   }

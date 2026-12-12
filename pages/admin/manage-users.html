@@ -24,7 +24,7 @@
             <p class="eyebrow">Accounts</p>
             <h1>Manage Users</h1>
             <p class="page-lead">Suspended accounts are signed out and cannot log in until you reactivate them. Roles
-                change only when a seller application is approved, and accounts are suspended, never deleted.</p>
+                change only when a seller application is approved (a super admin can also make or remove admins), and accounts are suspended, never deleted.</p>
         </div>
 
         <form id="filter-form" class="filter-bar" role="search">
@@ -40,6 +40,7 @@
                     <option value="buyer">Customers</option>
                     <option value="artist">Artists</option>
                     <option value="admin">Admins</option>
+                    <option value="super_admin">Super admins</option>
                 </select>
             </div>
             <div class="field"><button type="submit" class="btn btn-primary">Search</button></div>
