@@ -12,6 +12,40 @@ function notifyCartChanged() {
   window.dispatchEvent(new Event("cart-changed"));
 }
 
+// The pictures a buyer chooses from: everything after the cover, only when there are two or more.
+export function getOptionImages(images) {
+  return images.length > 2 ? images.slice(1) : [];
+}
+
+// Adds the chosen option (name and picture) to the cart rows, and how many of the same artwork
+// are on other rows (they share one stock). Rows without an option are left as they are.
+async function addOptionDetails(rows) {
+  if (rows.length === 0) return rows;
+  const { data: lines, error } = await supabase.from("cart_items").select("id, image_id");
+  if (error) return rows; // database/variants.sql has not been run yet
+
+  const ids = (lines || []).map((line) => line.image_id).filter(Boolean);
+  let images = [];
+  if (ids.length > 0) {
+    const result = await supabase.from("public_artwork_images").select("id, path, thumb_path, alt_text").in("id", ids);
+    images = result.data || [];
+  }
+  return rows.map((row) => {
+    const line = (lines || []).find((entry) => entry.id === row.id);
+    const image = line && images.find((entry) => entry.id === line.image_id);
+    const otherQuantity = rows
+      .filter((other) => other.id !== row.id && other.artwork_id === row.artwork_id)
+      .reduce((sum, other) => sum + other.quantity, 0);
+    const item = { ...row, other_quantity: otherQuantity };
+    if (image) {
+      item.title = row.title + " (" + image.alt_text + ")";
+      item.image_path = image.path;
+      item.thumb_path = image.thumb_path;
+    }
+    return item;
+  });
+}
+
 // The logged-in user's cart items with current price, stock and availability.
 // Returns { items, error }.
 export async function getCart() {
@@ -24,7 +58,7 @@ export async function getCart() {
     console.error("Could not load cart:", error.message);
     return { items: [], error: "Couldn’t load your cart. Try again in a few minutes." };
   }
-  return { items: data, error: null };
+  return { items: await addOptionDetails(data), error: null };
 }
 
 // Number of different artworks in the cart (for the nav bar). Returns 0 if it cannot be loaded.
@@ -40,29 +74,41 @@ export async function getCartCount() {
   return count || 0;
 }
 
-// Add an artwork to the cart (adds to the quantity if it is already there).
+// Add an artwork to the cart (adds to the quantity if the same option is already there).
 // stock (optional) is used to give a friendly message before asking the database.
-// Returns { error }.
-export async function addToCart({ artworkId, quantity, stock }) {
+// imageId is the chosen option, for artworks that have options.
+// Returns { error, needsOption }.
+export async function addToCart({ artworkId, quantity, stock, imageId = null }) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "You are not logged in." };
 
-  // Is it already in the cart? (RLS means this only looks at the user's own cart)
-  const { data: existing, error: findError } = await supabase
-    .from("cart_items")
-    .select("id, quantity")
+  const gallery = await supabase
+    .from("public_artwork_images")
+    .select("id")
     .eq("artwork_id", artworkId)
-    .maybeSingle();
+    .order("position", { ascending: true });
+  if (gallery.error) return { error: "Couldn’t add to your cart. Try again." };
+  if (!imageId && getOptionImages(gallery.data || []).length > 0) {
+    return { error: "Choose an option first.", needsOption: true };
+  }
+
+  // Is it already in the cart? (RLS means this only looks at the user's own cart)
+  const { data: rows, error: findError } = await supabase
+    .from("cart_items")
+    .select(imageId ? "id, quantity, image_id" : "id, quantity")
+    .eq("artwork_id", artworkId);
 
   if (findError) {
     console.error("Could not check cart:", findError.message);
     return { error: "Couldn’t add to your cart. Try again." };
   }
 
-  const inCart = existing ? existing.quantity : 0;
-  const newQuantity = inCart + quantity;
+  const lines = rows || [];
+  const existing = imageId ? lines.find((line) => line.image_id === imageId) : lines[0];
+  const inCart = lines.reduce((sum, line) => sum + line.quantity, 0); // all options share the stock
+  const newQuantity = (existing ? existing.quantity : 0) + quantity;
 
-  if (stock !== undefined && newQuantity > stock) {
+  if (stock !== undefined && inCart + quantity > stock) {
     return {
       error: inCart > 0
         ? "You already have " + inCart + " in your cart. Only " + stock + " available."
@@ -79,7 +125,7 @@ export async function addToCart({ artworkId, quantity, stock }) {
   } else {
     result = await supabase
       .from("cart_items")
-      .insert({ user_id: user.id, artwork_id: artworkId, quantity: newQuantity })
+      .insert({ user_id: user.id, artwork_id: artworkId, quantity: newQuantity, ...(imageId && { image_id: imageId }) })
       .select("id");
   }
 

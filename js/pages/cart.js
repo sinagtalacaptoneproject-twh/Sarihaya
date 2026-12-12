@@ -30,7 +30,7 @@ let loadToken = 0; // ignores an older load that finishes after a newer one
 function getItemProblem(item) {
   if (!item.is_available) return "No longer available. Remove it.";
   if (item.stock <= 0) return "Out of stock. Remove it or check back later.";
-  if (item.quantity > item.stock) return "Only " + item.stock + " available. Lower the quantity.";
+  if (item.quantity + (item.other_quantity || 0) > item.stock) return "Only " + item.stock + " available. Lower the quantity.";
   return "";
 }
 
@@ -43,7 +43,7 @@ function el(tag, className, text) {
 
 // "- 2 +" quantity control. Each click saves the new quantity.
 function createStepper(item, errorLine) {
-  const max = Math.min(item.stock, MAX_QUANTITY);
+  const max = Math.min(item.stock - (item.other_quantity || 0), MAX_QUANTITY);
   const wrap = el("div", "stepper");
   wrap.setAttribute("role", "group");
   wrap.setAttribute("aria-label", "Quantity of " + item.title);

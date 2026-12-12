@@ -303,10 +303,9 @@
   .gallery-track { display: flex; grid-template-rows: none; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
   .gallery-track::-webkit-scrollbar { display: none; }
   .gallery-slide { flex: 0 0 100%; opacity: 1; visibility: visible; scroll-snap-align: center; scroll-snap-stop: always; transition: none; }
-  .gallery-nav { display: none; }
-  .gallery-thumbs { display: none !important; }
+  .gallery-nav { opacity: 1; transform: translateY(-50%); }
+  .gallery-thumbs { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.4rem; }
   .gallery-slide { height: 100%; }
-  .gallery-dots:not([hidden]) { display: flex; }
   .pd-title { font-size: 1.9rem; }
   .pd-price strong { font-size: 2.3rem; }
   .specs-card { padding-inline: 1rem; }
@@ -317,6 +316,13 @@
   .pd-btn { flex: 1 1 40%; }
   .pd-save { width: 50px; }
 }
+
+/* Touch screens have no hover, so the arrows stay visible */
+@media (hover: none) {
+  .gallery-nav { opacity: 1; transform: translateY(-50%); }
+}
+
+.gallery-track.is-zoomable { cursor: zoom-in; }
 
 @media (max-width: 420px) {
   .related-grid { gap: 0.8rem; }
