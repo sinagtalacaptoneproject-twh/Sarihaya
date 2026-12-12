@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>System Branding | Sarihaya</title>
+    <link rel="stylesheet" href="../../css/variable.css" />
+    <link rel="stylesheet" href="../../css/base.css" />
+    <link rel="stylesheet" href="../../css/components/forms.css" />
+    <link rel="stylesheet" href="../../css/components/navbar.css" />
+    <link rel="stylesheet" href="../../css/pages/admin.css" />
+    <style>
+        /* Small page-only additions; everything else comes from admin.css */
+        .branding-form .field-hint { margin: 0 0 var(--space-1); color: var(--color-text-muted); }
+        .asset-field legend { font-weight: 700; padding: 0; margin-bottom: 0.25rem; }
+        .asset-field + .asset-field { margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--color-line); }
+        .asset-row { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: flex-start; }
+        .asset-preview { flex: 0 0 12rem; min-height: 6rem; display: flex; align-items: center; justify-content: center; padding: var(--space-1); border: 1px dashed var(--color-line); border-radius: var(--radius); background: var(--color-bg-soft); }
+        .asset-preview--dark { background: #1e293b; border-color: #1e293b; }
+        .asset-preview img { max-width: 100%; max-height: 5rem; object-fit: contain; }
+        .asset-preview-empty { color: var(--color-text-muted); font-size: 0.875rem; }
+        .asset-preview--dark .asset-preview-empty { color: #cbd5e1; }
+        .asset-controls { flex: 1 1 16rem; min-width: 0; }
+        .asset-controls label { display: block; font-weight: 600; margin: var(--space-1) 0 0.25rem; }
+        .asset-controls label:first-child { margin-top: 0; }
+        .asset-controls input[type="text"] { width: 100%; }
+        .asset-status { margin: 0.4rem 0 0; color: var(--color-text-muted); font-size: 0.875rem; }
+        .asset-controls .btn { margin-top: var(--space-1); }
+        .char-count { margin: 0.25rem 0 0; color: var(--color-text-muted); font-size: 0.8125rem; }
+        .branding-form textarea { width: 100%; min-height: 6rem; }
+        #about-content { min-height: 14rem; }
+        .branding-form input[type="text"] { width: 100%; }
+        .save-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+    </style>
+</head>
+
+<body class="admin-body">
+    <a class="skip-link" href="#main">Skip to main content</a>
+
+    <header id="site-header" class="site-header"></header>
+
+    <!-- Hidden until the login/role check passes -->
+    <main id="main" class="container admin-main" hidden>
+        <div class="page-head">
+            <a id="back-link" class="breadcrumb" href="../admin/dashboard.html">Admin Dashboard</a>
+            <p class="eyebrow">Super Admin</p>
+            <h1 id="page-title" tabindex="-1">System Branding</h1>
+            <p class="page-lead">Change the logos, favicon and site-wide wording. Anything left empty falls back to the
+                built-in default, so the site never shows a blank spot. Every save is recorded in the audit log.</p>
+        </div>
+
+        <p id="page-error" class="form-message form-message--error" role="alert"></p>
+        <p id="page-success" class="form-message form-message--success" role="status"></p>
+        <p id="load-status" class="list-status" role="status">Loading settings...</p>
+
+        <form id="branding-form" class="branding-form" novalidate hidden>
+            <section aria-labelledby="images-heading" class="panel">
+                <div class="panel-head">
+                    <h2 id="images-heading">Logos and favicon</h2>
+                </div>
+                <div class="panel-body">
+                    <p>Every image needs alt text so people using screen readers know what it shows (for example “Sarihaya
+                        home”). Files are uploaded when you press Save.</p>
+
+                    <fieldset class="field asset-field" data-asset="header">
+                        <legend>Primary header logo</legend>
+                        <p id="header-hint" class="field-hint">Shown in the top bar of every page. JPEG, PNG or WebP, under 5 MB.</p>
+                        <div class="asset-row">
+                            <div class="asset-preview">
+                                <img id="header-preview" alt="" hidden />
+                                <span id="header-preview-empty" class="asset-preview-empty">No preview</span>
+                            </div>
+                            <div class="asset-controls">
+                                <label for="header-file">Choose file</label>
+                                <input type="file" id="header-file" accept=".jpg,.jpeg,.png,.webp" aria-describedby="header-hint header-status header-file-error" />
+                                <p id="header-file-error" class="field-error" role="alert"></p>
+                                <p id="header-status" class="asset-status" role="status">Default: the Sarihaya logo.</p>
+                                <label for="header-alt">Alt text (read by screen readers)</label>
+                                <input type="text" id="header-alt" maxlength="150" autocomplete="off" aria-describedby="header-alt-error" />
+                                <p id="header-alt-error" class="field-error" role="alert"></p>
+                                <button type="button" id="header-remove" class="btn btn-secondary" hidden>Remove custom image</button>
+                            </div>
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="field asset-field" data-asset="footer-light">
+                        <legend>Light footer logo</legend>
+                        <p id="footer-light-hint" class="field-hint">Shown in the footer (the footer background is dark, so use a light-coloured logo). JPEG, PNG or WebP, under 5 MB.</p>
+                        <div class="asset-row">
+                            <div class="asset-preview asset-preview--dark">
+                                <img id="footer-light-preview" alt="" hidden />
+                                <span id="footer-light-preview-empty" class="asset-preview-empty">No preview</span>
+                            </div>
+                            <div class="asset-controls">
+                                <label for="footer-light-file">Choose file</label>
+                                <input type="file" id="footer-light-file" accept=".jpg,.jpeg,.png,.webp" aria-describedby="footer-light-hint footer-light-status footer-light-file-error" />
+                                <p id="footer-light-file-error" class="field-error" role="alert"></p>
+                                <p id="footer-light-status" class="asset-status" role="status">Default: the light Sarihaya logo.</p>
+                                <label for="footer-light-alt">Alt text (read by screen readers)</label>
+                                <input type="text" id="footer-light-alt" maxlength="150" autocomplete="off" aria-describedby="footer-light-alt-error" />
+                                <p id="footer-light-alt-error" class="field-error" role="alert"></p>
+                                <button type="button" id="footer-light-remove" class="btn btn-secondary" hidden>Remove custom image</button>
+                            </div>
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="field asset-field" data-asset="footer-dark">
+                        <legend>Dark footer logo</legend>
+                        <p id="footer-dark-hint" class="field-hint">Used instead of the light logo only if the footer background is light. Optional. JPEG, PNG or WebP, under 5 MB.</p>
+                        <div class="asset-row">
+                            <div class="asset-preview">
+                                <img id="footer-dark-preview" alt="" hidden />
+                                <span id="footer-dark-preview-empty" class="asset-preview-empty">No preview</span>
+                            </div>
+                            <div class="asset-controls">
+                                <label for="footer-dark-file">Choose file</label>
+                                <input type="file" id="footer-dark-file" accept=".jpg,.jpeg,.png,.webp" aria-describedby="footer-dark-hint footer-dark-status footer-dark-file-error" />
+                                <p id="footer-dark-file-error" class="field-error" role="alert"></p>
+                                <p id="footer-dark-status" class="asset-status" role="status">Default: the light footer logo is used.</p>
+                                <label for="footer-dark-alt">Alt text (read by screen readers)</label>
+                                <input type="text" id="footer-dark-alt" maxlength="150" autocomplete="off" aria-describedby="footer-dark-alt-error" />
+                                <p id="footer-dark-alt-error" class="field-error" role="alert"></p>
+                                <button type="button" id="footer-dark-remove" class="btn btn-secondary" hidden>Remove custom image</button>
+                            </div>
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="field asset-field" data-asset="favicon">
+                        <legend>Browser favicon</legend>
+                        <p id="favicon-hint" class="field-hint">The small icon in the browser tab. Square, at least 32 × 32 pixels. JPEG, PNG or WebP, or ICO, under 5 MB.</p>
+                        <div class="asset-row">
+                            <div class="asset-preview">
+                                <img id="favicon-preview" alt="" hidden />
+                                <span id="favicon-preview-empty" class="asset-preview-empty">No preview</span>
+                            </div>
+                            <div class="asset-controls">
+                                <label for="favicon-file">Choose file</label>
+                                <input type="file" id="favicon-file" accept=".jpg,.jpeg,.png,.webp,.ico" aria-describedby="favicon-hint favicon-status favicon-file-error" />
+                                <p id="favicon-file-error" class="field-error" role="alert"></p>
+                                <p id="favicon-status" class="asset-status" role="status">Default: the browser’s standard icon.</p>
+                                <label for="favicon-alt">Alt text (read by screen readers)</label>
+                                <input type="text" id="favicon-alt" maxlength="150" autocomplete="off" aria-describedby="favicon-alt-error" />
+                                <p id="favicon-alt-error" class="field-error" role="alert"></p>
+                                <button type="button" id="favicon-remove" class="btn btn-secondary" hidden>Remove custom image</button>
+                            </div>
+                        </div>
+                    </fieldset>
+                </div>
+            </section>
+
+            <section aria-labelledby="copy-heading" class="panel">
+                <div class="panel-head">
+                    <h2 id="copy-heading">Site wording</h2>
+                </div>
+                <div class="panel-body">
+                    <div class="field">
+                        <label for="site-title">System title</label>
+                        <input type="text" id="site-title" maxlength="100" autocomplete="off" required
+                            aria-describedby="site-title-error site-title-count" />
+                        <p id="site-title-count" class="char-count"></p>
+                        <p id="site-title-error" class="field-error" role="alert"></p>
+                    </div>
+                    <div class="field">
+                        <label for="announcement">Announcement bar text</label>
+                        <input type="text" id="announcement" maxlength="300" autocomplete="off"
+                            aria-describedby="announcement-hint announcement-error announcement-count" />
+                        <p id="announcement-hint" class="field-hint">Shown above the header for customers and visitors. Leave blank to use the default message.</p>
+                        <p id="announcement-count" class="char-count"></p>
+                        <p id="announcement-error" class="field-error" role="alert"></p>
+                    </div>
+                    <div class="field">
+                        <label for="footer-text">Global footer copy</label>
+                        <textarea id="footer-text" maxlength="500" aria-describedby="footer-text-hint footer-text-error footer-text-count"></textarea>
+                        <p id="footer-text-hint" class="field-hint">The first part of the footer’s bottom line, for example the copyright notice. Leave blank to use the default.</p>
+                        <p id="footer-text-count" class="char-count"></p>
+                        <p id="footer-text-error" class="field-error" role="alert"></p>
+                    </div>
+                    <div class="field">
+                        <label for="partner-copy">Partner attribution copy (Tahanang Walang Hagdanan, Inc.)</label>
+                        <textarea id="partner-copy" maxlength="500" aria-describedby="partner-copy-hint partner-copy-error partner-copy-count"></textarea>
+                        <p id="partner-copy-hint" class="field-hint">Shown after the footer copy. Leave blank to use “Made for Tahanang Walang Hagdanan, Inc.”</p>
+                        <p id="partner-copy-count" class="char-count"></p>
+                        <p id="partner-copy-error" class="field-error" role="alert"></p>
+                    </div>
+                    <div class="field">
+                        <label for="about-content">About page narrative</label>
+                        <textarea id="about-content" maxlength="10000" aria-describedby="about-content-hint about-content-error about-content-count"></textarea>
+                        <p id="about-content-hint" class="field-hint">Plain text. Leave a blank line between paragraphs. It replaces the paragraphs under “Our story”; leave blank to keep the built-in text.</p>
+                        <p id="about-content-count" class="char-count"></p>
+                        <p id="about-content-error" class="field-error" role="alert"></p>
+                    </div>
+                </div>
+            </section>
+
+            <div class="save-bar">
+                <button type="submit" id="save-button" class="btn btn-primary">Save changes</button>
+                <button type="button" id="discard-button" class="btn btn-secondary">Discard changes</button>
+            </div>
+        </form>
+    </main>
+
+    <script type="module" src="../../js/pages/systemBranding.js"></script>
+</body>
+
+</html>
