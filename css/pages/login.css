@@ -216,6 +216,22 @@
    LINKS
 ===================================== */
 
+/* Small, quiet hint under the form (e.g. how to become a seller) */
+.auth-note {
+  margin: 14px auto 4px;
+  padding: 0;
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.auth-note strong {
+  font-weight: 600;
+  color: inherit;
+}
+
 .auth-links {
   text-align: center;
   font-size: 0.8rem;

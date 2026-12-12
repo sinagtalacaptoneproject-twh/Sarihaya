@@ -26,6 +26,18 @@ export async function getMyProfile() {
   return data; // null if the profile row does not exist
 }
 
+// After a forced password change: clears the logged-in user's must_change_password flag.
+// Uses the database function from database/super_admin.sql (users cannot update that column directly).
+// Returns { error }.
+export async function clearMustChangePassword() {
+  const { error } = await supabase.rpc("clear_must_change_password");
+  if (error) {
+    console.error("Could not clear the password flag:", error.message);
+    return { error: "Your password was changed, but we couldn’t finish the update. Please try again." };
+  }
+  return { error: null };
+}
+
 // Change the logged-in user's own display name. Returns { error }.
 export async function updateMyName(fullName) {
   const { data: { user } } = await supabase.auth.getUser();

@@ -51,6 +51,10 @@
 .message--theirs { align-self: flex-start; background: #fff; border-bottom-left-radius: 4px; }
 .message--mine { align-self: flex-end; background: #ffe2a0; border-color: #f0c35c; border-bottom-right-radius: 4px; }
 .message-body { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.message-text { display: block; }
+.message-body--clamped { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; line-clamp: 6; overflow: hidden; }
+.message-readmore { align-self: flex-start; margin: 0.15rem 0 0; padding: 0.1rem 0; font: inherit; font-size: 0.8rem; font-weight: 700; color: var(--color-ink); text-decoration: underline; background: none; border: 0; cursor: pointer; }
+.message-readmore:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
 .message-meta { margin: 0.2rem 0 0; font-size: 0.75rem; color: var(--color-text-muted); }
 .message--mine .message-meta { text-align: right; }
 .message--system { align-self: center; max-width: min(92%, 540px); background: #fff; border: 2px solid var(--color-ink); border-radius: 12px; }
@@ -205,6 +209,7 @@
   .message--mine .message-body { background: #ffe2a0; border: 1px solid #f0c35c; border-bottom-right-radius: 3px; }
   .message--theirs .message-body { background: #ffffff; border: 1px solid #e3d5b5; border-bottom-left-radius: 3px; }
   .message-meta { margin: 0; font-size: 0.65rem; color: var(--color-ink); }
+  .message-readmore { font-size: 0.72rem; }
 
   .message-quote { margin: 0; }
   .message--mine .message-quote, .message--theirs .message-quote { align-self: stretch; }

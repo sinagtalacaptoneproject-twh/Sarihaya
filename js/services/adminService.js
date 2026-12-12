@@ -65,6 +65,19 @@ export function getAllUsers() {
     return fetchAll("profiles", "*");
 }
 
+// A short list of accounts matching a search (email or name). Returns { users, error }.
+export async function getUsers({ search = "", limit = 25 } = {}) {
+    const text = search.trim().replace(/[%,()]/g, "");
+    let query = supabase.from("profiles").select("*").limit(limit);
+    if (text) query = query.or("email.ilike.%" + text + "%,full_name.ilike.%" + text + "%");
+    const { data, error } = await query;
+    if (error) {
+        console.error("Could not search users:", error.message);
+        return { users: [], error: "Couldn’t search accounts. Try again in a few minutes." };
+    }
+    return { users: data || [], error: null };
+}
+
 // Just enough of every artwork / review to count them per user.
 export function getArtworkIndex() {
     return fetchAll("artworks", "artist_id, status, created_at");

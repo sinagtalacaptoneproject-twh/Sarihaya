@@ -150,6 +150,44 @@
     box-shadow: 0 12px 24px rgba(53, 32, 21, 0.14);
 }
 
+/* Whole card is clickable: the name link covers the card; the PRODUCTS / COLLECTION / STORY buttons stay above it */
+.artist-catalog-card {
+    cursor: pointer;
+}
+
+.artist-card-link {
+    color: inherit;
+    text-decoration: none;
+}
+
+.artist-card-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+}
+
+.artist-card-link:hover {
+    color: inherit;
+    text-decoration: underline;
+}
+
+/* The card shows its own focus ring when the name link is focused (the link's box would be tiny) */
+.artist-card-link:focus-visible {
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+.artist-catalog-card:has(.artist-card-link:focus-visible) {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 3px;
+}
+
+.artist-card-actions {
+    position: relative;
+    z-index: 2;
+}
+
 .artist-card-visual {
     position: relative;
     height: 100%;
@@ -183,6 +221,7 @@
     box-shadow: 0 4px 12px rgba(53, 32, 21, 0.18);
     overflow: hidden;
     flex-shrink: 0;
+    pointer-events: none; /* clicks pass through to the card link */
 }
 
 .artist-card-avatar {

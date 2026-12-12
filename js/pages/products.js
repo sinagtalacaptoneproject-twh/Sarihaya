@@ -407,7 +407,7 @@ async function init() {
     fetchPage,
     renderItem: createDiscoverCard({ onAddToCart: createQuickAdd(profile), onSavedChange: handleSavedChange }),
     emptyText: "",
-    countText: (shown, hasMore) => shown + " artwork" + (shown === 1 ? "" : "s") + (hasMore ? " so far" : ""),
+    countText: (shown, hasMore) => shown + " artwork" + (shown === 1 ? "" : "s") + (hasMore ? " available" : ""),
   });
 
   controls.search.addEventListener("input", applyFiltersSoon);

@@ -64,7 +64,12 @@ function buildArtistCard(artist) {
 
   const name = document.createElement("h2");
   name.className = "artist-card-name";
-  name.textContent = artist.full_name || "Filipino Artist";
+  // The name is the card's main link; CSS stretches it over the whole card so a click anywhere opens the profile
+  const nameLink = document.createElement("a");
+  nameLink.className = "artist-card-link";
+  nameLink.href = ROUTES.artistProfile + "?id=" + encodeURIComponent(artist.id);
+  nameLink.textContent = artist.full_name || "Filipino Artist";
+  name.appendChild(nameLink);
 
   const role = document.createElement("p");
   role.className = "artist-card-role";

@@ -7,6 +7,8 @@ const STORAGE_KEY = "sarihaya:text-size";
 
 // Available sizes: the value is the percentage applied to the page's base font size.
 export const TEXT_SIZES = [
+  { value: "xsmall", label: "Extra small", percent: "60%" },
+  { value: "small", label: "Small", percent: "80%" },
   { value: "normal", label: "Normal", percent: "100%" },
   { value: "large", label: "Large", percent: "125%" },
   { value: "xlarge", label: "Extra large", percent: "150%" },
