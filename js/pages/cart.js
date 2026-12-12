@@ -97,10 +97,11 @@ function createCartItem(item) {
     image.alt = "";
     image.loading = "lazy";
     image.className = "cart-item-image";
-    row.appendChild(image);
+    thumb.appendChild(image);
   } else {
-    row.appendChild(el("span", "cart-item-noimage"));
+    thumb.appendChild(el("span", "cart-item-noimage"));
   }
+  row.appendChild(thumb);
 
   const info = el("div", "cart-item-info");
   const title = el("h2");
@@ -186,41 +187,22 @@ async function loadCart() {
   const { items, error } = await getCart();
   if (token !== loadToken) return;
 
-  async function handleRemove(item, row, button) {
-    button.disabled = true;
-    $("cart-error").textContent = "";
-    const { error } = await ownChange(() => removeCartItem(item.id));
-    if (error) {
-      button.disabled = false;
-      $("cart-error").textContent = error;
-      return;
-    }
-
-    items = items.filter((entry) => entry.id !== item.id);
-    row.classList.add("is-leaving");
-    window.setTimeout(() => {
-      row.remove();
-      updateLayout();
-      renderSuggestions();
-    }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 280);
-
-    showToast(item.title + " was removed.", {
-      actionText: "Undo",
-      onAction: async () => {
-        const { error: undoError } = await addToCart({ artworkId: item.artwork_id, quantity: item.quantity, stock: item.stock });
-        if (undoError) showToast(undoError);
-      },
-    });
+  if (error) {
+    status.textContent = "";
+    errorMessage.textContent = error;
+    return;
   }
 
   if (items.length === 0) {
     status.textContent = "";
+    list.replaceChildren();
     summary.hidden = true;
     emptyState.hidden = false;
     loadRecommendations(items);
     return;
   }
   emptyState.hidden = true;
+  list.replaceChildren(...items.map(createCartItem));
 
   // Only items without problems count towards the total
   const buyable = items.filter((item) => !getItemProblem(item));
