@@ -5,12 +5,13 @@
 import { setupPage } from "../components/pageSetup.js";
 import { createPager } from "../components/pager.js";
 import { isSafeImageUrl } from "../components/artworkCard.js";
-import { getMyArtworks, updateArtworkStatus, deleteArtwork, getArtworkThumbUrl } from "../services/artworkService.js";
+import { getMyArtworks, updateArtworkStatus, deleteArtwork, getArtworkThumbUrl, getMyModerationNotes } from "../services/artworkService.js";
 import { formatPrice, getStockLabel } from "../utils/formatters.js";
 import { ROLES, ROUTES, LOW_STOCK_THRESHOLD, PAGE_SIZE } from "../config/constants.js";
 
 const errorMessage = document.getElementById("list-error");
 let pager = null;
+let notes = [];
 
 // Small helper to build an element.
 function el(tag, className, text) {
@@ -58,6 +59,8 @@ function createRow(artwork) {
   body.appendChild(meta);
   body.appendChild(el("span", "visually-hidden",
     isPublished ? "Published: buyers can see it." : statusLabel + ": hidden from buyers."));
+  const note = artwork.status === "hidden" && notes.find((entry) => entry.artwork_id === artwork.id);
+  if (note) body.appendChild(el("p", "my-artwork-note", "Unpublished by an admin: " + note.reason));
   item.appendChild(body);
 
   // Actions
@@ -126,6 +129,18 @@ async function handleDelete(artwork, button) {
   document.getElementById("mya-title").focus();
 }
 
+// Removed artworks no longer have a card, so their reasons are listed above the grid.
+function showRemovedNotes() {
+  const removed = notes.filter((note) => note.action === "remove");
+  if (removed.length === 0) return;
+  const box = el("section", "mya-notes");
+  box.appendChild(el("h2", "", "Removed by an admin"));
+  const list = el("ul");
+  removed.forEach((note) => list.appendChild(el("li", "", note.artwork_title + ": " + note.reason)));
+  box.appendChild(list);
+  document.getElementById("my-artworks-list").before(box);
+}
+
 async function fetchPage({ from, limit }) {
   const result = await getMyArtworks({ from, limit });
   return { items: result.artworks, hasMore: result.hasMore, error: result.error };
@@ -149,6 +164,8 @@ async function init() {
     emptyText: "You have not uploaded any artworks yet. Use \"Upload New Artwork\" to add your first one.",
     countText: (shown, hasMore) => "Showing " + shown + " artwork" + (shown === 1 ? "" : "s") + (hasMore ? ". Use \"Show more\" to see more." : "."),
   });
+  notes = await getMyModerationNotes();
+  showRemovedNotes();
   await pager.reset();
 }
 

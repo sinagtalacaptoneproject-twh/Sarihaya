@@ -1,105 +1,147 @@
 // ============================================================
-// Admin: Manage Reviews (see every review, remove the ones that break the rules).
+// Admin: Manage Reviews, grouped by user (the customer who wrote them, or the artist who received them).
+// Selecting a user shows their information and a table of those reviews.
 // ============================================================
 import { setupPage } from "../components/pageSetup.js";
-import { createPager } from "../components/pager.js";
-import { el, createAvatar, createMeta, createRecordHead, createStars, makeButton, personText, personName, setupFilters } from "../components/adminList.js";
+import { el, createStars, personName } from "../components/adminList.js";
 import { confirmDialog } from "../components/adminDialog.js";
-import { getAllReviews, removeReview } from "../services/adminService.js";
-import { formatDateTime } from "../utils/formatters.js";
-import { ROLES, ROUTES, PAGE_SIZE } from "../config/constants.js";
+import {
+    createTable, setupTableFilters, matchesUser, userCell, roleBadge, showUserPanel, showDetailHeading,
+    shortDate, iconButton, byDate,
+} from "../components/adminTable.js";
+import { getAllUsers, getReviewIndex, getReviewsByUser, removeReview } from "../services/adminService.js";
+import { ROLES, ROUTES } from "../config/constants.js";
 
-const list = document.getElementById("review-list");
-const status = document.getElementById("list-status");
+const params = new URLSearchParams(window.location.search);
+const userId = params.get("user");
+const detailBy = params.get("by") === "artist" ? "artist" : "buyer";
+const form = document.getElementById(userId ? "detail-form" : "filter-form");
 const errorMessage = document.getElementById("list-error");
-const filterForm = document.getElementById("filter-form");
-let pager = null;
+const status = document.getElementById("list-status");
+let users = [];
+let rows = [];
+let table = null;
 
-function createReviewItem(review) {
-    const item = document.createElement("li");
-    item.className = "application";
+const average = (ratings) => (ratings.length ? (ratings.reduce((sum, n) => sum + n, 0) / ratings.length).toFixed(1) : "-");
 
-    const artworkTitle = review.artwork ? review.artwork.title : "Removed artwork";
-    const reviewer = personName(review.buyer) || "Unknown reviewer";
-
-    item.appendChild(createRecordHead({
-        lead: createAvatar(reviewer),
-        title: artworkTitle,
-        subtitle: "Review by " + reviewer + " · " + formatDateTime(review.created_at),
-        badges: [createStars(review.rating)],
-    }));
-
-    const body = el("div", "record-body");
-    body.appendChild(createMeta([
-        ["Reviewer", personText(review.buyer)],
-        ["Artist", personText(review.artist)],
-    ]));
-
-    const quote = el("blockquote", "quote");
-    quote.style.marginTop = "var(--space-2)";
-    if (review.title) quote.appendChild(el("span", "quote-title", review.title));
-    quote.appendChild(el("span", "review-text", review.body || "(no written review)"));
-    body.appendChild(quote);
-
-    if (review.artist_reply) {
-        const reply = el("blockquote", "quote quote--reply");
-        reply.appendChild(el("span", "quote-label", "Artist reply"));
-        reply.appendChild(el("span", "review-text", review.artist_reply));
-        body.appendChild(reply);
-    }
-    item.appendChild(body);
-
-    const actions = el("div", "record-actions");
-    const remove = makeButton("Remove review", "btn-danger-outline", "Remove the review of " + artworkTitle + " by " + personText(review.buyer), () => handleRemove(review, artworkTitle, remove));
-    actions.appendChild(remove);
-    item.appendChild(actions);
-    return item;
-}
-
-async function fetchPage({ from, limit }) {
-    const result = await getAllReviews({ from, limit, rating: filterForm.elements.rating.value });
-    return { items: result.reviews, hasMore: result.hasMore, error: result.error };
-}
-
-async function handleRemove(review, artworkTitle, button) {
-    const ok = await confirmDialog({
-        title: "Remove this review?",
-        message: "The review of \"" + artworkTitle + "\" is deleted for good and the artwork's rating updates. This cannot be undone.",
-        confirmText: "Remove review",
-        danger: true,
+// ---------- All users who have reviews ----------
+function renderUsers() {
+    const { q, by, has } = form.elements;
+    const column = by.value + "_id";
+    const groups = new Map();
+    rows.forEach((review) => {
+        const id = review[column];
+        if (!groups.has(id)) groups.set(id, { user: users.find((u) => u.id === id) || { id }, ratings: [], latest: review.created_at });
+        groups.get(id).ratings.push(review.rating);
     });
-    if (!ok) return;
+    table.show(byDate([...groups.values()]
+        .filter((g) => matchesUser(g.user, q.value) && (!has.value || g.ratings.includes(Number(has.value)))), form));
+}
 
-    button.disabled = true;
-    const { error } = await removeReview(review.id);
-    if (error) {
-        errorMessage.textContent = error;
-        button.disabled = false;
+// ---------- One user's reviews ----------
+function reviewCell(review) {
+    const wrap = el("div", "review-cell");
+    if (review.title) wrap.appendChild(el("strong", "", review.title));
+    wrap.appendChild(el("span", "review-text", review.body || "(no written review)"));
+    if (review.artist_reply) wrap.appendChild(el("span", "review-reply", "Artist reply: " + review.artist_reply));
+    return wrap;
+}
+
+const artworkTitle = (review) => (review.artwork ? review.artwork.title : "Removed artwork");
+
+function removeCell(review) {
+    const button = iconButton("trash", "Remove the review of " + artworkTitle(review), "btn-danger-outline", async () => {
+        const ok = await confirmDialog({
+            title: "Remove this review?",
+            message: "The review of \"" + artworkTitle(review) + "\" is deleted for good and the artwork's rating updates. This cannot be undone.",
+            confirmText: "Remove review",
+            danger: true,
+        });
+        if (!ok) return;
+        button.disabled = true;
+        const { error } = await removeReview(review.id);
+        if (error) {
+            errorMessage.textContent = error;
+            button.disabled = false;
+            return;
+        }
+        errorMessage.textContent = "";
+        rows = rows.filter((row) => row.id !== review.id);
+        renderReviews();
+    });
+    return button;
+}
+
+function renderReviews() {
+    const { title, rating } = form.elements;
+    const text = title.value.trim().toLowerCase();
+    table.show(byDate(rows.filter((review) =>
+        artworkTitle(review).toLowerCase().includes(text) &&
+        (!rating.value || review.rating === Number(rating.value))
+    ), form));
+}
+
+async function initDetail() {
+    const listHref = ROUTES.adminReviews + "?by=" + detailBy;
+    showDetailHeading(detailBy === "artist" ? "Reviews received" : "Reviews written", listHref);
+    document.getElementById("filter-form").hidden = true;
+    form.hidden = false;
+
+    const [allUsers, reviews] = await Promise.all([getAllUsers(), getReviewsByUser(detailBy + "_id", userId)]);
+    const user = allUsers.rows.find((entry) => entry.id === userId);
+    errorMessage.textContent = allUsers.error || reviews.error || (user ? "" : "That user was not found.");
+    if (errorMessage.textContent) {
+        status.textContent = "";
         return;
     }
-    errorMessage.textContent = "";
-    await pager.refresh();
+    rows = reviews.rows;
+    showUserPanel(user, [["Reviews", String(rows.length)], ["Average rating", average(rows.map((r) => r.rating))]]);
+
+    const other = detailBy === "artist" ? "buyer" : "artist";
+    table = createTable({
+        noun: "review",
+        emptyText: "No reviews match your filters.",
+        columns: [
+            { label: "Artwork", cell: artworkTitle },
+            { label: "Rating", cell: (r) => createStars(r.rating) },
+            { label: "Review", cell: reviewCell },
+            { label: other === "buyer" ? "Written by" : "Artist", cell: (r) => personName(r[other]) },
+            { label: "Date", cell: (r) => shortDate(r.created_at) },
+            { label: "Actions", cell: removeCell },
+        ],
+    });
+    setupTableFilters(form, renderReviews);
+    renderReviews();
 }
 
 async function init() {
     const profile = await setupPage([ROLES.ADMIN], ROUTES.adminReviews);
     if (!profile) return;
-
     document.getElementById("back-link").href = ROUTES.adminDashboard;
+    if (userId) return initDetail();
 
-    pager = createPager({
-        listElement: list,
-        statusElement: status,
-        errorElement: errorMessage,
-        moreButton: document.getElementById("more-button"),
-        pageSize: PAGE_SIZE.list,
-        fetchPage,
-        renderItem: createReviewItem,
-        emptyText: "No reviews match this filter.",
-        countText: (shown, hasMore) => "Showing " + shown + " review" + (shown === 1 ? "" : "s") + (hasMore ? ". Use \"Show more\" to see more." : "."),
+    table = createTable({
+        noun: "user",
+        emptyText: "No reviews match your filters.",
+        columns: [
+            { label: "User", cell: (g) => userCell(g.user, ROUTES.adminReviews + "?by=" + form.elements.by.value + "&user=" + encodeURIComponent(g.user.id)) },
+            { label: "Role", cell: (g) => roleBadge(g.user) },
+            { label: "Reviews", cell: (g) => g.ratings.length },
+            { label: "Average rating", cell: (g) => average(g.ratings) },
+            { label: "Latest", cell: (g) => shortDate(g.latest) },
+        ],
     });
-    setupFilters(filterForm, () => pager.reset());
-    await pager.reset();
+    setupTableFilters(form, renderUsers);
+
+    const [allUsers, reviews] = await Promise.all([getAllUsers(), getReviewIndex()]);
+    errorMessage.textContent = allUsers.error || reviews.error || "";
+    if (errorMessage.textContent) {
+        status.textContent = "";
+        return;
+    }
+    users = allUsers.rows;
+    rows = reviews.rows;
+    renderUsers();
 }
 
 init();

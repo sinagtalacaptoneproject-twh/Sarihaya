@@ -96,8 +96,9 @@ function samePage(a, b) {
 }
 
 // Where "Profile" goes. Artists manage their own profile on the Manage Profile page;
-// customers and admins use the account page.
+// admins have their own profile page, and customers use the account page.
 function profileHref(profile) {
+  if (profile && profile.role === ROLES.ADMIN) return ROUTES.adminProfile;
   return profile && profile.role === ROLES.ARTIST ? ROUTES.artistEditProfile : ROUTES.profile;
 }
 
@@ -354,7 +355,7 @@ function sidebarGroups(profile) {
       },
       {
         title: "Account", items: [
-          { label: "Profile", href: ROUTES.profile, icon: ICONS.user },
+          { label: "Profile", href: ROUTES.adminProfile, icon: ICONS.user },
         ]
       },
     ];
@@ -460,18 +461,22 @@ function buildSidebar(profile, currentHref, logoutId = "logout-button") {
       anchor.append(icon, el("span", { class: "sb-label" }, link.label), el("span", { class: "sb-badge", hidden: "" }));
       if (link.kind) anchors[link.kind] = anchor;
       item.appendChild(anchor);
-      // Manage Profile categories are always listed under it, on every artist page
-      if (link.href === ROUTES.artistEditProfile) {
+      // Profile sections are listed under their link (artists: Manage Profile, admins: Profile)
+      const sections = link.href === ROUTES.artistEditProfile
+        ? [["profile", "Profile"], ["about", "About you"], ["shop", "Shop & commissions"], ["links", "Links"], ["stories", "Stories"]]
+        : link.href === ROUTES.adminProfile
+          ? [["info", "My information"], ["edit", "Edit details"], ["security", "Security"], ["accessibility", "Accessibility"]]
+          : null;
+      if (sections) {
         const onPage = samePage(link.href, window.location.pathname);
         const sub = el("ul", { class: "sb-sub" });
-        [["profile", "Profile"], ["about", "About you"], ["shop", "Shop & commissions"], ["links", "Links"], ["stories", "Stories"]]
-          .forEach(([name, label]) => {
-            const entry = el("li");
-            const subLink = el("a", { class: "sb-link", href: ROUTES.artistEditProfile + "#" + name }, label);
-            if (onPage && (window.location.hash || "#profile") === "#" + name) subLink.setAttribute("aria-current", "true");
-            entry.appendChild(subLink);
-            sub.appendChild(entry);
-          });
+        sections.forEach(([name, label]) => {
+          const entry = el("li");
+          const subLink = el("a", { class: "sb-link", href: link.href + "#" + name }, label);
+          if (onPage && (window.location.hash || "#" + sections[0][0]) === "#" + name) subLink.setAttribute("aria-current", "true");
+          entry.appendChild(subLink);
+          sub.appendChild(entry);
+        });
         item.appendChild(sub);
       }
       list.appendChild(item);

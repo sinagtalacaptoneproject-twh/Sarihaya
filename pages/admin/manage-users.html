@@ -22,35 +22,33 @@
         <div class="page-head">
             <a id="back-link" class="breadcrumb" href="dashboard.html">Admin Dashboard</a>
             <p class="eyebrow">Accounts</p>
-            <h1>Manage Users</h1>
-            <p class="page-lead">Suspended accounts are signed out and cannot log in until you reactivate them. Roles
-                change only when a seller application is approved, and accounts are suspended, never deleted.</p>
+            <h1 id="page-title">Manage Users</h1>
+            <p id="page-lead" class="page-lead">Select a user to see their information. Suspended accounts cannot log in until you reactivate them; accounts are never deleted.</p>
         </div>
 
+        <div id="user-panel" class="panel" hidden></div>
+
         <form id="filter-form" class="filter-bar" role="search">
-            <div class="field">
-                <label for="search">Search by name or email</label>
-                <input type="search" id="search" name="search" maxlength="100" autocomplete="off"
-                    placeholder="e.g. maria@example.com" />
-            </div>
-            <div class="field">
-                <label for="role">Role</label>
-                <select id="role" name="role">
-                    <option value="">All roles</option>
-                    <option value="buyer">Customers</option>
-                    <option value="artist">Artists</option>
-                    <option value="admin">Admins</option>
-                </select>
-            </div>
-            <div class="field"><button type="submit" class="btn btn-primary">Search</button></div>
+            <div class="field field--search"><label for="q"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg> <span class="visually-hidden">Search by name or email</span></label><input type="search" id="q" name="q" maxlength="100" autocomplete="off" placeholder="Search name or email" /></div>
+            <div class="field"><label class="visually-hidden" for="role">Role</label><select id="role" name="role"><option value="">All roles</option><option value="buyer">Customers</option><option value="artist">Artists</option><option value="admin">Admins</option></select></div>
+            <div class="field"><label class="visually-hidden" for="account">Account status</label><select id="account" name="account"><option value="">All statuses</option><option value="active">Active</option><option value="suspended">Suspended</option></select></div>
+            <div class="field"><label class="visually-hidden" for="filter-form-sort">Sort order</label><select id="filter-form-sort" name="sort"><option value="">Newest first</option><option value="old">Oldest first</option></select></div>
+            <button type="reset" class="filter-clear" disabled>Clear filters</button>
         </form>
 
-        <p id="list-status" class="list-status" role="status">Loading users...</p>
+        <p id="list-status" class="list-status" role="status">Loading...</p>
         <p id="list-error" class="form-message form-message--error" role="alert"></p>
 
-        <ul id="user-list" class="application-list"></ul>
-        <p class="more-row"><button type="button" id="more-button" class="btn btn-secondary" hidden>Show more</button>
-        </p>
+        <div class="panel">
+            <div class="table-wrap">
+                <table class="admin-table admin-table--stack">
+                    <caption class="visually-hidden">Manage Users</caption>
+                    <thead id="table-head"></thead>
+                    <tbody id="table-body"></tbody>
+                </table>
+            </div>
+        </div>
+        <p class="more-row"><button type="button" id="more-button" class="btn btn-secondary" hidden>Show more</button></p>
     </main>
 
     <script type="module" src="../../js/pages/adminUsers.js"></script>

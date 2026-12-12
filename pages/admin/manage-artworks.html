@@ -22,36 +22,39 @@
         <div class="page-head">
             <a id="back-link" class="breadcrumb" href="dashboard.html">Admin Dashboard</a>
             <p class="eyebrow">Moderation</p>
-            <h1>Manage Artworks</h1>
-            <p class="page-lead">Unpublish artworks that break the rules: they leave the shop and the artist cannot
-                publish them again until you restore them. Removing is permanent, and artworks that were ordered cannot
-                be removed.</p>
+            <h1 id="page-title">Manage Artworks</h1>
+            <p id="page-lead" class="page-lead">Artworks are grouped by artist. Select an artist to see their information and artworks.</p>
         </div>
 
+        <div id="user-panel" class="panel" hidden></div>
+
         <form id="filter-form" class="filter-bar" role="search">
-            <div class="field">
-                <label for="search">Search by title</label>
-                <input type="search" id="search" name="search" maxlength="100" autocomplete="off"
-                    placeholder="e.g. woven basket" />
-            </div>
-            <div class="field">
-                <label for="status">Status</label>
-                <select id="status" name="status">
-                    <option value="">All statuses</option>
-                    <option value="published">Published</option>
-                    <option value="draft">Draft</option>
-                    <option value="hidden">Hidden by admin</option>
-                </select>
-            </div>
-            <div class="field"><button type="submit" class="btn btn-primary">Search</button></div>
+            <div class="field field--search"><label for="q"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg> <span class="visually-hidden">Search artist</span></label><input type="search" id="q" name="q" maxlength="100" autocomplete="off" placeholder="Search name or email" /></div>
+            <div class="field"><label class="visually-hidden" for="has">Artwork status</label><select id="has" name="has"><option value="">Any artwork status</option><option value="published">Has published</option><option value="draft">Has drafts</option><option value="hidden">Has hidden</option></select></div>
+            <div class="field"><label class="visually-hidden" for="filter-form-sort">Sort order</label><select id="filter-form-sort" name="sort"><option value="">Newest first</option><option value="old">Oldest first</option></select></div>
+            <button type="reset" class="filter-clear" disabled>Clear filters</button>
+        </form>
+        <form id="detail-form" class="filter-bar" role="search" hidden>
+            <div class="field field--search"><label for="title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg> <span class="visually-hidden">Search by title</span></label><input type="search" id="title" name="title" maxlength="100" autocomplete="off" placeholder="Search by title" /></div>
+            <div class="field"><label class="visually-hidden" for="status">Status</label><select id="status" name="status"><option value="">All statuses</option><option value="published">Published</option><option value="draft">Draft</option><option value="hidden">Hidden</option></select></div>
+            <div class="field"><label class="visually-hidden" for="category">Category</label><select id="category" name="category"><option value="">All categories</option></select></div>
+            <div class="field"><label class="visually-hidden" for="detail-form-sort">Sort order</label><select id="detail-form-sort" name="sort"><option value="">Newest first</option><option value="old">Oldest first</option></select></div>
+            <button type="reset" class="filter-clear" disabled>Clear filters</button>
         </form>
 
-        <p id="list-status" class="list-status" role="status">Loading artworks...</p>
+        <p id="list-status" class="list-status" role="status">Loading...</p>
         <p id="list-error" class="form-message form-message--error" role="alert"></p>
 
-        <ul id="artwork-list" class="application-list"></ul>
-        <p class="more-row"><button type="button" id="more-button" class="btn btn-secondary" hidden>Show more</button>
-        </p>
+        <div class="panel">
+            <div class="table-wrap">
+                <table class="admin-table admin-table--stack">
+                    <caption class="visually-hidden">Manage Artworks</caption>
+                    <thead id="table-head"></thead>
+                    <tbody id="table-body"></tbody>
+                </table>
+            </div>
+        </div>
+        <p class="more-row"><button type="button" id="more-button" class="btn btn-secondary" hidden>Show more</button></p>
     </main>
 
     <script type="module" src="../../js/pages/adminArtworks.js"></script>

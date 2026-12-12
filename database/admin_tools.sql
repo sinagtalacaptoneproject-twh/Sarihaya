@@ -43,21 +43,68 @@ revoke execute on function public.admin_set_user_suspended(uuid, boolean) from p
 grant  execute on function public.admin_set_user_suspended(uuid, boolean) to authenticated;
 
 -- 2. Hiding (unpublishing) artworks ---------------------------------------------
+-- Every unpublish or removal is recorded with its reason. The record stays after the artwork is gone,
+-- so artwork_id is deliberately not a foreign key. Rows are written only by the two functions below.
+create table if not exists public.artwork_moderation (
+  id            uuid primary key default gen_random_uuid(),
+  artwork_id    uuid not null,
+  artist_id     uuid not null references public.profiles (id) on delete cascade,
+  artwork_title text not null,
+  action        text not null check (action in ('unpublish', 'remove')),
+  reason        text not null check (char_length(btrim(reason)) between 5 and 500),
+  admin_id      uuid,
+  created_at    timestamptz not null default now()
+);
+alter table public.artwork_moderation enable row level security;
+revoke all on public.artwork_moderation from anon, authenticated;
+grant select on public.artwork_moderation to authenticated;
+
+drop policy if exists "Artists read their own moderation notes" on public.artwork_moderation;
+create policy "Artists read their own moderation notes"
+  on public.artwork_moderation for select to authenticated
+  using (artist_id = auth.uid() or public.is_admin());
+
 -- An admin hides an artwork with status 'hidden'. Artists only ever use 'draft' and 'published',
--- so 'hidden' is free to mean "hidden by an administrator".
-create or replace function public.admin_hide_artwork(artwork_id uuid)
+-- so 'hidden' is free to mean "hidden by an administrator". A reason is required.
+drop function if exists public.admin_hide_artwork(uuid);
+create or replace function public.admin_hide_artwork(artwork_id uuid, reason_text text)
 returns void
 language plpgsql
 security definer set search_path = ''
 as $$
+declare
+  target public.artworks;
 begin
   if not public.is_admin() then
     raise exception 'Not allowed';
   end if;
-  update public.artworks set status = 'hidden' where id = artwork_id;
+  update public.artworks set status = 'hidden' where id = admin_hide_artwork.artwork_id returning * into target;
   if not found then
     raise exception 'SINAG: Artwork not found';
   end if;
+  insert into public.artwork_moderation (artwork_id, artist_id, artwork_title, action, reason, admin_id)
+  values (target.id, target.artist_id, target.title, 'unpublish', btrim(reason_text), auth.uid());
+end;
+$$;
+
+-- Remove an artwork for good, keeping the reason. Both happen together or not at all.
+create or replace function public.admin_remove_artwork(artwork_id uuid, reason_text text)
+returns void
+language plpgsql
+security definer set search_path = ''
+as $$
+declare
+  target public.artworks;
+begin
+  if not public.is_admin() then
+    raise exception 'Not allowed';
+  end if;
+  delete from public.artworks where id = admin_remove_artwork.artwork_id returning * into target;
+  if not found then
+    raise exception 'SINAG: Artwork not found';
+  end if;
+  insert into public.artwork_moderation (artwork_id, artist_id, artwork_title, action, reason, admin_id)
+  values (target.id, target.artist_id, target.title, 'remove', btrim(reason_text), auth.uid());
 end;
 $$;
 
@@ -78,9 +125,11 @@ begin
 end;
 $$;
 
-revoke execute on function public.admin_hide_artwork(uuid) from public, anon;
+revoke execute on function public.admin_hide_artwork(uuid, text) from public, anon;
+revoke execute on function public.admin_remove_artwork(uuid, text) from public, anon;
 revoke execute on function public.admin_restore_artwork(uuid) from public, anon;
-grant  execute on function public.admin_hide_artwork(uuid) to authenticated;
+grant  execute on function public.admin_hide_artwork(uuid, text) to authenticated;
+grant  execute on function public.admin_remove_artwork(uuid, text) to authenticated;
 grant  execute on function public.admin_restore_artwork(uuid) to authenticated;
 
 -- An artist cannot publish an artwork that an admin hid.

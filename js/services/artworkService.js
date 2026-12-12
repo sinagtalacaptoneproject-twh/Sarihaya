@@ -197,6 +197,25 @@ export async function getMyArtworks({ from = 0, limit = 12 } = {}) {
   return { artworks: data.slice(0, limit), hasMore: data.length > limit, error: null };
 }
 
+// Notes an administrator left when unpublishing or removing this artist's artworks, newest first.
+// Returns an empty list if there are none (or database/admin_tools.sql has not been run again).
+export async function getMyModerationNotes() {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return [];
+
+  const { data, error } = await supabase
+    .from("artwork_moderation")
+    .select("artwork_id, artwork_title, action, reason, created_at")
+    .eq("artist_id", user.id)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("Could not load admin notes:", error.message);
+    return [];
+  }
+  return data;
+}
+
 // Totals for the artist dashboard, counted by the database (no need to download every artwork).
 // Returns { total, published, error }.
 export async function getMyArtworkTotals() {

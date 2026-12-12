@@ -1,92 +1,47 @@
 // ============================================================
-// Admin: Manage Users (search, filter by role, view details, suspend or reactivate).
+// Admin: Manage Users. A table of every account; selecting a user shows their information.
 // Roles are never changed here: a customer becomes an artist only when a seller application is approved.
 // ============================================================
 import { setupPage } from "../components/pageSetup.js";
-import { createPager } from "../components/pager.js";
-import { el, addLine, createAvatar, createBadge, createMeta, createRecordHead, makeButton, setupFilters } from "../components/adminList.js";
+import { makeButton } from "../components/adminList.js";
 import { confirmDialog } from "../components/adminDialog.js";
-import { getUsers, getArtworkCountForArtist, setUserSuspended } from "../services/adminService.js";
-import { formatDateTime } from "../utils/formatters.js";
-import { ROLES, ROLE_LABELS, ROUTES, PAGE_SIZE } from "../config/constants.js";
+import {
+    createTable, setupTableFilters, matchesUser, userCell, roleBadge, statusBadge,
+    showUserPanel, showDetailHeading, displayName, shortDate, byDate,
+} from "../components/adminTable.js";
+import { getAllUsers, getArtworkIndex, getReviewIndex, setUserSuspended } from "../services/adminService.js";
+import { ROLES, ROUTES } from "../config/constants.js";
 
-const list = document.getElementById("user-list");
-const status = document.getElementById("list-status");
+const userId = new URLSearchParams(window.location.search).get("user");
+const form = document.getElementById("filter-form");
 const errorMessage = document.getElementById("list-error");
-const filterForm = document.getElementById("filter-form");
-let pager = null;
+const status = document.getElementById("list-status");
+let users = [];
+let table = null;
 let myId = null;
 
-const ROLE_TONES = { [ROLES.ADMIN]: "dark", [ROLES.ARTIST]: "warn" };
+const detailHref = (user) => ROUTES.adminUsers + "?user=" + encodeURIComponent(user.id);
 
-function createUserItem(user) {
-    const item = document.createElement("li");
-    item.className = "application" + (user.suspended ? " application--hidden" : "");
-
-    const name = (user.full_name || "").trim() || user.email || "Unnamed user";
-    const badges = [createBadge(ROLE_LABELS[user.role] || user.role, ROLE_TONES[user.role] || "")];
-    if (user.suspended) badges.push(createBadge("Suspended", "bad"));
-
-    item.appendChild(createRecordHead({
-        lead: createAvatar(name, { large: true, tone: user.suspended ? "red" : "" }),
-        title: name,
-        subtitle: user.email,
-        badges,
-    }));
-
-    const body = el("div", "record-body");
-    body.appendChild(createMeta([
-        ["Joined", formatDateTime(user.created_at)],
-        ["Account status", user.suspended ? "Suspended" + (user.suspended_at ? " since " + formatDateTime(user.suspended_at) : "") : "Active"],
-    ]));
-
-    // More details open on request; an artist's artwork count loads the first time they are opened
-    const details = document.createElement("details");
-    details.className = "admin-details";
-    const summary = document.createElement("summary");
-    summary.textContent = "More details";
-    summary.setAttribute("aria-label", "More details of " + name);
-    details.appendChild(summary);
-    addLine(details, "User ID", user.id);
-    if (user.role === ROLES.ARTIST) {
-        const artworks = addLine(details, "Artworks", "Loading...");
-        details.addEventListener("toggle", async () => {
-            if (!details.open || details.dataset.loaded) return;
-            details.dataset.loaded = "yes";
-            const count = await getArtworkCountForArtist(user.id);
-            artworks.textContent = "Artworks: " + (count === null ? "could not load" : count);
-        });
-    }
-    body.appendChild(details);
-    item.appendChild(body);
-
-    // Admin accounts cannot be suspended (not even your own)
-    if (user.role !== ROLES.ADMIN && user.id !== myId) {
-        const suspend = !user.suspended;
-        const actions = el("div", "record-actions");
-        const button = makeButton(
-            suspend ? "Suspend account" : "Reactivate account",
-            suspend ? "btn-danger-outline" : "btn-primary",
-            (suspend ? "Suspend " : "Reactivate ") + name,
-            () => handleSuspend(user, suspend, name, button)
-        );
-        actions.appendChild(button);
-        item.appendChild(actions);
-    }
-    return item;
+function render() {
+    const { q, role, account } = form.elements;
+    table.show(byDate(users.filter((user) =>
+        matchesUser(user, q.value) &&
+        (!role.value || user.role === role.value) &&
+        (!account.value || (account.value === "suspended") === Boolean(user.suspended))
+    ), form));
 }
 
-async function fetchPage({ from, limit }) {
-    const result = await getUsers({
-        from,
-        limit,
-        search: filterForm.elements.search.value,
-        role: filterForm.elements.role.value,
-    });
-    return { items: result.users, hasMore: result.hasMore, error: result.error };
+async function load() {
+    const result = await getAllUsers();
+    errorMessage.textContent = result.error || "";
+    if (result.error) status.textContent = "";
+    else users = result.rows;
+    return !result.error;
 }
 
-async function handleSuspend(user, suspend, name, button) {
+async function handleSuspend(user, button) {
+    const suspend = !user.suspended;
+    const name = displayName(user);
     const ok = await confirmDialog(suspend
         ? { title: "Suspend " + name + "?", message: "They will be signed out and cannot log in until you reactivate the account.", confirmText: "Suspend", danger: true }
         : { title: "Reactivate " + name + "?", message: "They will be able to log in again.", confirmText: "Reactivate" });
@@ -99,30 +54,82 @@ async function handleSuspend(user, suspend, name, button) {
         button.disabled = false;
         return;
     }
-    errorMessage.textContent = "";
-    await pager.refresh();
+    if (await load()) await showDetail();
+}
+
+// One user: their information, plus how much they have on the site (linking to those tables).
+async function showDetail() {
+    const user = users.find((entry) => entry.id === userId);
+    status.textContent = "";
+    if (!user) {
+        errorMessage.textContent = "That user was not found.";
+        return;
+    }
+    const [artworks, reviews] = await Promise.all([getArtworkIndex(), getReviewIndex()]);
+    errorMessage.textContent = artworks.error || reviews.error || "";
+
+    const link = (text, href) => {
+        const anchor = document.createElement("a");
+        anchor.href = href;
+        anchor.textContent = text;
+        return anchor;
+    };
+    const id = encodeURIComponent(user.id);
+    const count = (result, column) => result.rows.filter((row) => row[column] === user.id).length;
+
+    // Admin accounts cannot be suspended (not even your own)
+    let button = null;
+    if (user.role !== ROLES.ADMIN && user.id !== myId) {
+        button = makeButton(
+            user.suspended ? "Reactivate account" : "Suspend account",
+            user.suspended ? "btn-primary" : "btn-danger-outline",
+            "",
+            () => handleSuspend(user, button)
+        );
+    }
+    showUserPanel(user, [], button);
+
+    // Counts are added as links under the information
+    const links = document.createElement("p");
+    links.className = "user-links";
+    if (user.role === ROLES.ARTIST) {
+        links.append(
+            link("Artworks (" + count(artworks, "artist_id") + ")", ROUTES.adminArtworks + "?user=" + id),
+            link("Reviews received (" + count(reviews, "artist_id") + ")", ROUTES.adminReviews + "?by=artist&user=" + id)
+        );
+    }
+    if (user.role !== ROLES.ADMIN) {
+        links.append(link("Reviews written (" + count(reviews, "buyer_id") + ")", ROUTES.adminReviews + "?by=buyer&user=" + id));
+    }
+    document.querySelector("#user-panel .record-body").appendChild(links);
 }
 
 async function init() {
     const profile = await setupPage([ROLES.ADMIN], ROUTES.adminUsers);
     if (!profile) return;
     myId = profile.id;
-
     document.getElementById("back-link").href = ROUTES.adminDashboard;
 
-    pager = createPager({
-        listElement: list,
-        statusElement: status,
-        errorElement: errorMessage,
-        moreButton: document.getElementById("more-button"),
-        pageSize: PAGE_SIZE.list,
-        fetchPage,
-        renderItem: createUserItem,
-        emptyText: "No users match your search.",
-        countText: (shown, hasMore) => "Showing " + shown + " user" + (shown === 1 ? "" : "s") + (hasMore ? ". Use \"Show more\" to see more." : "."),
+    if (userId) {
+        showDetailHeading("User information", ROUTES.adminUsers);
+        form.hidden = true;
+        document.querySelector(".admin-table").closest(".panel").hidden = true;
+        if (await load()) await showDetail();
+        return;
+    }
+
+    table = createTable({
+        noun: "user",
+        emptyText: "No users match your filters.",
+        columns: [
+            { label: "User", cell: (user) => userCell(user, detailHref(user)) },
+            { label: "Role", cell: roleBadge },
+            { label: "Status", cell: statusBadge },
+            { label: "Joined", cell: (user) => shortDate(user.created_at) },
+        ],
     });
-    setupFilters(filterForm, () => pager.reset());
-    await pager.reset();
+    setupTableFilters(form, render);
+    if (await load()) render();
 }
 
 init();
