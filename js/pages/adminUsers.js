@@ -138,6 +138,24 @@ async function showDetail() {
     document.querySelector("#user-panel .record-body").appendChild(links);
 }
 
+async function handleRole(user, role, name, button) {
+    const makeAdmin = role === ROLES.ADMIN;
+    const ok = await confirmDialog(makeAdmin
+        ? { title: "Make " + name + " an admin?", message: "They will be able to review seller applications and manage users, artworks and reviews. They will no longer be able to shop.", confirmText: "Make admin" }
+        : { title: "Remove admin role from " + name + "?", message: "They will become a customer again.", confirmText: "Remove admin role", danger: true });
+    if (!ok) return;
+
+    button.disabled = true;
+    const { error } = await setUserRole(user.id, role);
+    if (error) {
+        errorMessage.textContent = error;
+        button.disabled = false;
+        return;
+    }
+    errorMessage.textContent = "";
+    await pager.refresh();
+}
+
 async function init() {
     const profile = await setupPage(ADMIN_ROLES, ROUTES.adminUsers);
     if (!profile) return;
