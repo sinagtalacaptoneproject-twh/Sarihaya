@@ -7,7 +7,10 @@
 // ============================================================
 import { getSession, logoutUser } from "./authService.js";
 import { getMyProfile } from "../services/profileService.js";
-import { ROUTES, BASE_PATH, getRoleHome } from "../config/constants.js";
+import {
+  ROUTES, BASE_PATH, ROLES, getRoleHome, isAdminRole,
+  SUPER_ADMIN_ONLY_ROUTES, SUPER_ADMIN_BLOCKED_ROUTES,
+} from "../config/constants.js";
 
 // Back/forward button: the browser may restore the page instantly from its back/forward cache.
 // That is fast, so we keep it, and only reload when the login changed while the page was away
@@ -41,6 +44,38 @@ export function getSafeNext(raw) {
   }
 }
 
+// ---------- Forced password change and role boundaries ----------
+// An admin or super admin whose account is flagged must_change_password may only use the reset page.
+export function needsPasswordChange(profile) {
+  return Boolean(profile && isAdminRole(profile.role) && profile.must_change_password === true);
+}
+
+// Compare addresses ignoring ".html", "index" and trailing slashes.
+function normalizePath(path) {
+  return path.replace(/\/index\.html$/, "/").replace(/\.html$/, "").replace(/\/+$/, "");
+}
+
+// True when pathname is the route itself or a page inside that route's folder.
+function matchesRoute(pathname, route) {
+  const page = normalizePath(pathname);
+  const target = normalizePath(route);
+  return page === target || page.startsWith(target + "/");
+}
+
+// Role boundaries for the admin area:
+//  - everything in the /pages/super-admin/ folder is for super_admin only (an admin goes to /pages/admin/dashboard.html)
+//  - a super_admin never opens customer cart/checkout pages or the seller studio
+// Returns { allowed, redirectTo }.
+export function checkRouteAccess(role, pathname = window.location.pathname) {
+  if (role !== ROLES.SUPER_ADMIN && SUPER_ADMIN_ONLY_ROUTES.some((route) => matchesRoute(pathname, route))) {
+    return { allowed: false, redirectTo: getRoleHome(role) };
+  }
+  if (role === ROLES.SUPER_ADMIN && SUPER_ADMIN_BLOCKED_ROUTES.some((route) => matchesRoute(pathname, route))) {
+    return { allowed: false, redirectTo: ROUTES.adminDashboard };
+  }
+  return { allowed: true, redirectTo: null };
+}
+
 // The logged-in user's profile, or null when the visitor is not logged in.
 // Never redirects: used by public pages that work for visitors too.
 export async function getOptionalProfile() {
@@ -68,7 +103,9 @@ export async function requireAuth() {
 // Use on role-specific pages, e.g. await requireRole(["artist"]);
 //  - not logged in            -> login page (and back afterwards)
 //  - logged in, no profile    -> signed out, back to login with a message
+//  - admin must change password -> reset password page (nothing else opens)
 //  - role not allowed         -> sent to Home
+//  - super admin pages        -> admin is sent to the Admin Dashboard; super admin cannot open buyer/seller pages
 // Returns the user's profile when access is allowed, otherwise null.
 export async function requireRole(allowedRoles) {
   const session = await requireAuth();
@@ -88,8 +125,20 @@ export async function requireRole(allowedRoles) {
     return null;
   }
 
+  // Admins flagged "must change password" can only use the reset page until they set a new password
+  if (needsPasswordChange(profile)) {
+    if (window.location.pathname !== ROUTES.resetPassword) window.location.replace(ROUTES.resetPassword);
+    return null;
+  }
+
   if (!allowedRoles.includes(profile.role)) {
     window.location.replace(getRoleHome(profile.role));
+    return null;
+  }
+
+  const access = checkRouteAccess(profile.role);
+  if (!access.allowed) {
+    window.location.replace(access.redirectTo);
     return null;
   }
   return profile;

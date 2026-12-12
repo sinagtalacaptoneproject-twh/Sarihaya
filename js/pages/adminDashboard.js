@@ -74,6 +74,18 @@ async function init() {
   document.getElementById("link-artworks").href = ROUTES.adminArtworks;
   document.getElementById("link-reviews").href = ROUTES.adminReviews;
   document.getElementById("all-users-link").href = ROUTES.adminUsers;
+  document.getElementById("link-newsletter").href = ROUTES.adminNewsletter;
+  document.getElementById("link-reports").href = ROUTES.adminReports;
+
+  // Governance shortcuts are for the super admin only
+  if (profile.role === ROLES.SUPER_ADMIN) {
+    document.getElementById("link-manage-admins").href = ROUTES.adminManageAdmins;
+    document.getElementById("link-branding").href = ROUTES.adminBranding;
+    document.getElementById("link-curation").href = ROUTES.adminHomepageCuration;
+    document.getElementById("link-settings").href = ROUTES.adminSettings;
+    document.getElementById("link-audit").href = ROUTES.adminAuditLogs;
+    document.getElementById("governance-section").hidden = false;
+  }
 
   loadPending();
   loadTotals();
