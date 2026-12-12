@@ -935,7 +935,15 @@ export function renderSiteFooter(profile = null) {
   const legal = el("div", { class: "footer-copy" });
   legal.append(
     el("span", {}, "© " + new Date().getFullYear() + " " + SITE_NAME + ". Made for Tahanang Walang Hagdanan, Inc."),
-    el("span", {}, "Privacy · Terms · Accessibility")
+    (() => {
+      const links = el("span", { class: "footer-legal" });
+      [["Privacy", ROUTES.privacy], ["Terms", ROUTES.terms], ["Cookies", ROUTES.cookies]].forEach(([label, href], i) => {
+        if (i) links.append(" · ");
+        links.appendChild(el("a", { href }, label));
+      });
+      links.append(" · Accessibility");
+      return links;
+    })()
   );
   footer.append(inner, legal);
   document.body.appendChild(footer);

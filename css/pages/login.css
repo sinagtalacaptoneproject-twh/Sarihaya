@@ -277,3 +277,40 @@
     width: 120px;
   }
 }
+/* "I agree to the Terms, Privacy and Cookie policies": a round check button.
+   The native square box is replaced by a circle that fills blue and pops when ticked. */
+.auth-card .field--agree label { display: flex; align-items: flex-start; gap: 0.7rem; font-size: 0.8rem; font-weight: 400; line-height: 1.5; margin-bottom: 0; cursor: pointer; }
+.auth-card .field--agree input[type="checkbox"] {
+  -webkit-appearance: none; appearance: none;
+  flex: none; position: relative; width: 1.35rem; height: 1.35rem; margin: 0.05rem 0 0;
+  border: 2px solid var(--color-border); border-radius: 50%; background: #fff;
+  cursor: pointer; outline: none !important; box-shadow: none !important;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+/* The tick, drawn with a border so it can grow in */
+.auth-card .field--agree input[type="checkbox"]::after {
+  content: ""; position: absolute; left: 50%; top: 46%; width: 0.3rem; height: 0.6rem;
+  border: solid #fff; border-width: 0 2.5px 2.5px 0;
+  transform: translate(-50%, -50%) rotate(45deg) scale(0); transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+/* The ripple ring that spreads out when ticked */
+.auth-card .field--agree input[type="checkbox"]::before {
+  content: ""; position: absolute; inset: -2px; border-radius: 50%;
+  border: 2px solid var(--color-primary); opacity: 0; transform: scale(1);
+}
+.auth-card .field--agree label:hover input[type="checkbox"] { border-color: var(--color-primary-dark); }
+.auth-card .field--agree label:active input[type="checkbox"] { transform: scale(0.88); }
+.auth-card .field--agree input[type="checkbox"]:checked { background: var(--color-primary-dark); border-color: var(--color-primary-dark); animation: agree-pop 0.3s ease; }
+.auth-card .field--agree input[type="checkbox"]:checked::after { transform: translate(-50%, -50%) rotate(45deg) scale(1); }
+.auth-card .field--agree input[type="checkbox"]:checked::before { animation: agree-ripple 0.5s ease-out; }
+/* A round ring for keyboard users only (no rectangle after a mouse click) */
+.auth-card .field--agree input[type="checkbox"]:focus-visible { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--color-ink) !important; }
+.auth-card .field--agree input[type="checkbox"][aria-invalid="true"] { border-color: var(--color-error); }
+.auth-card .field--agree a { color: var(--color-primary-dark); font-weight: 600; text-decoration: underline; }
+
+@keyframes agree-pop { 0% { transform: scale(0.8); } 60% { transform: scale(1.18); } 100% { transform: scale(1); } }
+@keyframes agree-ripple { 0% { opacity: 0.6; transform: scale(1); } 100% { opacity: 0; transform: scale(2.1); } }
+@media (prefers-reduced-motion: reduce) {
+  .auth-card .field--agree input[type="checkbox"], .auth-card .field--agree input[type="checkbox"]::after { transition: none; }
+  .auth-card .field--agree input[type="checkbox"]:checked, .auth-card .field--agree input[type="checkbox"]:checked::before { animation: none; }
+}

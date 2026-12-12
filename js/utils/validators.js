@@ -234,6 +234,12 @@ export function validateConsent(checked) {
   return "";
 }
 
+// The "I agree to the Terms, Privacy and Cookie policies" box on Log In and Create Account.
+export function validatePolicyAgreement(checked) {
+  if (!checked) return "Please read and agree to the Terms, Privacy Policy and Cookie Policy to continue.";
+  return "";
+}
+
 // A reason shown to the applicant when an application is rejected.
 export function validateRejectionReason(text) {
   if (!text || text.trim().length < 5) return "Write a reason of at least 5 characters.";
