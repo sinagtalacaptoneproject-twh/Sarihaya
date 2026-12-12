@@ -5,6 +5,8 @@
 import { addToCart } from "../services/cartService.js";
 import { buildLoginUrl } from "../auth/authGuard.js";
 import { showToast } from "./toast.js";
+import { chooseOption } from "./chooseOption.js";
+import { getArtworkGallery } from "../services/artworkService.js";
 import { ROLES, ROUTES } from "../config/constants.js";
 
 // profile: the logged-in profile, or null for a visitor. Returns a function: (artwork, button) => Promise.
@@ -24,7 +26,21 @@ export function createQuickAdd(profile) {
     button.classList.add("is-busy");
     button.textContent = "Adding...";
 
-    const { error } = await addToCart({ artworkId: artwork.id, quantity: 1, stock: artwork.stock });
+    const request = { artworkId: artwork.id, quantity: 1, stock: artwork.stock };
+    let { error, needsOption } = await addToCart(request);
+
+    if (needsOption) { // pick one in the small window, then add it
+      const gallery = await getArtworkGallery(artwork.id);
+      const imageId = gallery.error ? null : await chooseOption(artwork, gallery.images, "Add to cart");
+      if (!imageId) {
+        button.classList.remove("is-busy");
+        button.disabled = false;
+        button.innerHTML = original;
+        if (gallery.error) showToast(gallery.error);
+        return;
+      }
+      ({ error } = await addToCart({ ...request, imageId }));
+    }
 
     button.classList.remove("is-busy");
     if (error) {

@@ -9,9 +9,11 @@ import { applyAvatar } from "../components/avatar.js";
 import { createDiscoverCard } from "../components/discoverCard.js";
 import { createQuickAdd } from "../components/quickAdd.js";
 import { showToast } from "../components/toast.js";
+import { openViewer } from "../components/pictureWindows.js";
+import { chooseOption } from "../components/chooseOption.js";
 import { getPublishedArtworkById, getPublishedArtworks, getArtworkGallery, getArtworkImageUrl } from "../services/artworkService.js";
 import { getPublicArtistProfile } from "../services/artistProfileService.js";
-import { addToCart } from "../services/cartService.js";
+import { addToCart, getOptionImages } from "../services/cartService.js";
 import { getArtworkReviews } from "../services/reviewService.js";
 import { createPager } from "../components/pager.js";
 import { createRating, starsText } from "../components/rating.js";
@@ -125,6 +127,19 @@ function showGallery(artwork, images) {
     }
   }
   setActive(0, false);
+
+  // Click or tap the picture for a larger view (a swipe does not count as a click)
+  const view = () => openViewer(pictures, active, (index) => setActive(index, true));
+  track.classList.add("is-zoomable");
+  track.addEventListener("click", view);
+  stage.tabIndex = 0;
+  stage.setAttribute("aria-label", "Picture of this artwork. Press Enter to view it larger.");
+  stage.addEventListener("keydown", (event) => {
+    if (event.target === stage && (event.key === "Enter" || event.key === " ")) {
+      event.preventDefault();
+      view();
+    }
+  });
   if (!many) return;
 
   $("gallery-prev").addEventListener("click", () => setActive(active - 1, true));
@@ -141,11 +156,16 @@ function showGallery(artwork, images) {
       if (index !== active && index >= 0 && index < pictures.length) setActive(index, false);
     });
   }, { passive: true });
-  window.addEventListener("resize", () => { if (isPhone()) track.scrollLeft = active * track.clientWidth; });
+  // Only when the width changes: phone browsers also "resize" when the address bar slides away
+  let lastWidth = window.innerWidth;
+  window.addEventListener("resize", () => {
+    if (window.innerWidth === lastWidth) return;
+    lastWidth = window.innerWidth;
+    if (isPhone()) track.scrollLeft = active * track.clientWidth;
+  });
 
   // Arrow keys on the picture
-  stage.tabIndex = 0;
-  stage.setAttribute("aria-label", "Picture " + pictures.length + " pictures. Use the left and right arrow keys to switch.");
+  stage.setAttribute("aria-label", pictures.length + " pictures. Use the left and right arrow keys to switch, or Enter to view larger.");
   stage.addEventListener("keydown", (event) => {
     if (event.key === "ArrowRight") { event.preventDefault(); setActive(active + 1, true); }
     if (event.key === "ArrowLeft") { event.preventDefault(); setActive(active - 1, true); }
@@ -252,7 +272,7 @@ function showSpecs(artwork) {
 
 // ---------- Buying ----------
 
-function setupBuySection(artwork, profile) {
+function setupBuySection(artwork, profile, images) {
   if (profile && profile.role !== ROLES.BUYER) return; // admins and artists do not shop
   const section = $("cart-section");
   section.hidden = false;
@@ -325,11 +345,17 @@ function setupBuySection(artwork, profile) {
       return false;
     }
 
+    let imageId = null;
+    if (getOptionImages(images).length > 0) {
+      imageId = await chooseOption(artwork, images, button === buyButton ? "Buy now" : "Add to cart");
+      if (!imageId) return false; // the window was closed
+    }
+
     const original = button.textContent;
     addButton.disabled = true;
     buyButton.disabled = true;
     button.textContent = busyText;
-    const { error } = await addToCart({ artworkId: artwork.id, quantity: Number(quantity), stock: artwork.stock });
+    const { error } = await addToCart({ artworkId: artwork.id, quantity: Number(quantity), stock: artwork.stock, imageId });
     addButton.disabled = false;
     buyButton.disabled = false;
     button.textContent = original;
@@ -548,10 +574,10 @@ async function init() {
 
   showHeading(artwork);
   showSpecs(artwork);
-  setupBuySection(artwork, profile);
 
   const { images } = await getArtworkGallery(artwork.id);
   showGallery(artwork, images);
+  setupBuySection(artwork, profile, images);
 
   $("artwork-detail").hidden = false;
   $("pd-lower").hidden = false;

@@ -1,0 +1,28 @@
+/* Small windows: picture viewer and option chooser (js/components/pictureWindows.js) */
+.pwin { width: min(92vw, 30rem); max-width: none; max-height: 86vh; padding: 0; overflow: auto; color: #2a1810; background: #fff; border: 1.5px solid #2a1810; border-radius: 14px; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.3); }
+.pwin::backdrop { background: rgba(42, 24, 16, 0.5); }
+.pwin--viewer { width: min(92vw, 40rem); }
+.pwin-box { position: relative; padding: 1rem; }
+.pwin-close { position: absolute; top: 0.5rem; right: 0.6rem; z-index: 2; width: 34px; height: 34px; padding: 0; font-size: 1.4rem; line-height: 1; color: inherit; background: #fff; border: 1px solid #d9c9ba; border-radius: 50%; cursor: pointer; }
+
+.pwin-stage { position: relative; height: min(56vh, 26rem, 85vw); margin-top: 2.2rem; }
+.pwin-stage img { width: 100%; height: 100%; object-fit: contain; }
+.pwin-arrow { position: absolute; top: 50%; width: 38px; height: 38px; padding: 0; font-size: 1.5rem; line-height: 1; color: inherit; background: rgba(255, 255, 255, 0.94); border: 1.5px solid #2a1810; border-radius: 50%; cursor: pointer; transform: translateY(-50%); }
+.pwin-arrow--prev { left: 0; }
+.pwin-arrow--next { right: 0; }
+.pwin-count { margin: 0.5rem 0 0; text-align: center; font-size: 0.8rem; font-weight: 700; }
+
+.pwin-head { display: flex; align-items: flex-end; gap: 0.9rem; padding-right: 2.4rem; }
+.pwin-preview { position: relative; flex: none; width: 7rem; height: 7rem; padding: 0; overflow: hidden; background: #fff; border: 1.5px solid #d9c9ba; border-radius: 10px; cursor: zoom-in; }
+.pwin-preview img { width: 100%; height: 100%; object-fit: cover; }
+.pwin-zoom { position: absolute; right: 4px; bottom: 4px; padding: 0 0.45rem; font-size: 0.65rem; font-weight: 700; color: #fff; background: rgba(42, 24, 16, 0.8); border-radius: 999px; }
+.pwin-info { min-width: 0; }
+.pwin-title { margin: 0 0 0.3rem; font-family: var(--font-body, inherit); font-size: 1rem; overflow-wrap: anywhere; }
+.pwin-price { margin: 0; font-size: 1.3rem; font-weight: 800; }
+.pwin-options { display: flex; flex-wrap: wrap; gap: 0.5rem; max-height: 30vh; overflow-y: auto; margin: 1rem 0; padding: 4px; }
+.pwin-option { display: flex; align-items: center; gap: 0.5rem; max-width: 100%; padding: 3px 0.7rem 3px 3px; font: inherit; font-size: 0.8rem; font-weight: 600; color: inherit; background: #fff; border: 1.5px solid #d9c9ba; border-radius: 8px; cursor: pointer; }
+.pwin-option img { flex: none; width: 40px; height: 40px; object-fit: cover; border-radius: 5px; }
+.pwin-option span { max-width: 20ch; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.pwin-option[aria-pressed="true"] { border-color: #a0441c; box-shadow: 0 0 0 3px rgba(242, 182, 30, 0.6); }
+.pwin-confirm { width: 100%; min-height: 46px; font: inherit; font-weight: 800; color: #fff; background: #000; border: 0; border-radius: 8px; cursor: pointer; }
+.pwin-confirm:disabled { opacity: 0.45; cursor: not-allowed; }
