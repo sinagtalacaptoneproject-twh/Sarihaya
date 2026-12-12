@@ -1,6 +1,6 @@
 /* ============================================================
    Profile page: phone-style account hub.
-   Woven-blue hero, gold photo ring, black "My Purchases" card, menu rows
+   Sunburst hero, gold photo ring, black "My Purchases" card, menu rows
    with gold icon chips, black Log Out pill and a bottom tab bar.
    - Phones (up to 767px): app bar on top, tab bar at the bottom, no site header or footer.
    - Tablets and desktop: the normal site header, content centred; two columns from 960px.
@@ -95,48 +95,51 @@
 }
 
 /* ---------- Hero ---------- */
+/* --ray-r is how far the sunburst reaches from the middle of the photo.
+   It is capped by the screen width (48vw each side), so the full fan always fits
+   inside the hero and is never clipped. The hero keeps room above the photo for it. */
 .pf-hero {
+  --avatar: 8.4rem;
+  --ray-r: min(9.2rem, 48vw);
   position: relative;
   isolation: isolate;
-  overflow: hidden;
-  padding: 2.6rem 1rem 1.4rem;
+  padding: calc(var(--ray-r) - var(--avatar) / 2 + 0.6rem) 1rem 1.4rem;
   text-align: center;
 }
-/* Woven-blue corners (banig pattern), fading toward the centre */
-.pf-hero::before,
-.pf-hero::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  z-index: -1;
-  width: 40%;
-  height: 100%;
-  background: url("../../assets/images/profile-weave.svg") top left / 15rem auto;
-  -webkit-mask-image: radial-gradient(ellipse 100% 85% at 0 0, #000 25%, transparent 100%);
-          mask-image: radial-gradient(ellipse 100% 85% at 0 0, #000 25%, transparent 100%);
-}
-.pf-hero::before { left: 0; }
-.pf-hero::after { right: 0; transform: scaleX(-1); }
-
 .pf-avatar-wrap {
   position: relative;
-  width: 8.4rem;
-  height: 8.4rem;
-  margin: 1.4rem auto 0.9rem;
+  width: var(--avatar);
+  height: var(--avatar);
+  margin: 0 auto 0.9rem;
 }
-/* Sunburst behind the photo */
+/* Sunburst behind the photo: a full half-circle fan, centred on the photo.
+   The box is exactly 2R x R and the rays end in a soft round fade, so no edge is ever cut. */
 .pf-rays {
   position: absolute;
   left: 50%;
-  bottom: 62%;
+  bottom: 50%;
   z-index: 0;
-  width: 17rem;
-  height: 8rem;
+  width: calc(var(--ray-r) * 2);
+  height: var(--ray-r);
   transform: translateX(-50%);
-  background: repeating-conic-gradient(from -84deg at 50% 100%, #f5b400 0 5deg, transparent 5deg 14deg);
-  -webkit-mask-image: conic-gradient(from -84deg at 50% 100%, #000 0 168deg, transparent 168deg);
-          mask-image: conic-gradient(from -84deg at 50% 100%, #000 0 168deg, transparent 168deg);
-  opacity: 0.95;
+  /* 9 rays, 10deg wide, centred every 20deg from -80deg to +80deg */
+  background: repeating-conic-gradient(from -85deg at 50% 100%, #f5b400 0 10deg, transparent 10deg 20deg);
+  -webkit-mask-image: radial-gradient(circle var(--ray-r) at 50% 100%, #000 55%, transparent 100%);
+          mask-image: radial-gradient(circle var(--ray-r) at 50% 100%, #000 55%, transparent 100%);
+}
+/* Soft glow so the fan melts into the page */
+.pf-avatar-wrap::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: -1;
+  width: calc(var(--ray-r) * 2);
+  height: calc(var(--ray-r) * 2);
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(255, 194, 26, 0.34) 0, rgba(255, 194, 26, 0.12) 45%, rgba(255, 194, 26, 0) 70%);
+  border-radius: 50%;
+  pointer-events: none;
 }
 .pf-avatar {
   position: relative;
