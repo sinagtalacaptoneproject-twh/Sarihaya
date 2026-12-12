@@ -138,9 +138,17 @@
   transition: border-color 0.2s;
 }
 
+/* Focus cue is a thicker amber underline instead of a box around the field */
 .footer-newsletter:focus-within {
   border-color: #fbbf24;
   box-shadow: 0 1px 0 0 #fbbf24;
+}
+
+/* Beats the site-wide focus box (base.css uses !important) only for the text field, so clicking it does not draw a box */
+.site-footer .footer-newsletter input:focus,
+.site-footer .footer-newsletter input:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
 }
 
 .site-footer .footer-newsletter input {
@@ -226,3 +234,5 @@
     padding-inline: 0;
   }
 }
+.footer-copy a { color: inherit; text-decoration: underline; }
+.footer-copy a:hover, .footer-copy a:focus-visible { color: #fff; }

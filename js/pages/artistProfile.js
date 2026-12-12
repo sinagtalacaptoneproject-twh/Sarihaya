@@ -68,14 +68,16 @@ function showHeader(artist, profile) {
   applyAvatar($("artist-avatar"), artist.avatar_url, "Profile photo of " + name);
 
   // Message: buyers go to the chat, visitors log in first, artists and admins do not see it
-  canContact = !profile || profile.role === ROLES.BUYER;
+  // On your own page you see the same buttons visitors see; they are switched off (see ap-owner-view in the CSS)
+  const ownerView = document.body.classList.contains("ap-owner-view");
+  canContact = !profile || profile.role === ROLES.BUYER || ownerView;
   if (canContact) {
     const chatUrl = ROUTES.chat + "?artist=" + encodeURIComponent(artist.id);
     const href = profile ? chatUrl : buildLoginUrl(chatUrl);
     const label = profile ? "Message" : "Log in to message";
     for (const [linkId, rowId] of [["message-link", "message-row"], ["cta-message", "cta-message-row"]]) {
       $(linkId).href = href;
-      if (linkId === "message-link") $(linkId).textContent = label;
+      if (linkId === "message-link") $(linkId).querySelector(".ap-btn-label").textContent = label;
       $(rowId).hidden = false;
     }
   }
@@ -86,15 +88,62 @@ function showHeader(artist, profile) {
     for (const rowId of ["commission-row", "cta-commission-row"]) $(rowId).hidden = false;
   }
 
+  if (ownerView) {
+    // Display only: not clickable and skipped by the Tab key
+    for (const id of ["follow-btn", "message-link", "commission-link", "cta-message", "cta-commission"]) {
+      const node = $(id);
+      node.tabIndex = -1;
+      node.setAttribute("aria-disabled", "true");
+    }
+  }
+
   $("cta-text").textContent = "Message " + name + (artist.open_for_commission ? ", follow the studio or request something made just for you." : " or follow the studio.");
   setupFollow(artist);
 }
 
 // When an artist opens THEIR OWN public page, it shows exactly what visitors see (display only).
 // The only extra is a small bar with a link to Manage Profile, and the buyer-only actions are hidden.
+// Widths used for the Tablet and Phone previews (the page itself reacts to its own width, so it is loaded in a frame).
+const DEVICE_WIDTHS = { tablet: 820, phone: 390 };
+
+function setupDevicePreview(artist) {
+  const root = $("artist-profile");
+  const preview = $("device-preview");
+  const frame = $("device-frame");
+  const iframe = $("device-iframe");
+  const note = $("device-preview-note");
+  const buttons = Array.from(document.querySelectorAll("#device-switch .ap-device-btn"));
+
+  const choose = (device) => {
+    buttons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.device === device)));
+    const width = DEVICE_WIDTHS[device];
+    root.classList.toggle("is-previewing", Boolean(width));
+    preview.hidden = !width;
+    if (!width) { iframe.removeAttribute("src"); return; } // back to the normal page
+    frame.dataset.device = device;
+    frame.style.setProperty("--device-width", width + "px");
+    // embed=1 turns off this bar inside the frame, so it shows the page the way visitors see it
+    const url = new URL(window.location.href);
+    url.search = "";
+    url.hash = "";
+    url.searchParams.set("id", artist.id);
+    url.searchParams.set("embed", "1");
+    const tab = new URLSearchParams(window.location.search).get("tab");
+    if (tab) url.searchParams.set("tab", tab);
+    iframe.src = url.toString();
+    note.textContent = (device === "phone" ? "Phone" : "Tablet") + " view, " + width + " px wide. Scroll inside the frame to see the whole page.";
+  };
+  buttons.forEach((button) => button.addEventListener("click", () => choose(button.dataset.device)));
+}
+
 function showOwnerBar(artist, profile) {
   const isOwner = Boolean(profile && profile.role === ROLES.ARTIST && profile.id === artist.id);
   if (!isOwner) return;
+  // Your own page shows the visitor view (all buttons visible but switched off), also inside the preview frame
+  document.body.classList.add("ap-owner-view");
+  // Inside the preview frame there is no owner bar and no nested preview
+  if (new URLSearchParams(window.location.search).get("embed") === "1") return;
+  setupDevicePreview(artist);
   document.body.classList.add("ap-owner");
   $("owner-bar").hidden = false;
   $("owner-manage-link").href = ROUTES.artistEditProfile;
@@ -110,7 +159,7 @@ function setupFollow(artist) {
   const paint = () => {
     const on = read().includes(artist.id);
     button.setAttribute("aria-pressed", String(on));
-    button.textContent = on ? "Following" : "Follow";
+    button.querySelector(".ap-btn-label").textContent = on ? "Following" : "Follow";
   };
   button.addEventListener("click", () => {
     const list = read();

@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // Admin: Manage Users. A table of every account; selecting a user shows their information.
 // A customer becomes an artist only when a seller application is approved. Only a super admin
 // can make or remove admins.

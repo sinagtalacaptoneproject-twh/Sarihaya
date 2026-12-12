@@ -12,6 +12,7 @@ import {
   validateEmail,
   validatePassword,
   validatePasswordMatch,
+  validatePolicyAgreement,
 } from "../utils/validators.js";
 import { ROUTES } from "../config/constants.js";
 import { renderSiteHeader } from "../components/siteHeader.js";
@@ -23,6 +24,9 @@ const formMessage = document.getElementById("form-message");
 const formSuccess = document.getElementById("form-success");
 
 // Every text field: its input element and the element that shows its error.
+const agreeInput = document.getElementById("agree");
+const agreeError = document.getElementById("agree-error");
+
 const fields = {
   fullName: { input: document.getElementById("full-name"), error: document.getElementById("full-name-error") },
   email: { input: document.getElementById("email"), error: document.getElementById("email-error") },
@@ -34,6 +38,8 @@ const fields = {
 function clearMessages() {
   formMessage.textContent = "";
   formSuccess.textContent = "";
+  agreeError.textContent = "";
+  agreeInput.removeAttribute("aria-invalid");
   Object.values(fields).forEach(({ input, error }) => {
     error.textContent = "";
     input.removeAttribute("aria-invalid");
@@ -76,6 +82,12 @@ async function handleRegister(event) {
     showFieldError(fields[key], problems[key]);
     if (problems[key]) hasProblem = true;
   });
+  const agreeProblem = validatePolicyAgreement(agreeInput.checked);
+  if (agreeProblem) {
+    agreeError.textContent = agreeProblem;
+    agreeInput.setAttribute("aria-invalid", "true");
+    hasProblem = true;
+  }
   if (hasProblem) return;
 
   // 2. Create the account (disable the button to prevent double submits)
@@ -96,7 +108,7 @@ async function handleRegister(event) {
 
   // 3a. Email confirmation is required: tell the user to check their inbox
   if (needsConfirmation) {
-    form.reset();
+    form.reset(); // also clears the agreement box
     formSuccess.textContent =
       "Account created! We sent a confirmation link to your email. Confirm it, then log in.";
     resetButton();
@@ -116,6 +128,14 @@ async function init() {
 
   form.addEventListener("submit", handleRegister);
   document.getElementById("google-button").addEventListener("click", async () => {
+    // Google sign-up also creates an account, so the policies must be accepted first
+    clearMessages();
+    const agreeProblem = validatePolicyAgreement(agreeInput.checked);
+    if (agreeProblem) {
+      agreeError.textContent = agreeProblem;
+      agreeInput.setAttribute("aria-invalid", "true");
+      return;
+    }
     const { error } = await loginWithGoogle();
     if (error) formMessage.textContent = error;
   });

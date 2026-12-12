@@ -11,7 +11,7 @@
 // tab already remembers the user (js/auth/profileCache.js) and the check continues in the background.
 // ============================================================
 import "../utils/preferences.js"; // applies the saved text size
-import { requireRole, getOptionalProfile } from "../auth/authGuard.js";
+import { requireRole, getOptionalProfile, needsPasswordChange, checkRouteAccess } from "../auth/authGuard.js";
 import { getCachedProfile, saveCachedProfile, clearCachedProfile } from "../auth/profileCache.js";
 import { renderSiteHeader, renderSiteFooter } from "./siteHeader.js";
 import { setupLogoutButton } from "./logoutButton.js";
@@ -33,7 +33,9 @@ function showPage(profile, currentHref) {
 export async function setupPage(allowedRoles, currentHref) {
   const cached = await getCachedProfile();
 
-  if (cached && !cached.suspended && allowedRoles.includes(cached.role)) {
+  // Skip the instant-draw shortcut when the real check will redirect anyway (forced password change, role boundary)
+  if (cached && !cached.suspended && allowedRoles.includes(cached.role)
+    && !needsPasswordChange(cached) && checkRouteAccess(cached.role).allowed) {
     showPage(cached, currentHref);
     requireRole(allowedRoles).then((fresh) => {
       if (!fresh) { clearCachedProfile(); return; } // requireRole is already redirecting
@@ -55,6 +57,11 @@ export async function setupPage(allowedRoles, currentHref) {
 // Returns { redirected, activeHref }.
 function applyPublicRules(profile, currentHref, options) {
   let activeHref = currentHref;
+  // An admin who must change their password can only use the reset page
+  if (needsPasswordChange(profile)) {
+    window.location.replace(ROUTES.resetPassword);
+    return { redirected: true, activeHref };
+  }
   if (profile && profile.role === ROLES.ARTIST) {
     const own = options.ownArtistPage;
     if (own && (!own.artistId || own.artistId === profile.id)) {

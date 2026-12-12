@@ -222,6 +222,37 @@
   align-self: end;
 }
 
+/* Hero buttons: icon + label, with a lift on hover, an icon animation and a press effect */
+.ap-hero-actions .ap-btn {
+  gap: 0.5rem;
+  padding-inline: 1.15rem;
+  box-shadow: 0 2px 0 rgba(13, 12, 11, 0.35);
+}
+
+.ap-hero-actions .ap-btn-icon {
+  flex: none;
+  transition: transform 0.25s ease;
+}
+
+.ap-hero-actions .ap-btn:hover,
+.ap-hero-actions .ap-btn:focus-visible {
+  box-shadow: 0 6px 14px rgba(13, 12, 11, 0.3);
+}
+
+.ap-hero-actions .ap-btn:active {
+  transform: translateY(1px) scale(0.97);
+  box-shadow: 0 1px 0 rgba(13, 12, 11, 0.35);
+}
+
+.ap-hero-actions .ap-btn:hover .ap-icon-follow { transform: scale(1.15) rotate(-6deg); }
+.ap-hero-actions .ap-btn:hover .ap-icon-message { transform: translateY(-2px) rotate(-8deg); }
+.ap-hero-actions .ap-btn:hover .ap-icon-commission { transform: rotate(-18deg) translate(1px, -1px); }
+
+/* Follow shows a person with "+" until followed, then a person with a check */
+#follow-btn .ap-icon-following { display: none; }
+#follow-btn[aria-pressed="true"] .ap-icon-follow { display: none; }
+#follow-btn[aria-pressed="true"] .ap-icon-following { display: block; animation: ap-pop 0.35s ease; }
+
 .ap-hero :focus-visible {
   outline-color: #fff;
 }
@@ -732,8 +763,101 @@
   color: var(--ap-orange);
 }
 
-/* Buyer-only actions are not shown on your own page */
-.ap-owner #follow-btn,
-.ap-owner #commission {
-  display: none !important;
+/* ---------- Device preview (owner only) ---------- */
+.ap-devices {
+  display: inline-flex;
+  gap: 0.25rem;
+  padding: 0.2rem;
+  background: #fff;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+}
+
+.ap-ownerbar .ap-device-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 36px;
+  padding: 0.25rem 0.85rem;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ap-ink);
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.ap-ownerbar .ap-device-btn:hover {
+  background: var(--color-gold-soft);
+}
+
+.ap-ownerbar .ap-device-btn[aria-pressed="true"] {
+  color: #fff;
+  background: var(--ap-ink);
+}
+
+.ap-preview {
+  padding: 1.5rem 1rem 2.5rem;
+  background: #efe6d4;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.ap-preview-note {
+  margin: 0 0 1rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: center;
+  color: var(--ap-brown);
+}
+
+.ap-preview-frame {
+  width: min(var(--device-width, 390px), 100%);
+  margin: 0 auto;
+  padding: 0.6rem;
+  background: #181512;
+  border-radius: 26px;
+  box-shadow: 0 14px 34px rgba(53, 32, 21, 0.28);
+}
+
+.ap-preview-frame[data-device="tablet"] {
+  border-radius: 22px;
+  padding: 0.8rem;
+}
+
+.ap-preview-iframe {
+  display: block;
+  width: 100%;
+  height: min(78vh, 820px);
+  min-height: 520px;
+  background: #fff;
+  border: 0;
+  border-radius: 16px;
+}
+
+/* While a preview is open, the real page below the bar is replaced by the frame */
+#artist-profile.is-previewing > :not(#owner-bar):not(#device-preview) {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .ap-ownerbar .ap-device-btn span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .ap-ownerbar .ap-device-btn {
+    padding: 0.25rem 0.7rem;
+  }
+}
+
+/* On your own page the visitor buttons (Follow, Message, Commission) are shown but switched off */
+.ap-owner-view .ap-hero-actions .ap-btn,
+.ap-owner-view .ap-cta-actions .ap-btn {
+  pointer-events: none;
+  cursor: default;
 }

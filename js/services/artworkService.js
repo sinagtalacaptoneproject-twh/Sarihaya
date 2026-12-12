@@ -116,6 +116,20 @@ export async function getCategoryCounts(groups, { artistId, inStockOnly } = {}) 
   return { counts, total: total || 0 };
 }
 
+// Two headline numbers for the Home page banner: artists with published work, and artworks in stock.
+// Uses head-only counts (no rows downloaded). Returns { artists, artworks } or null if either count fails.
+export async function getMarketplaceStats() {
+  const [artistResult, artworkResult] = await Promise.all([
+    supabase.from("public_artist_profiles").select("id", { count: "exact", head: true }).gt("artwork_count", 0),
+    supabase.from("public_artworks").select("id", { count: "exact", head: true }).gt("stock", 0),
+  ]);
+  if (artistResult.error || artworkResult.error) {
+    console.error("Could not load marketplace totals:", (artistResult.error || artworkResult.error).message);
+    return null;
+  }
+  return { artists: artistResult.count || 0, artworks: artworkResult.count || 0 };
+}
+
 // One published artwork by id. Returns { artwork, error } (artwork is null if not found).
 export async function getPublishedArtworkById(id) {
   const { data, error } = await supabase

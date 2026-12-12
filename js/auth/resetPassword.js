@@ -5,6 +5,9 @@ import "../components/passwordToggle.js";
 import "../utils/preferences.js"; // applies the saved text size
 import "../utils/branding.js";    // puts the site name on the page
 import { getSession, updatePassword, logoutUser } from "./authService.js";
+import { getMyProfile, clearMustChangePassword } from "../services/profileService.js";
+import { needsPasswordChange } from "./authGuard.js";
+import { clearCachedProfile } from "./profileCache.js";
 import { validatePassword, validatePasswordMatch } from "../utils/validators.js";
 import { ROUTES } from "../config/constants.js";
 
@@ -18,6 +21,7 @@ const confirmError = document.getElementById("confirm-password-error");
 const formMessage = document.getElementById("form-message");
 const submitButton = document.getElementById("reset-button");
 let userFullName = "";
+let forcedChange = false; // true when an admin / super admin must set a new password (must_change_password)
 
 function clearMessages() {
   passwordError.textContent = "";
@@ -59,7 +63,21 @@ async function handleSubmit(event) {
     return;
   }
 
-  // 3. Sign out so the user logs in again with the new password
+  // 3a. Forced change (admin / super admin): clear the flag, forget the remembered profile, go to the dashboard
+  if (forcedChange) {
+    const { error: flagError } = await clearMustChangePassword();
+    if (flagError) {
+      formMessage.textContent = flagError;
+      submitButton.disabled = false;
+      submitButton.textContent = "Update Password";
+      return;
+    }
+    clearCachedProfile(); // the remembered profile still says must_change_password = true
+    window.location.replace(ROUTES.adminDashboard);
+    return;
+  }
+
+  // 3b. Normal reset-link flow: sign out so the user logs in again with the new password
   await logoutUser();
   window.location.replace(ROUTES.login + "?reason=password-reset");
 }
@@ -75,6 +93,10 @@ async function init() {
     invalidLink.hidden = false;
     return;
   }
+
+  // Is this an admin who was told to change their password? (the profile is read with their own login)
+  const profile = await getMyProfile();
+  forcedChange = needsPasswordChange(profile);
 
   userFullName = (session.user && session.user.user_metadata && session.user.user_metadata.full_name) || "";
   

@@ -85,3 +85,15 @@ cross join (values
   ('[Sample] Jeepney Dreams', 'Watercolor on paper, 30 x 40 cm.', 2200.00, 'A colorful jeepney on a busy street'),
   ('[Sample] Bamboo Whispers', 'Ink drawing on paper, A4.', 1500.00, 'Black ink drawing of a bamboo grove')
 ) as v(title, description, price, alt_text);
+
+-- 4. Taxonomy starter labels (run super_admin.sql first). Mirrors the allowed artwork categories and
+--    seller-application disability types. Re-running never overwrites edits (existing labels are skipped).
+insert into public.system_taxonomies (type, label)
+values
+  ('medium', 'Painting'), ('medium', 'Drawing'), ('medium', 'Digital Art'), ('medium', 'Woodwork'),
+  ('medium', 'Weaving'), ('medium', 'Jewelry'), ('medium', 'Pottery'), ('medium', 'Textile'),
+  ('medium', 'Sculpture'), ('medium', 'Other'),
+  ('disability', 'Visual'), ('disability', 'Hearing'), ('disability', 'Physical'), ('disability', 'Speech'),
+  ('disability', 'Intellectual'), ('disability', 'Psychosocial'), ('disability', 'Learning'),
+  ('disability', 'Chronic Illness'), ('disability', 'Multiple'), ('disability', 'Other')
+on conflict (type, lower(label)) do nothing;

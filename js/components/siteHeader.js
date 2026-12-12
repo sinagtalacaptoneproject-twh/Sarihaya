@@ -6,7 +6,7 @@
 // Fills <header id="site-header"> and adds a footer at the end of the page.
 // ============================================================
 import "../utils/fieldErrors.js";
-import { ROUTES, ROLES, SITE_NAME, ADMIN_LINKS, getArtistPublicUrl, isAdminRole } from "../config/constants.js";
+import { ROUTES, ROLES, SITE_NAME, getAdminLinks, getArtistPublicUrl, isAdminRole } from "../config/constants.js";
 import { isSafeImageUrl } from "./artworkCard.js";
 import { getMyUserProfile } from "../services/userProfileService.js";
 import { getMyArtistProfile } from "../services/artistProfileService.js";
@@ -82,6 +82,16 @@ const ICONS = {
     '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-9.2-9.4C1.7 7.9 3.6 4.5 7 4.5c2 0 3.5 1.1 5 3 1.5-1.9 3-3 5-3 3.4 0 5.3 3.4 4.2 6.6C19.5 15.9 12 20.5 12 20.5z"></path></svg>',
   logout:
     '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>',
+  shield:
+    '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.2 7.5 9.5 4.4-1.3 7.5-4.9 7.5-9.5V6L12 3Z"></path><path d="m9 12 2 2 4-4"></path></svg>',
+  image:
+    '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="8.5" cy="9.5" r="1.5"></circle><path d="m21 16-5-5L5 20"></path></svg>',
+  sliders:
+    '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="20" y2="7"></line><line x1="4" y1="17" x2="20" y2="17"></line><circle cx="9" cy="7" r="2.2"></circle><circle cx="15" cy="17" r="2.2"></circle></svg>',
+  chart:
+    '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="20" x2="5" y2="11"></line><line x1="12" y1="20" x2="12" y2="5"></line><line x1="19" y1="20" x2="19" y2="14"></line></svg>',
+  list:
+    '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="9" y1="6" x2="20" y2="6"></line><line x1="9" y1="12" x2="20" y2="12"></line><line x1="9" y1="18" x2="20" y2="18"></line><circle cx="4.5" cy="6" r="1"></circle><circle cx="4.5" cy="12" r="1"></circle><circle cx="4.5" cy="18" r="1"></circle></svg>',
   close:
     '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>',
 };
@@ -339,7 +349,7 @@ function sidebarGroups(profile) {
     ];
   }
   if (isAdminRole(profile.role)) {
-    return [
+    const groups = [
       {
         title: "Overview", items: [
           { label: "Dashboard", href: ROUTES.adminDashboard, icon: ICONS.grid },
@@ -351,14 +361,30 @@ function sidebarGroups(profile) {
           { label: "Users", href: ROUTES.adminUsers, icon: ICONS.users },
           { label: "Artworks", href: ROUTES.adminArtworks, icon: ICONS.palette },
           { label: "Reviews", href: ROUTES.adminReviews, icon: ICONS.star },
-        ]
-      },
-      {
-        title: "Account", items: [
-          { label: "Profile", href: ROUTES.adminProfile, icon: ICONS.user },
+          { label: "Newsletter", href: ROUTES.adminNewsletter, icon: ICONS.mail },
+          { label: "Reports", href: ROUTES.adminReports, icon: ICONS.chart },
         ]
       },
     ];
+    // "Super Admin" section: super admin only (pages live in /pages/super-admin/). No cart, favorites, orders or commissions here: a super admin does not shop.
+    if (profile.role === ROLES.SUPER_ADMIN) {
+      groups.push({
+        title: "Super Admin", items: [
+          { label: "Manage Admins", href: ROUTES.adminManageAdmins, icon: ICONS.shield },
+          { label: "Branding CMS", href: ROUTES.adminBranding, icon: ICONS.image },
+          { label: "Homepage Curation", href: ROUTES.adminHomepageCuration, icon: ICONS.star },
+          { label: "System Settings", href: ROUTES.adminSettings, icon: ICONS.sliders },
+          { label: "Audit Logs", href: ROUTES.adminAuditLogs, icon: ICONS.list },
+        ]
+      });
+    }
+    // Account stays last for every admin role (it uses adminProfile so the sub-sections show under it)
+    groups.push({
+      title: "Account", items: [
+        { label: "Profile", href: ROUTES.adminProfile, icon: ICONS.user },
+      ]
+    });
+    return groups;
   }
   return [
     {
@@ -551,9 +577,9 @@ export function renderSiteHeader(profile, currentHref = window.location.pathname
   // ----- Menu links -----
   // Artists see ONLY their own pages (Messages and Profile are in the account menu).
   // Customers, visitors and admins see the storefront links.
-  // Admins see ONLY the five admin links (no Home, Discover, Artist or About).
+  // Admins see ONLY the admin links; a super admin also gets the governance links (no Home, Discover, Artist or About).
   const links = isAdmin
-    ? ADMIN_LINKS.slice()
+    ? getAdminLinks(profile.role)
     : isArtist
       ? [
         { label: "Artist Dashboard", href: ROUTES.artistDashboard, kind: "stock" },
@@ -935,7 +961,15 @@ export function renderSiteFooter(profile = null) {
   const legal = el("div", { class: "footer-copy" });
   legal.append(
     el("span", {}, "© " + new Date().getFullYear() + " " + SITE_NAME + ". Made for Tahanang Walang Hagdanan, Inc."),
-    el("span", {}, "Privacy · Terms · Accessibility")
+    (() => {
+      const links = el("span", { class: "footer-legal" });
+      [["Privacy", ROUTES.privacy], ["Terms", ROUTES.terms], ["Cookies", ROUTES.cookies]].forEach(([label, href], i) => {
+        if (i) links.append(" · ");
+        links.appendChild(el("a", { href }, label));
+      });
+      links.append(" · Accessibility");
+      return links;
+    })()
   );
   footer.append(inner, legal);
   document.body.appendChild(footer);

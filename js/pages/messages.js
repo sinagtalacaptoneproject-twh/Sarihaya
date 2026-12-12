@@ -233,6 +233,33 @@ function createMessageImage(message) {
   return link;
 }
 
+// Long messages show 6 lines, with a "Read more" button for the rest.
+// The button is only shown once the message is in the page and really is longer than 6 lines.
+function createReadMore(body) {
+  body.classList.add("message-body--clamped");
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "message-readmore";
+  button.textContent = "Read more";
+  button.hidden = true;
+  button.setAttribute("aria-expanded", "false");
+  button.addEventListener("click", () => {
+    const open = body.classList.toggle("message-body--clamped") === false;
+    button.textContent = open ? "Show less" : "Read more";
+    button.setAttribute("aria-expanded", String(open));
+  });
+  const check = () => {
+    if (!body.classList.contains("message-body--clamped")) return;
+    button.hidden = body.scrollHeight <= body.clientHeight + 1;
+  };
+  // Wait until the bubble is laid out; measure again if the chat is resized (rotating a phone, text size)
+  window.requestAnimationFrame(() => {
+    check();
+    if (window.ResizeObserver) new ResizeObserver(check).observe(body);
+  });
+  return button;
+}
+
 function createMessageItem(message) {
   if (message.kind === "commission_accepted" || message.kind === "commission_declined") {
     return createCommissionUpdateItem(message);
@@ -247,8 +274,13 @@ function createMessageItem(message) {
   if ((message.body || "").trim()) {
     const body = document.createElement("p");
     body.className = "message-body";
-    body.textContent = message.body;
+    // The text sits in an inner span so the 6-line clamp is not affected by the bubble's padding
+    const text = document.createElement("span");
+    text.className = "message-text";
+    text.textContent = message.body;
+    body.appendChild(text);
     item.appendChild(body);
+    item.appendChild(createReadMore(text));
   }
 
   const meta = document.createElement("p");

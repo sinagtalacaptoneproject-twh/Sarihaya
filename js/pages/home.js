@@ -11,7 +11,7 @@ import { createDiscoverCard } from "../components/discoverCard.js";
 import { createQuickAdd } from "../components/quickAdd.js";
 import { createRating } from "../components/rating.js";
 import { createAvatarImage } from "../components/avatar.js";
-import { getPublishedArtworks, getArtists } from "../services/artworkService.js";
+import { getPublishedArtworks, getArtists, getMarketplaceStats } from "../services/artworkService.js";
 import { mountChatLauncher } from "../components/chatLauncher.js";
 import { createBannerCarousel, createBannerContent } from "../components/bannerCarousel.js";
 import { getCachedProfile } from "../auth/profileCache.js";
@@ -126,6 +126,109 @@ async function showFeatured(profile, request) {
 }
 
 // ---------- Meet the Makers (most popular artists with published work) ----------
+// One artist card for "Meet the makers": round photo on a warm band, name, craft, place, quick facts.
+// The name link is stretched over the whole card by CSS, so the card is one big tap target.
+function createMakerCard(artist, index) {
+  const displayName = artist.full_name || "Unnamed artist";
+  const profileUrl = ROUTES.artistProfile + "?id=" + encodeURIComponent(artist.id);
+
+  const item = document.createElement("li");
+  item.className = "mk-item";
+  item.style.setProperty("--i", String(index));
+
+  const card = document.createElement("article");
+  card.className = "mk-card";
+
+  // Top band with the artist's photo (or the default profile picture)
+  const band = document.createElement("div");
+  band.className = "mk-band";
+  const photo = document.createElement("div");
+  photo.className = "mk-photo";
+  photo.appendChild(createAvatarImage(artist.avatar_url, "", "mk-photo-img"));
+  band.appendChild(photo);
+  card.appendChild(band);
+
+  const body = document.createElement("div");
+  body.className = "mk-body";
+
+  const heading = document.createElement("h3");
+  heading.className = "mk-name";
+  const link = document.createElement("a");
+  link.className = "mk-link";
+  link.href = profileUrl;
+  link.textContent = displayName;
+  heading.appendChild(link);
+  body.appendChild(heading);
+
+  const craft = artist.specialty || artist.tagline;
+  if (craft) {
+    const craftLine = document.createElement("p");
+    craftLine.className = "mk-craft";
+    craftLine.textContent = craft;
+    body.appendChild(craftLine);
+  }
+
+  if (artist.location) {
+    const where = document.createElement("p");
+    where.className = "mk-place";
+    const pin = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    pin.setAttribute("viewBox", "0 0 24 24");
+    pin.setAttribute("width", "14");
+    pin.setAttribute("height", "14");
+    pin.setAttribute("fill", "none");
+    pin.setAttribute("stroke", "currentColor");
+    pin.setAttribute("stroke-width", "2");
+    pin.setAttribute("stroke-linecap", "round");
+    pin.setAttribute("stroke-linejoin", "round");
+    pin.setAttribute("aria-hidden", "true");
+    const pinPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    pinPath.setAttribute("d", "M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z");
+    const pinDot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    pinDot.setAttribute("cx", "12");
+    pinDot.setAttribute("cy", "9.5");
+    pinDot.setAttribute("r", "2.5");
+    pin.append(pinPath, pinDot);
+    const place = document.createElement("span");
+    place.textContent = artist.location;
+    where.append(pin, place);
+    body.appendChild(where);
+  }
+
+  // Quick facts: artworks, and the rating when there are reviews
+  const facts = document.createElement("ul");
+  facts.className = "mk-facts";
+  const total = Number(artist.artwork_count) || 0;
+  const works = document.createElement("li");
+  const worksNumber = document.createElement("strong");
+  worksNumber.textContent = String(total);
+  works.append(worksNumber, total === 1 ? " artwork" : " artworks");
+  facts.appendChild(works);
+  const rating = createRating(artist.rating_avg, artist.review_count);
+  if (rating) {
+    const ratingItem = document.createElement("li");
+    ratingItem.appendChild(rating);
+    facts.appendChild(ratingItem);
+  }
+  body.appendChild(facts);
+
+  if (artist.open_for_commission) {
+    const open = document.createElement("p");
+    open.className = "mk-open";
+    open.textContent = "Open for commissions";
+    body.appendChild(open);
+  }
+
+  const cta = document.createElement("span");
+  cta.className = "mk-cta";
+  cta.setAttribute("aria-hidden", "true");
+  cta.textContent = "View studio \u2192";
+  body.appendChild(cta);
+
+  card.appendChild(body);
+  item.appendChild(card);
+  return item;
+}
+
 async function showMakers(request, anchorOverride) {
   const { artists } = await request;
   if (artists.length === 0) return;
@@ -183,94 +286,7 @@ async function showMakers(request, anchorOverride) {
   list.className = "makers-grid";
 
   artists.forEach((artist, index) => {
-    const displayName = artist.full_name || "Unnamed artist";
-    const profileUrl = ROUTES.artistProfile + "?id=" + encodeURIComponent(artist.id);
-
-    const item = document.createElement("li");
-    item.className = "dcard-item";
-    item.style.setProperty("--i", String(index));
-
-    const card = document.createElement("article");
-    card.className = "dcard maker-dcard";
-
-    // Picture: the artist's photo, or the default profile picture
-    const media = document.createElement("div");
-    media.className = "dcard-media";
-    const mediaLink = document.createElement("a");
-    mediaLink.className = "dcard-media-link";
-    mediaLink.href = profileUrl;
-    mediaLink.tabIndex = -1;
-    mediaLink.setAttribute("aria-hidden", "true");
-    const image = createAvatarImage(artist.avatar_url, "");
-    image.addEventListener("load", () => image.classList.add("is-loaded"));
-    image.addEventListener("error", () => image.classList.add("is-loaded"));
-    mediaLink.appendChild(image);
-    if (image.complete) image.classList.add("is-loaded");
-    media.appendChild(mediaLink);
-
-    // Bar that slides up on hover/focus (always visible on touch screens), like "Add to cart"
-    const bar = document.createElement("a");
-    bar.className = "dcard-add";
-    bar.href = profileUrl;
-    bar.tabIndex = -1;
-    bar.setAttribute("aria-hidden", "true");
-    bar.textContent = "View studio →";
-    media.appendChild(bar);
-    card.appendChild(media);
-
-    // Text
-    const body = document.createElement("div");
-    body.className = "dcard-body";
-
-    const role = artist.specialty || artist.tagline;
-    if (role) {
-      const tag = document.createElement("p");
-      tag.className = "dcard-tag";
-      tag.textContent = role;
-      body.appendChild(tag);
-    }
-
-    const heading = document.createElement("h3");
-    heading.className = "dcard-title";
-    const link = document.createElement("a");
-    link.href = profileUrl;
-    link.textContent = displayName;
-    heading.appendChild(link);
-    body.appendChild(heading);
-
-    if (artist.location) {
-      const where = document.createElement("p");
-      where.className = "dcard-artist";
-      where.textContent = artist.location;
-      body.appendChild(where);
-    }
-
-    const rating = createRating(artist.rating_avg, artist.review_count);
-    if (rating) {
-      const line = document.createElement("p");
-      line.className = "dcard-rating";
-      line.appendChild(rating);
-      body.appendChild(line);
-    }
-
-    const foot = document.createElement("div");
-    foot.className = "dcard-foot";
-    const count = document.createElement("p");
-    count.className = "dcard-price";
-    const total = Number(artist.artwork_count) || 0;
-    count.textContent = total + (total === 1 ? " artwork" : " artworks");
-    foot.appendChild(count);
-    if (artist.open_for_commission) {
-      const open = document.createElement("p");
-      open.className = "dcard-stock maker-open";
-      open.textContent = "Open for commissions";
-      foot.appendChild(open);
-    }
-    body.appendChild(foot);
-
-    card.appendChild(body);
-    item.appendChild(card);
-    list.appendChild(item);
+    list.appendChild(createMakerCard(artist, index));
   });
 
   inner.append(intro, list);
@@ -479,6 +495,19 @@ function showBuyerHome(profile) {
   return more;
 }
 
+// The strip under the landing hero. It starts with the general message and, once the totals load,
+// changes to the real numbers ("Supporting 12 Filipino artists · 48 artworks available").
+// If the totals cannot load, or there is nothing published yet, the general message stays.
+async function showSupportBanner(request) {
+  const banner = document.querySelector(".hero-banner");
+  if (!banner) return;
+  const stats = await request;
+  if (!stats || stats.artists < 1) return;
+  const plural = (n, one, many) => n.toLocaleString() + " " + (n === 1 ? one : many);
+  banner.textContent = "Your purchase supports " + plural(stats.artists, "Filipino artist", "Filipino artists") +
+    " \u00b7 " + plural(stats.artworks, "artwork", "artworks") + " available now";
+}
+
 async function init() {
   // Start the database request that both views need right away, so it runs side by side with the login check.
   const makersRequest = getArtists({ limit: FEATURED_MAKERS, sort: "popular" });
@@ -514,6 +543,7 @@ async function init() {
   document.getElementById("hero-artists").href = ROUTES.artists;
   document.getElementById("categories-see-all").href = ROUTES.shop;
 
+  showSupportBanner(getMarketplaceStats()); // only visitors see this strip
   showCategories();
   // Database-driven sections, placed in order once loaded
   if (!featuredRequest) featuredRequest = getPublishedArtworks({ limit: FEATURED_ARTWORKS, sort: "best-selling" });
