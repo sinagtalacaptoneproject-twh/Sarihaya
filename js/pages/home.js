@@ -27,17 +27,17 @@ const FEATURED_MAKERS = 3;
 // Moving banner. To fill one in: image = picture address, href = where a click goes, alt = what the picture says.
 // Add or remove lines to change the number of slides. An empty image shows "Banner not available".
 const BANNER_SLIDES = [
-  { image: "", href: "", alt: "" },
-  { image: "", href: "", alt: "" },
-  { image: "", href: "", alt: "" },
-  { image: "", href: "", alt: "" },
+  { image: "../../assets/images/banners/Main Banner/1.svg", mobileImage: "../../assets/images/banners/Mobile Banner/1.svg", href: "", alt: "" },
+  { image: "../../assets/images/banners/Main Banner/2.svg", mobileImage: "../../assets/images/banners/Mobile Banner/2.svg", href: "", alt: "" },
+  { image: "../../assets/images/banners/Main Banner/3.svg", mobileImage: "../../assets/images/banners/Mobile Banner/3.svg", href: "", alt: "" },
+  { image: "../../assets/images/banners/Main Banner/4.svg", mobileImage: "../../assets/images/banners/Mobile Banner/4.svg", href: "", alt: "" },
 ];
 const BANNER_SECONDS = 5; // how long each banner stays before moving on by itself
 
 // The two small banners beside the moving banner (same fields as above).
 const SIDE_BANNERS = [
-  { image: "", href: "", alt: "" },
-  { image: "", href: "", alt: "" },
+  { image: "../../assets/images/banners/Side Banner/1.svg", href: "", alt: "" },
+  { image: "../../assets/images/banners/Side Banner/2.svg", href: "", alt: "" },
 ];
 
 // Category pictures, by category value from DISCOVER_GROUPS (pottery, jewelry, weaving, art, woodwork).

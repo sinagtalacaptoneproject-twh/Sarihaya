@@ -54,6 +54,16 @@ export function createBannerContent(slide, { placeholder = "Banner not available
         return box;
     }
 
+    // Use picture to display different images on desktop and mobile.
+    const picture = document.createElement("picture");
+
+    if (isSafeUrl(data.mobileImage)) {
+        const mobileSource = document.createElement("source");
+        mobileSource.media = "(max-width: 768px)";
+        mobileSource.srcset = data.mobileImage;
+        picture.appendChild(mobileSource);
+    }
+
     const image = document.createElement("img");
     image.className = "bh-banner-img";
     image.src = data.image;
@@ -62,14 +72,17 @@ export function createBannerContent(slide, { placeholder = "Banner not available
     image.decoding = "async";
     image.draggable = false;
 
+    picture.appendChild(image);
+
     if (isSafeUrl(data.href)) {
         const link = el("a", "bh-banner-link");
         link.href = data.href;
-        link.appendChild(image);
+        link.appendChild(picture);
         return link;
     }
+
     const frame = el("div", "bh-banner-link");
-    frame.appendChild(image);
+    frame.appendChild(picture);
     return frame;
 }
 
