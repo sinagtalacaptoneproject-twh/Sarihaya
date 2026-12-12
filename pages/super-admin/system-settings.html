@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>System Settings | Sarihaya</title>
+    <link rel="stylesheet" href="../../css/variable.css" />
+    <link rel="stylesheet" href="../../css/base.css" />
+    <link rel="stylesheet" href="../../css/components/forms.css" />
+    <link rel="stylesheet" href="../../css/components/navbar.css" />
+    <link rel="stylesheet" href="../../css/pages/admin.css" />
+    <style>
+        .tax-list { list-style: none; margin: 0; padding: 0; }
+        .tax-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.6rem 0; border-bottom: 1px solid var(--color-line); }
+        .tax-list .btn { margin: 0; }
+    </style>
+</head>
+
+<body class="admin-body">
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <header id="site-header" class="site-header"></header>
+
+    <main id="main" class="container admin-main" hidden>
+        <div class="page-head">
+            <a id="back-link" class="breadcrumb" href="../admin/dashboard.html">Admin Dashboard</a>
+            <p class="eyebrow">Super Admin</p>
+            <h1>System Settings</h1>
+            <p class="page-lead">Manage platform lists and global rules. Changes are recorded in the audit log.</p>
+        </div>
+
+        <p id="page-error" class="form-message form-message--error" role="alert"></p>
+        <p id="page-success" class="form-message form-message--success" role="status"></p>
+
+        <!-- Both taxonomy panels are built by systemSettings.js -->
+        <div id="taxonomies"></div>
+
+        <section class="panel" aria-labelledby="timers-heading">
+            <div class="panel-head"><h2 id="timers-heading">Global rules and timers</h2></div>
+            <div class="panel-body">
+                <p id="timers-status" role="status">Loading current values...</p>
+                <form id="timers-form" novalidate hidden>
+                    <div class="field">
+                        <label for="low_stock_threshold">Low-stock alert threshold (items, 0 to 1000)</label>
+                        <input type="number" id="low_stock_threshold" min="0" max="1000" step="1" required aria-describedby="low_stock_threshold-error" />
+                        <p id="low_stock_threshold-error" class="field-error" role="alert"></p>
+                    </div>
+                    <div class="field">
+                        <label for="unpaid_order_expiry_hours">Unpaid online order expiry (hours, 1 to 720)</label>
+                        <input type="number" id="unpaid_order_expiry_hours" min="1" max="720" step="1" required aria-describedby="unpaid_order_expiry_hours-error" />
+                        <p id="unpaid_order_expiry_hours-error" class="field-error" role="alert"></p>
+                    </div>
+                    <div class="field">
+                        <label for="commission_quote_expiry_days">Commission quote validity (calendar days, 1 to 90)</label>
+                        <input type="number" id="commission_quote_expiry_days" min="1" max="90" step="1" required aria-describedby="commission_quote_expiry_days-error" />
+                        <p id="commission_quote_expiry_days-error" class="field-error" role="alert"></p>
+                    </div>
+                    <button type="submit" id="timers-save" class="btn btn-primary">Save rules</button>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <script type="module" src="../../js/pages/systemSettings.js"></script>
+</body>
+
+</html>

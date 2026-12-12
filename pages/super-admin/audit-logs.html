@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Audit Logs | Sarihaya</title>
+    <link rel="stylesheet" href="../../css/variable.css" />
+    <link rel="stylesheet" href="../../css/base.css" />
+    <link rel="stylesheet" href="../../css/components/forms.css" />
+    <link rel="stylesheet" href="../../css/components/navbar.css" />
+    <link rel="stylesheet" href="../../css/pages/admin.css" />
+    <style>
+        .tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: var(--space-2); }
+        .log-json { max-width: 22rem; max-height: 14rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+    </style>
+</head>
+
+<body class="admin-body">
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <header id="site-header" class="site-header"></header>
+
+    <main id="main" class="container admin-main" hidden>
+        <div class="page-head">
+            <a id="back-link" class="breadcrumb" href="../admin/dashboard.html">Admin Dashboard</a>
+            <p class="eyebrow">Super Admin</p>
+            <h1>Audit Logs</h1>
+            <p class="page-lead">Review the permanent record of admin actions and resolve escalated refunds.</p>
+        </div>
+
+        <p id="page-error" class="form-message form-message--error" role="alert"></p>
+        <p id="page-success" class="form-message form-message--success" role="status"></p>
+
+        <div class="tabs" role="tablist" aria-label="Audit sections">
+            <button type="button" role="tab" id="tab-logs" aria-controls="panel-logs" class="btn">Audit logs</button>
+            <button type="button" role="tab" id="tab-refunds" aria-controls="panel-refunds" class="btn">Refund overrides</button>
+        </div>
+
+        <section id="panel-logs" role="tabpanel" aria-labelledby="tab-logs" class="panel">
+            <div class="panel-head">
+                <h2>Immutable audit logs</h2>
+                <button type="button" id="export-button" class="btn btn-secondary">Export CSV</button>
+            </div>
+            <div class="panel-body">
+                <form id="log-filters" class="filter-bar">
+                    <div class="field"><label for="f-action">Action type</label>
+                        <select id="f-action" name="actionType"><option value="">All actions</option></select></div>
+                    <div class="field"><label for="f-actor">Admin</label>
+                        <select id="f-actor" name="actorId"><option value="">All admins</option></select></div>
+                    <div class="field"><label for="f-from">From</label><input type="date" id="f-from" name="dateFrom" /></div>
+                    <div class="field"><label for="f-to">To</label><input type="date" id="f-to" name="dateTo" /></div>
+                    <button type="reset" class="filter-clear">Clear</button>
+                </form>
+            </div>
+            <p id="list-status" class="list-status list-status--panel" role="status">Loading...</p>
+            <div class="table-wrap" role="region" aria-label="Audit log table" tabindex="0">
+                <table class="admin-table"><thead id="table-head"></thead><tbody id="table-body"></tbody></table>
+            </div>
+            <div class="panel-foot">
+                <button type="button" id="more-button" class="btn btn-secondary" hidden>Show more</button>
+                <button type="button" id="prev-page" class="btn btn-secondary">Previous</button>
+                <span id="page-number"></span>
+                <button type="button" id="next-page" class="btn btn-secondary">Next</button>
+            </div>
+        </section>
+
+        <section id="panel-refunds" role="tabpanel" aria-labelledby="tab-refunds" class="panel" hidden>
+            <div class="panel-head"><h2 id="refunds-heading" tabindex="-1">Orders with a refund due</h2></div>
+            <p id="refund-status" class="list-status list-status--panel" role="status">Loading...</p>
+            <div class="table-wrap" role="region" aria-labelledby="refunds-heading" tabindex="0">
+                <table class="admin-table">
+                    <thead><tr><th scope="col">Order</th><th scope="col">Buyer</th><th scope="col">Artist</th>
+                        <th scope="col">Total</th><th scope="col">Action</th></tr></thead>
+                    <tbody id="refund-list"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script type="module" src="../../js/pages/adminAuditLogs.js"></script>
+</body>
+
+</html>

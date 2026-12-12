@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Homepage Curation | Sarihaya</title>
+    <link rel="stylesheet" href="../../css/variable.css" />
+    <link rel="stylesheet" href="../../css/base.css" />
+    <link rel="stylesheet" href="../../css/components/forms.css" />
+    <link rel="stylesheet" href="../../css/components/navbar.css" />
+    <link rel="stylesheet" href="../../css/pages/admin.css" />
+    <style>
+        .cur-list { list-style: none; margin: 0 0 var(--space-2); padding: 0; }
+        .cur-list > li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.6rem 0; border-bottom: 1px solid var(--color-line); }
+        .banner-item fieldset { flex: 1 1 100%; border: 0; margin: 0; padding: 0; min-width: 0; }
+        .banner-item label { display: block; margin-bottom: var(--space-1); font-weight: 600; }
+        .banner-item input[type="text"] { width: 100%; }
+        .banner-item img { display: block; max-width: 100%; max-height: 6rem; }
+        .row-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+        .row-actions .btn { margin: 0; }
+    </style>
+</head>
+
+<body class="admin-body">
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <header id="site-header" class="site-header"></header>
+
+    <main id="main" class="container admin-main" hidden>
+        <div class="page-head">
+            <a id="back-link" class="breadcrumb" href="../admin/dashboard.html">Admin Dashboard</a>
+            <p class="eyebrow">Super Admin</p>
+            <h1 id="page-title" tabindex="-1">Homepage Curation</h1>
+            <p class="page-lead">Choose the banners, artworks and makers for the homepage. Every save is recorded in the audit log.</p>
+        </div>
+
+        <p id="page-error" class="form-message form-message--error" role="alert"></p>
+        <p id="page-success" class="form-message form-message--success" role="status"></p>
+        <p id="load-status" class="list-status" role="status">Loading settings...</p>
+
+        <form id="curation-form" novalidate hidden>
+            <section class="panel" aria-labelledby="banners-heading">
+                <div class="panel-head">
+                    <h2 id="banners-heading">Hero promotional banners</h2>
+                    <button type="button" id="add-banner" class="btn btn-secondary">Add banner</button>
+                </div>
+                <div class="panel-body">
+                    <p>Up to 6 banners, shown in this order. JPEG, PNG or WebP, at least 200 pixels on each side.</p>
+                    <ol id="banner-list" class="cur-list"></ol>
+                </div>
+            </section>
+
+            <section class="panel" aria-labelledby="artworks-heading">
+                <div class="panel-head"><h2 id="artworks-heading">Featured artworks</h2></div>
+                <div class="panel-body">
+                    <ol id="artworks-selected" class="cur-list" aria-label="Selected artworks"></ol>
+                    <div class="field">
+                        <label for="artworks-search">Search published artworks by title (up to 12)</label>
+                        <input type="search" id="artworks-search" autocomplete="off" />
+                    </div>
+                    <p id="artworks-status" role="status"></p>
+                    <ul id="artworks-results" class="cur-list" aria-label="Artwork search results"></ul>
+                </div>
+            </section>
+
+            <section class="panel" aria-labelledby="artists-heading">
+                <div class="panel-head"><h2 id="artists-heading">Meet the makers</h2></div>
+                <div class="panel-body">
+                    <ol id="artists-selected" class="cur-list" aria-label="Selected makers"></ol>
+                    <div class="field">
+                        <label for="artists-search">Search active artists by name (up to 8)</label>
+                        <input type="search" id="artists-search" autocomplete="off" />
+                    </div>
+                    <p id="artists-status" role="status"></p>
+                    <ul id="artists-results" class="cur-list" aria-label="Artist search results"></ul>
+                </div>
+            </section>
+
+            <button type="submit" id="save-button" class="btn btn-primary">Save changes</button>
+        </form>
+    </main>
+
+    <template id="banner-template">
+        <li class="banner-item">
+            <fieldset>
+                <legend></legend>
+                <label>Desktop image <input type="file" data-file="desktop_image_url" accept=".jpg,.jpeg,.png,.webp" /></label>
+                <img data-preview="desktop_image_url" alt="" hidden />
+                <label>Mobile image (optional) <input type="file" data-file="mobile_image_url" accept=".jpg,.jpeg,.png,.webp" /></label>
+                <img data-preview="mobile_image_url" alt="" hidden />
+                <label>Alt text (required, read by screen readers) <input type="text" data-field="alt_text" maxlength="150" required /></label>
+                <label>Headline <input type="text" data-field="headline" maxlength="120" /></label>
+                <label>Button link (https://… or a site path) <input type="text" data-field="cta_url" maxlength="500" /></label>
+                <label><input type="checkbox" data-field="active" /> Active (shown to visitors)</label>
+                <p class="field-error" role="alert"></p>
+                <div class="row-actions"></div>
+            </fieldset>
+        </li>
+    </template>
+
+    <script type="module" src="../../js/pages/homepageCuration.js"></script>
+</body>
+
+</html>

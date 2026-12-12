@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Newsletter | Sarihaya</title>
+    <link rel="stylesheet" href="../../css/variable.css" />
+    <link rel="stylesheet" href="../../css/base.css" />
+    <link rel="stylesheet" href="../../css/components/forms.css" />
+    <link rel="stylesheet" href="../../css/components/navbar.css" />
+    <link rel="stylesheet" href="../../css/pages/admin.css" />
+</head>
+
+<body class="admin-body">
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <header id="site-header" class="site-header"></header>
+
+    <main id="main" class="container admin-main" hidden>
+        <div class="page-head">
+            <a id="back-link" class="breadcrumb" href="dashboard.html">Admin Dashboard</a>
+            <h1>Newsletter</h1>
+        </div>
+        <p id="page-error" class="form-message form-message--error" role="alert"></p>
+        <section class="panel" aria-labelledby="list-heading">
+            <div class="panel-head">
+                <h2 id="list-heading">Subscribers</h2>
+                <button type="button" id="export-button" class="btn btn-secondary">Export CSV</button>
+            </div>
+            <div class="panel-body">
+                <div class="field"><label for="search">Search by email</label><input type="search" id="search" autocomplete="off" /></div>
+            </div>
+            <p id="list-status" class="list-status list-status--panel" role="status">Loading...</p>
+            <div class="table-wrap" role="region" aria-label="Results" tabindex="0">
+                <table class="admin-table"><thead id="table-head"></thead><tbody id="table-body"></tbody></table>
+            </div>
+            <div class="panel-foot"><button type="button" id="more-button" class="btn btn-secondary" hidden>Show more</button></div>
+        </section>
+    </main>
+    <script type="module" src="../../js/pages/adminNewsletter.js"></script>
+</body>
+
+</html>
