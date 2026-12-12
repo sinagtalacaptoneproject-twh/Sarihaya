@@ -6,9 +6,9 @@ import { setupPage } from "../components/pageSetup.js";
 import { createPager } from "../components/pager.js";
 import { el, addLine, createAvatar, createBadge, createMeta, createRecordHead, makeButton, setupFilters } from "../components/adminList.js";
 import { confirmDialog } from "../components/adminDialog.js";
-import { getUsers, getArtworkCountForArtist, setUserSuspended } from "../services/adminService.js";
+import { getUsers, getArtworkCountForArtist, setUserSuspended, setUserRole } from "../services/adminService.js";
 import { formatDateTime } from "../utils/formatters.js";
-import { ROLES, ROLE_LABELS, ROUTES, PAGE_SIZE } from "../config/constants.js";
+import { ADMIN_ROLES, ROLES, ROLE_LABELS, ROUTES, PAGE_SIZE, isAdminRole } from "../config/constants.js";
 
 const list = document.getElementById("user-list");
 const status = document.getElementById("list-status");
@@ -16,8 +16,9 @@ const errorMessage = document.getElementById("list-error");
 const filterForm = document.getElementById("filter-form");
 let pager = null;
 let myId = null;
+let iAmSuperAdmin = false;
 
-const ROLE_TONES = { [ROLES.ADMIN]: "dark", [ROLES.ARTIST]: "warn" };
+const ROLE_TONES = { [ROLES.SUPER_ADMIN]: "dark", [ROLES.ADMIN]: "dark", [ROLES.ARTIST]: "warn" };
 
 function createUserItem(user) {
     const item = document.createElement("li");
@@ -60,17 +61,34 @@ function createUserItem(user) {
     body.appendChild(details);
     item.appendChild(body);
 
-    // Admin accounts cannot be suspended (not even your own)
-    if (user.role !== ROLES.ADMIN && user.id !== myId) {
-        const suspend = !user.suspended;
+    // Admin accounts can be suspended only by a super admin. Super admins and your own account never can.
+    const isAdminAccount = user.role === ROLES.ADMIN;
+    const canSuspend = user.id !== myId && user.role !== ROLES.SUPER_ADMIN && (!isAdminAccount || iAmSuperAdmin);
+    // Only a super admin changes who is an admin: customers can be promoted, admins can be demoted
+    const canPromote = iAmSuperAdmin && user.role === ROLES.BUYER && !user.suspended;
+    const canDemote = iAmSuperAdmin && isAdminAccount;
+    if (canSuspend || canPromote || canDemote) {
         const actions = el("div", "record-actions");
-        const button = makeButton(
-            suspend ? "Suspend account" : "Reactivate account",
-            suspend ? "btn-danger-outline" : "btn-primary",
-            (suspend ? "Suspend " : "Reactivate ") + name,
-            () => handleSuspend(user, suspend, name, button)
-        );
-        actions.appendChild(button);
+        if (canPromote || canDemote) {
+            const makeAdmin = canPromote;
+            const roleButton = makeButton(
+                makeAdmin ? "Make admin" : "Remove admin role",
+                makeAdmin ? "btn-primary" : "btn-danger-outline",
+                (makeAdmin ? "Make " + name + " an admin" : "Remove the admin role from " + name),
+                () => handleRole(user, makeAdmin ? ROLES.ADMIN : ROLES.BUYER, name, roleButton)
+            );
+            actions.appendChild(roleButton);
+        }
+        if (canSuspend) {
+            const suspend = !user.suspended;
+            const button = makeButton(
+                suspend ? "Suspend account" : "Reactivate account",
+                suspend ? "btn-danger-outline" : "btn-primary",
+                (suspend ? "Suspend " : "Reactivate ") + name,
+                () => handleSuspend(user, suspend, name, button)
+            );
+            actions.appendChild(button);
+        }
         item.appendChild(actions);
     }
     return item;
@@ -103,10 +121,29 @@ async function handleSuspend(user, suspend, name, button) {
     await pager.refresh();
 }
 
+async function handleRole(user, role, name, button) {
+    const makeAdmin = role === ROLES.ADMIN;
+    const ok = await confirmDialog(makeAdmin
+        ? { title: "Make " + name + " an admin?", message: "They will be able to review seller applications and manage users, artworks and reviews. They will no longer be able to shop.", confirmText: "Make admin" }
+        : { title: "Remove admin role from " + name + "?", message: "They will become a customer again.", confirmText: "Remove admin role", danger: true });
+    if (!ok) return;
+
+    button.disabled = true;
+    const { error } = await setUserRole(user.id, role);
+    if (error) {
+        errorMessage.textContent = error;
+        button.disabled = false;
+        return;
+    }
+    errorMessage.textContent = "";
+    await pager.refresh();
+}
+
 async function init() {
-    const profile = await setupPage([ROLES.ADMIN], ROUTES.adminUsers);
+    const profile = await setupPage(ADMIN_ROLES, ROUTES.adminUsers);
     if (!profile) return;
     myId = profile.id;
+    iAmSuperAdmin = profile.role === ROLES.SUPER_ADMIN;
 
     document.getElementById("back-link").href = ROUTES.adminDashboard;
 

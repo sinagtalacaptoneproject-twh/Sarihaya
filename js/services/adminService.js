@@ -69,6 +69,17 @@ export async function getArtworkCountForArtist(artistId) {
     return await countRows("artworks", { column: "artist_id", value: artistId });
 }
 
+// Super admin only: make a customer an admin (role "admin"), or turn an admin back into a customer
+// (role "buyer"). Returns { error }.
+export async function setUserRole(userId, role) {
+    const { error } = await supabase.rpc("super_admin_set_user_role", { target_id: userId, new_role: role });
+    if (error) {
+        console.error("Role change failed:", error.message);
+        return { error: friendlyDbError(error, "Couldn’t change this role. Has database/super_admin.sql been run?") };
+    }
+    return { error: null };
+}
+
 // Suspend (true) or reactivate (false) an account. Returns { error }.
 export async function setUserSuspended(userId, suspend) {
     const { error } = await supabase.rpc("admin_set_user_suspended", { target_id: userId, suspend });

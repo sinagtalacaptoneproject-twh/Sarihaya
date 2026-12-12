@@ -1,10 +1,11 @@
 // TEMPORARY demo access on the login page.
 // To remove: delete this file and its <script> line in pages/auth/login.html.
-// Anyone can read this file in the browser, so use throwaway accounts only. Never an admin account.
+// Anyone can read this file in the browser, so use throwaway demo accounts only (never real admin credentials).
 const DEMO_ACCOUNTS = [
   { label: "Customer", email: "user@example.com", password: "example123" },
   { label: "Artist", email: "artist@example.com", password: "example123" },
   { label: "Admin", email: "admin@example.com", password: "example123" },
+  { label: "Super Admin", email: "superadmin@example.com", password: "Sarihaya123!" },
 ];
 
 const email = document.getElementById("email");

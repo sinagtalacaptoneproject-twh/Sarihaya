@@ -6,7 +6,7 @@
 // Fills <header id="site-header"> and adds a footer at the end of the page.
 // ============================================================
 import "../utils/fieldErrors.js";
-import { ROUTES, ROLES, SITE_NAME, ADMIN_LINKS, getArtistPublicUrl } from "../config/constants.js";
+import { ROUTES, ROLES, SITE_NAME, ADMIN_LINKS, getArtistPublicUrl, isAdminRole } from "../config/constants.js";
 import { isSafeImageUrl } from "./artworkCard.js";
 import { getMyUserProfile } from "../services/userProfileService.js";
 import { getMyArtistProfile } from "../services/artistProfileService.js";
@@ -156,7 +156,7 @@ async function loadAvatarPhoto(profile) {
 function buildMobileChrome(profile, currentHref, options, links) {
   const signedIn = Boolean(profile);
   const isArtist = Boolean(profile && profile.role === ROLES.ARTIST);
-  const isAdmin = Boolean(profile && profile.role === ROLES.ADMIN);
+  const isAdmin = Boolean(profile && isAdminRole(profile.role));
   const displayName = signedIn ? profile.full_name || profile.email || "your account" : "";
 
   // Bottom tabs
@@ -337,7 +337,7 @@ function sidebarGroups(profile) {
       },
     ];
   }
-  if (profile.role === ROLES.ADMIN) {
+  if (isAdminRole(profile.role)) {
     return [
       {
         title: "Overview", items: [
@@ -391,9 +391,10 @@ function sidebarGroups(profile) {
 // Builds the sidebar. Returns { sidebar, anchors } where anchors maps a link "kind" to its <a>
 // so the live counts can be written into it.
 function buildSidebar(profile, currentHref, logoutId = "logout-button") {
-  const isAdmin = profile.role === ROLES.ADMIN;
+  const isAdmin = isAdminRole(profile.role);
+  const isSuperAdmin = profile.role === ROLES.SUPER_ADMIN;
   const isBuyer = profile.role === ROLES.BUYER;
-  const roleName = isAdmin ? "Administrator" : isBuyer ? "Customer" : "Artist";
+  const roleName = isSuperAdmin ? "Super Administrator" : isAdmin ? "Administrator" : isBuyer ? "Customer" : "Artist";
   const groups = sidebarGroups(profile);
   const everyLink = groups.flatMap((group) => group.items);
 
@@ -406,7 +407,7 @@ function buildSidebar(profile, currentHref, logoutId = "logout-button") {
   const anchors = {};
 
   const top = el("div", { class: "sb-top" });
-  const roleTag = el("p", { class: "sb-role" }, isAdmin ? "Admin portal" : isBuyer ? "My Sarihaya" : "Artist studio");
+  const roleTag = el("p", { class: "sb-role" }, isSuperAdmin ? "Super admin portal" : isAdmin ? "Admin portal" : isBuyer ? "My Sarihaya" : "Artist studio");
 
   // Customers already have the logo in the top header, so their sidebar has no logo of its own
   if (!isBuyer) {
@@ -524,14 +525,14 @@ export function renderSiteHeader(profile, currentHref = window.location.pathname
 
   // ----- Announcement bar -----
   const announcement = el("div", { class: "header-announcement" }, "Every purchase supports a Filipino artist");
-  if (profile && profile.role === ROLES.ADMIN) announcement.hidden = true; // storefront message: not for admins
+  if (profile && isAdminRole(profile.role)) announcement.hidden = true; // storefront message: not for admins
 
   // ----- Main row: brand, centered nav, right icons/search -----
   const top = el("div", { class: "header-top" });
 
   // Artists only see artist pages, so their logo leads to the dashboard (not the storefront)
   const isArtist = Boolean(profile && profile.role === ROLES.ARTIST);
-  const isAdmin = Boolean(profile && profile.role === ROLES.ADMIN);
+  const isAdmin = Boolean(profile && isAdminRole(profile.role));
 
   const brand = el("a", { class: "brand", href: isAdmin ? ROUTES.adminDashboard : isArtist ? ROUTES.artistDashboard : ROUTES.home });
   const logo = el("img", {
@@ -861,7 +862,7 @@ function createNewsletterForm() {
 // Add the footer at the end of the page (once). profile is null for visitors.
 export function renderSiteFooter(profile = null) {
   if (document.getElementById("site-footer")) return;
-  if (profile && profile.role === ROLES.ADMIN) return; // admins have no storefront footer links
+  if (profile && isAdminRole(profile.role)) return; // admins have no storefront footer links
   ensureFooterStyles();
 
   const footer = el("footer", { id: "site-footer", class: "site-footer" });

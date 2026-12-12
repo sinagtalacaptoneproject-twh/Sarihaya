@@ -4,6 +4,6 @@
 // with the real page script when each page is built.
 // ============================================================
 import { setupPage } from "../components/pageSetup.js";
-import { ROLES } from "../config/constants.js";
+import { ADMIN_ROLES, ROLES } from "../config/constants.js";
 
-setupPage([ROLES.ADMIN], window.location.pathname);
+setupPage(ADMIN_ROLES, window.location.pathname);
