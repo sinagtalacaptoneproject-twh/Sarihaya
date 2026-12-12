@@ -48,7 +48,7 @@ const CATEGORY_IMAGES = {
   jewelry: categoryPicture("jewelry.svg"),
   weaving: categoryPicture("weavingAndTextile.svg"),
   art: categoryPicture("artsAndPrints.svg"),
-  // woodwork: left empty on purpose (shows "Visual not available")
+  woodwork: categoryPicture("woodcarving.svg"),
 };
 
 // true  = show real artworks from the database and fill any empty slots with "Item not available".
