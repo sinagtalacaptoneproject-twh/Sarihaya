@@ -44,6 +44,14 @@ export const ROUTES = {
   adminUsers: BASE + "pages/admin/manage-users.html",
   adminArtworks: BASE + "pages/admin/manage-artworks.html",
   adminReviews: BASE + "pages/admin/manage-reviews.html",
+  adminNewsletter: BASE + "pages/admin/newsletter.html",
+  adminReports: BASE + "pages/admin/reports.html",
+  // Super Admin pages: everything inside /pages/super-admin/ is super_admin only
+  adminManageAdmins: BASE + "pages/super-admin/manage-admins.html",
+  adminBranding: BASE + "pages/super-admin/system-branding.html",
+  adminHomepageCuration: BASE + "pages/super-admin/homepage-curation.html",
+  adminSettings: BASE + "pages/super-admin/system-settings.html",
+  adminAuditLogs: BASE + "pages/super-admin/audit-logs.html",
   adminProfile: BASE + "pages/admin/profile.html",
   commissionRequest: BASE + "pages/commissions/request.html", // ?artist=<artist id>
   myCommissions: BASE + "pages/commissions/my-requests.html",
@@ -242,5 +250,33 @@ export const ADMIN_LINKS = [
   { label: "Manage Users", href: ROUTES.adminUsers },
   { label: "Manage Artworks", href: ROUTES.adminArtworks },
   { label: "Manage Reviews", href: ROUTES.adminReviews },
+  { label: "Newsletter", href: ROUTES.adminNewsletter },
+  { label: "Reports", href: ROUTES.adminReports },
   { label: "My Profile", href: ROUTES.adminProfile },
+];
+
+// Extra links for the super admin only (governance).
+export const SUPER_ADMIN_LINKS = [
+  { label: "Manage Admins", href: ROUTES.adminManageAdmins },
+  { label: "Branding CMS", href: ROUTES.adminBranding },
+  { label: "Homepage Curation", href: ROUTES.adminHomepageCuration },
+  { label: "System Settings", href: ROUTES.adminSettings },
+  { label: "Audit Logs", href: ROUTES.adminAuditLogs },
+];
+
+// The menu for a role: admins get ADMIN_LINKS, super admins get those plus the governance links.
+export function getAdminLinks(role) {
+  return role === ROLES.SUPER_ADMIN ? [...ADMIN_LINKS, ...SUPER_ADMIN_LINKS] : ADMIN_LINKS.slice();
+}
+
+// Route boundaries (enforced in js/auth/authGuard.js; Row Level Security is the real protection).
+// The whole /pages/super-admin/ folder is for super_admin only (an admin is sent to the Admin Dashboard).
+export const SUPER_ADMIN_ONLY_ROUTES = [BASE + "pages/super-admin"];
+
+// Pages a super admin may NOT open: customer cart/checkout/orders/commissions and the seller studio.
+export const SUPER_ADMIN_BLOCKED_ROUTES = [
+  ROUTES.cart, ROUTES.checkout, ROUTES.orderConfirmation, ROUTES.myOrders, ROUTES.orderDetail, ROUTES.favorites,
+  BASE + "pages/commissions", // request, my requests, updates
+  BASE + "pages/seller",      // seller application
+  BASE + "pages/artist",      // seller studio (the public portfolio pages/artist-profile.html is outside this folder)
 ];

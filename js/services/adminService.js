@@ -111,6 +111,59 @@ export async function setUserSuspended(userId, suspend) {
     return { error: null };
 }
 
+// ---------- Super admin: admin accounts ----------
+const ADMIN_ACCOUNT_COLUMNS = "id, email, full_name, role, suspended, suspended_at, must_change_password, created_at";
+
+// Creates an admin through the create-admin-account Edge Function (it needs the service key, so it cannot run in the browser).
+// payload: { email, full_name, notes }. Returns { data: { user_id, email, temp_password }, error }.
+export async function createAdminAccount(payload) {
+    const { data, error } = await supabase.functions.invoke("create-admin-account", { body: payload });
+    if (error) {
+        console.error("Create admin failed:", error.message);
+        let message = "";
+        try { message = (await error.context.json()).error; } catch (parseError) { /* not a JSON reply */ }
+        return { data: null, error: message || "Couldn’t create the admin account. Is the create-admin-account function deployed?" };
+    }
+    if (!data || !data.user_id) return { data: null, error: "Couldn’t create the admin account. Try again." };
+    return { data, error: null };
+}
+
+// Every super admin and admin account. Returns { admins, error }.
+export async function listAdminAccounts() {
+    const { data, error } = await supabase
+        .from("profiles")
+        .select(ADMIN_ACCOUNT_COLUMNS)
+        .in("role", ["super_admin", "admin"])
+        .order("role", { ascending: false }) // enum order: super_admin first
+        .order("created_at", { ascending: true })
+        .limit(200);
+    if (error) {
+        console.error("Could not load admin accounts:", error.message);
+        return { admins: [], error: "Couldn’t load admin accounts. Has database/super_admin.sql been run?" };
+    }
+    return { admins: data, error: null };
+}
+
+// Customer -> admin ("admin") or admin -> customer ("buyer"). Super admins are never changed. Returns { error }.
+export async function updateAdminRole(userId, newRole) {
+    const { error } = await supabase.rpc("super_admin_update_admin_role", { target_user_id: userId, new_role: newRole });
+    if (error) {
+        console.error("Role change failed:", error.message);
+        return { error: friendlyDbError(error, "Couldn’t change this role. Has database/super_admin.sql been run?") };
+    }
+    return { error: null };
+}
+
+// Suspend (true) or reactivate (false) an admin account. Returns { error }.
+export async function toggleAdminSuspension(userId, suspend) {
+    const { error } = await supabase.rpc("admin_set_user_suspended", { target_id: userId, suspend });
+    if (error) {
+        console.error("Suspend failed:", error.message);
+        return { error: friendlyDbError(error, "Couldn’t change this account. Has database/super_admin.sql been run?") };
+    }
+    return { error: null };
+}
+
 // ---------- Manage Artworks ----------
 
 // Unpublish: the artwork disappears from the shop and its artist cannot publish it again. Returns { error }.
