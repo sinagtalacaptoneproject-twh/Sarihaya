@@ -5,6 +5,11 @@ import "../utils/preferences.js"; // applies the saved text size
 import "../utils/branding.js";    // puts the site name on the page
 import { requestPasswordReset } from "./authService.js";
 import { validateEmail } from "../utils/validators.js";
+import { renderSiteHeader, renderSiteFooter } from "../components/siteHeader.js";
+
+// Same header as the Log in page (no account icon), plus the site footer
+renderSiteHeader(null, undefined, { hideAccount: true });
+renderSiteFooter();
 
 const form = document.getElementById("forgot-form");
 const emailInput = document.getElementById("email");
