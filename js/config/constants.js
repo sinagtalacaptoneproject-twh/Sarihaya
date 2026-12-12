@@ -16,6 +16,9 @@ export const SITE_NAME = "Sarihaya";
 
 export const ROUTES = {
   about: BASE + "pages/about.html",
+  terms: BASE + "pages/legal/policies.html#terms",
+  privacy: BASE + "pages/legal/policies.html#privacy",
+  cookies: BASE + "pages/legal/policies.html#cookies",
   login: BASE + "pages/auth/login.html",
   register: BASE + "pages/auth/register.html",
   forgotPassword: BASE + "pages/auth/forgot-password.html",
