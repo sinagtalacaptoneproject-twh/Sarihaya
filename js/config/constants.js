@@ -16,6 +16,9 @@ export const SITE_NAME = "Sarihaya";
 
 export const ROUTES = {
   about: BASE + "pages/about.html",
+  terms: BASE + "pages/legal/policies.html#terms",
+  privacy: BASE + "pages/legal/policies.html#privacy",
+  cookies: BASE + "pages/legal/policies.html#cookies",
   login: BASE + "pages/auth/login.html",
   register: BASE + "pages/auth/register.html",
   forgotPassword: BASE + "pages/auth/forgot-password.html",
@@ -49,6 +52,7 @@ export const ROUTES = {
   adminHomepageCuration: BASE + "pages/super-admin/homepage-curation.html",
   adminSettings: BASE + "pages/super-admin/system-settings.html",
   adminAuditLogs: BASE + "pages/super-admin/audit-logs.html",
+  adminProfile: BASE + "pages/admin/profile.html",
   commissionRequest: BASE + "pages/commissions/request.html", // ?artist=<artist id>
   myCommissions: BASE + "pages/commissions/my-requests.html",
   commissionUpdates: BASE + "pages/commissions/updates.html", // the list; use getCommissionUpdatesUrl(id) for one commission
@@ -248,6 +252,7 @@ export const ADMIN_LINKS = [
   { label: "Manage Reviews", href: ROUTES.adminReviews },
   { label: "Newsletter", href: ROUTES.adminNewsletter },
   { label: "Reports", href: ROUTES.adminReports },
+  { label: "My Profile", href: ROUTES.adminProfile },
 ];
 
 // Extra links for the super admin only (governance).

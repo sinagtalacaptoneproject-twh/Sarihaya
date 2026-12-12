@@ -299,3 +299,15 @@
         transition: none;
     }
 }
+/* Admin's reason for unpublishing or removing an artwork */
+.my-artwork-note,
+.mya-notes {
+  padding: 0.6rem 0.8rem;
+  background: var(--color-error-bg);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+
+.mya-notes {
+  margin-bottom: var(--space-2);
+}

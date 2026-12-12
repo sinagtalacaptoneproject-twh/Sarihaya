@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Profile | Sarihaya</title>
+    <link rel="stylesheet" href="../../css/variable.css" />
+    <link rel="stylesheet" href="../../css/base.css" />
+    <link rel="stylesheet" href="../../css/components/forms.css" />
+    <link rel="stylesheet" href="../../css/components/navbar.css" />
+    <link rel="stylesheet" href="../../css/pages/admin.css" />
+</head>
+
+<body class="admin-body">
+    <a class="skip-link" href="#main">Skip to main content</a>
+
+    <header id="site-header" class="site-header"></header>
+
+    <!-- Hidden until the login/role check passes -->
+    <main id="main" class="container admin-main" hidden>
+        <div class="page-head">
+            <p class="eyebrow">Account</p>
+            <h1>My Profile</h1>
+        </div>
+
+        <p id="profile-error" class="form-message form-message--error" role="alert"></p>
+
+        <!-- The sidebar switches between these; these buttons take over when it is hidden or closed -->
+        <nav class="profile-switch" aria-label="Profile sections">
+            <a href="#info">My information</a>
+            <a href="#edit">Edit details</a>
+            <a href="#security">Security</a>
+            <a href="#accessibility">Accessibility</a>
+        </nav>
+
+        <section class="panel" data-section="info" aria-label="My information">
+            <div class="record-head">
+                <img id="admin-avatar" class="admin-photo" alt="" />
+                <div class="record-title">
+                    <h2 id="admin-name"></h2>
+                    <p id="admin-email" class="record-sub"></p>
+                </div>
+            </div>
+            <div id="admin-info" class="record-body"></div>
+        </section>
+
+        <section class="panel" data-section="edit" aria-labelledby="edit-heading" hidden>
+            <div class="panel-head"><h2 id="edit-heading">Edit details</h2></div>
+            <form id="profile-form" class="panel-body" novalidate>
+                <div class="field">
+                    <label for="avatar">Profile photo (JPG, PNG or WebP, up to 5 MB)</label>
+                    <input type="file" id="avatar" accept="image/jpeg,image/png,image/webp" />
+                </div>
+                <div class="field">
+                    <label for="full-name">Display name</label>
+                    <input type="text" id="full-name" autocomplete="name" maxlength="100" />
+                </div>
+                <div class="field">
+                    <label for="phone">Phone number</label>
+                    <input type="tel" id="phone" autocomplete="tel" maxlength="30" />
+                </div>
+                <div class="field">
+                    <label for="location">Location</label>
+                    <input type="text" id="location" autocomplete="address-level2" maxlength="100" />
+                </div>
+                <p id="form-message" class="form-message form-message--error" role="alert"></p>
+                <p id="form-success" class="form-message form-message--success" role="status"></p>
+                <button type="submit" id="save-button" class="btn btn-primary">Save changes</button>
+            </form>
+        </section>
+
+        <section class="panel" data-section="security" aria-labelledby="security-heading" hidden>
+            <div class="panel-head"><h2 id="security-heading">Security</h2></div>
+            <div class="panel-body">
+                <p>We will email you a link to choose a new password.</p>
+                <a class="btn btn-secondary" href="../auth/forgot-password.html">Change my password</a>
+            </div>
+        </section>
+
+        <section class="panel" data-section="accessibility" aria-labelledby="access-heading" hidden>
+            <div class="panel-head"><h2 id="access-heading">Accessibility</h2></div>
+            <div class="panel-body">
+                <div class="field">
+                    <label for="text-size">Text size (saved on this device)</label>
+                    <select id="text-size"></select>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script type="module" src="../../js/pages/adminProfile.js"></script>
+</body>
+
+</html>

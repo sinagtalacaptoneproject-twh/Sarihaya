@@ -266,7 +266,7 @@
   object-fit: contain;
   object-position: center;
   filter: none;
-  transform: scale(1.15);
+  transform: none;
 }
 
 /* One rule per card, chosen by position (works with .png or .svg).
@@ -311,7 +311,8 @@
   font-size: 0.95rem;
   font-weight: 700;
   line-height: 1.25;
-  color: #181512;
+  color: #FFFFFF;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
   letter-spacing: 0.06em;
 }
 

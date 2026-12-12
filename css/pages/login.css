@@ -277,3 +277,36 @@
     width: 120px;
   }
 }
+/* "I agree to the Terms, Privacy and Cookie policies": round check button.
+   Same design as the shadcn Checkbox (size "md" = 20px): a thin border, filled when checked with a
+   Lucide check mark, a 2px focus ring with a 2px offset (keyboard only) and a red border when invalid. */
+.auth-card .field--agree {
+  --agree-primary: #000;       /* fill when checked: same black as the Log In button */
+  --agree-input: #d1d5db;      /* border when unchecked */
+  --agree-ring: #111827;       /* keyboard focus ring */
+  --agree-destructive: var(--color-error);
+}
+.auth-card .field--agree label { display: flex; align-items: flex-start; gap: 0.6rem; font-size: 0.8rem; font-weight: 400; line-height: 1.5; margin-bottom: 0; cursor: pointer; }
+.auth-card .field--agree input[type="checkbox"] {
+  -webkit-appearance: none; appearance: none;
+  flex: none; box-sizing: border-box; width: 1.25rem; height: 1.25rem; min-width: 1.25rem; min-height: 1.25rem; max-width: 1.25rem;
+  padding: 0; margin: 0.05rem 0 0;
+  border: 1px solid var(--agree-input); border-radius: 50%; background: #fff no-repeat center / 0.875rem;
+  cursor: pointer; outline: none !important; box-shadow: none !important;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.auth-card .field--agree input[type="checkbox"]:checked {
+  background-color: var(--agree-primary); border-color: var(--agree-primary);
+  /* Lucide "check" icon in white */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+}
+/* Ring for keyboard users only: no box after a mouse click */
+.auth-card .field--agree input[type="checkbox"]:focus-visible { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--agree-ring) !important; }
+.auth-card .field--agree input[type="checkbox"][aria-invalid="true"] { border-color: var(--agree-destructive); }
+.auth-card .field--agree input[type="checkbox"]:disabled { cursor: not-allowed; opacity: 0.5; }
+.auth-card .field--agree a { color: var(--color-primary-dark); font-weight: 600; text-decoration: underline; }
+@media (prefers-reduced-motion: reduce) { .auth-card .field--agree input[type="checkbox"] { transition: none; } }
+
+/* Small notice under the Log In button: logging in means agreeing to the policies */
+.auth-legal-note { text-align: center; font-size: 0.75rem; line-height: 1.5; color: var(--color-text-muted); margin: 14px 0 4px; }
+.auth-legal-note a { color: var(--color-primary-dark); font-weight: 600; text-decoration: underline; }

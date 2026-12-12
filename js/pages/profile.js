@@ -5,7 +5,7 @@
 //   - admins can read every row
 //   - users can change ONLY their own full_name (never their role)
 // ============================================================
-import { supabase } from "../supabase/supabaseClient.js";
+import { supabase } from "./supabaseClient.js"; // <-- match what your other services import
 
 // Returns the logged-in user's profile { id, email, full_name, role } or null.
 export async function getMyProfile() {
