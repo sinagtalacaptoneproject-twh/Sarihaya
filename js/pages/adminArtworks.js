@@ -14,7 +14,7 @@ import {
 } from "../services/adminService.js";
 import { getArtworkThumbUrl } from "../services/artworkService.js";
 import { formatPrice } from "../utils/formatters.js";
-import { ROLES, ROUTES, getCategoryLabel } from "../config/constants.js";
+import { ROLES, ROUTES, getCategoryLabel, ADMIN_ROLES } from "../config/constants.js";
 
 const userId = new URLSearchParams(window.location.search).get("user");
 const form = document.getElementById(userId ? "detail-form" : "filter-form");
@@ -181,7 +181,7 @@ async function initDetail() {
 }
 
 async function init() {
-    const profile = await setupPage([ROLES.ADMIN], ROUTES.adminArtworks);
+    const profile = await setupPage(ADMIN_ROLES, ROUTES.adminArtworks);
     if (!profile) return;
     document.getElementById("back-link").href = ROUTES.adminDashboard;
     if (userId) return initDetail();

@@ -8,11 +8,11 @@ import { el, createAvatar, createBadge } from "../components/adminList.js";
 import { getPendingApplicationCount } from "../services/sellerApplicationService.js";
 import { getPlatformTotals } from "../services/adminService.js";
 import { getAllProfiles } from "../services/profileService.js";
-import { ROLES, ROUTES, ROLE_LABELS, PAGE_SIZE } from "../config/constants.js";
+import { ADMIN_ROLES, ROLES, ROUTES, ROLE_LABELS, PAGE_SIZE, isAdminRole } from "../config/constants.js";
 
 const dashboardError = document.getElementById("dashboard-error");
 
-const ROLE_TONES = { [ROLES.ADMIN]: "dark", [ROLES.ARTIST]: "warn" };
+const ROLE_TONES = { [ROLES.SUPER_ADMIN]: "dark", [ROLES.ADMIN]: "dark", [ROLES.ARTIST]: "warn" };
 
 function showNumber(id, value) {
   document.getElementById(id).textContent = value === null || value === undefined ? "–" : String(value);
@@ -65,7 +65,7 @@ async function loadTotals() {
 }
 
 async function init() {
-  const profile = await setupPage([ROLES.ADMIN], ROUTES.adminDashboard);
+  const profile = await setupPage(ADMIN_ROLES, ROUTES.adminDashboard);
   if (!profile) return;
 
   document.getElementById("review-link").href = ROUTES.adminApplications;

@@ -12,7 +12,7 @@ import { supabase } from "../supabase/supabaseClient.js";
 import { validateFullName, validateLocation, validateOptionalPhone, validateOptionalImageFile } from "../utils/validators.js";
 import { formatDateTime } from "../utils/formatters.js";
 import { TEXT_SIZES, getTextSize, saveTextSize } from "../utils/preferences.js";
-import { ROLES, ROLE_LABELS, ROUTES } from "../config/constants.js";
+import { ADMIN_ROLES, ROLES, ROLE_LABELS, ROUTES } from "../config/constants.js";
 
 const byId = (id) => document.getElementById(id);
 let profile = null;
@@ -100,7 +100,7 @@ async function handleSave(event) {
 }
 
 async function init() {
-    profile = await setupPage([ROLES.ADMIN], ROUTES.adminProfile);
+    profile = await setupPage(ADMIN_ROLES, ROUTES.adminProfile);
     if (!profile) return;
 
     const size = byId("text-size");

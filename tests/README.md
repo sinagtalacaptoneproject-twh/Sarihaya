@@ -9,6 +9,7 @@ Run these files in the Supabase SQL Editor, in this order. Every file is safe to
 5. user_profiles.sql
 6. messages.sql
 7. commissions.sql
+7b. message_features.sql  (replies and pictures in Messages; run after commissions.sql)
 8. seller_applications.sql
 9. cart.sql
 10. items.sql        (picture gallery, previews and upload safety rules)
@@ -16,8 +17,11 @@ Run these files in the Supabase SQL Editor, in this order. Every file is safe to
 12. reviews.sql      (reviews and ratings)
 13. newsletter.sql (footer email signup)
 14. chatbot.sql      (help chatbot: topics, answers and keywords; needs schema.sql for admin checks)
-15. favorites.sql    (the heart on each artwork: saved favorites per user)
-16. catalog.sql      (search, speed indexes and the public views: always run this LAST)
+15. catalog.sql      (search, speed indexes and the public views: always run this LAST)
+
+For artwork options (choosing between the pictures after the cover), run variants.sql after orders.sql.
+
+Super admin role (can also make and remove admins): run super_admin.sql after admin_tools.sql.
 
 For artist stories and background photos, run admin_tools.sql and then stories.sql.
 

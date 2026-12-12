@@ -23,14 +23,14 @@
             <a id="back-link" class="breadcrumb" href="dashboard.html">Admin Dashboard</a>
             <p class="eyebrow">Accounts</p>
             <h1 id="page-title">Manage Users</h1>
-            <p id="page-lead" class="page-lead">Select a user to see their information. Suspended accounts cannot log in until you reactivate them; accounts are never deleted.</p>
+            <p id="page-lead" class="page-lead">Select a user to see their information. Suspended accounts cannot log in until you reactivate them; accounts are never deleted. Only a super admin can make or remove admins.</p>
         </div>
 
         <div id="user-panel" class="panel" hidden></div>
 
         <form id="filter-form" class="filter-bar" role="search">
             <div class="field field--search"><label for="q"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg> <span class="visually-hidden">Search by name or email</span></label><input type="search" id="q" name="q" maxlength="100" autocomplete="off" placeholder="Search name or email" /></div>
-            <div class="field"><label class="visually-hidden" for="role">Role</label><select id="role" name="role"><option value="">All roles</option><option value="buyer">Customers</option><option value="artist">Artists</option><option value="admin">Admins</option></select></div>
+            <div class="field"><label class="visually-hidden" for="role">Role</label><select id="role" name="role"><option value="">All roles</option><option value="buyer">Customers</option><option value="artist">Artists</option><option value="admin">Admins</option><option value="super_admin">Super admins</option></select></div>
             <div class="field"><label class="visually-hidden" for="account">Account status</label><select id="account" name="account"><option value="">All statuses</option><option value="active">Active</option><option value="suspended">Suspended</option></select></div>
             <div class="field"><label class="visually-hidden" for="filter-form-sort">Sort order</label><select id="filter-form-sort" name="sort"><option value="">Newest first</option><option value="old">Oldest first</option></select></div>
             <button type="reset" class="filter-clear" disabled>Clear filters</button>

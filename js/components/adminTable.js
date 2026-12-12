@@ -7,7 +7,7 @@ import { el, createAvatar, createBadge, createMeta, makeButton } from "./adminLi
 import { formatDateTime, formatDate } from "../utils/formatters.js";
 import { ROLES, ROLE_LABELS, PAGE_SIZE } from "../config/constants.js";
 
-export const ROLE_TONES = { [ROLES.ADMIN]: "dark", [ROLES.ARTIST]: "warn" };
+export const ROLE_TONES = { [ROLES.SUPER_ADMIN]: "dark", [ROLES.ADMIN]: "dark", [ROLES.ARTIST]: "warn" };
 
 export function displayName(user) {
     return (user && ((user.full_name || "").trim() || user.email)) || "Unknown user";

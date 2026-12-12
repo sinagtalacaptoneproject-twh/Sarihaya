@@ -10,7 +10,7 @@ import {
     shortDate, iconButton, byDate,
 } from "../components/adminTable.js";
 import { getAllUsers, getReviewIndex, getReviewsByUser, removeReview } from "../services/adminService.js";
-import { ROLES, ROUTES } from "../config/constants.js";
+import { ROLES, ROUTES, ADMIN_ROLES } from "../config/constants.js";
 
 const params = new URLSearchParams(window.location.search);
 const userId = params.get("user");
@@ -115,7 +115,7 @@ async function initDetail() {
 }
 
 async function init() {
-    const profile = await setupPage([ROLES.ADMIN], ROUTES.adminReviews);
+    const profile = await setupPage(ADMIN_ROLES, ROUTES.adminReviews);
     if (!profile) return;
     document.getElementById("back-link").href = ROUTES.adminDashboard;
     if (userId) return initDetail();

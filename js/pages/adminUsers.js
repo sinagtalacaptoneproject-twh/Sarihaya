@@ -1,6 +1,7 @@
 // ============================================================
 // Admin: Manage Users. A table of every account; selecting a user shows their information.
-// Roles are never changed here: a customer becomes an artist only when a seller application is approved.
+// A customer becomes an artist only when a seller application is approved. Only a super admin
+// can make or remove admins.
 // ============================================================
 import { setupPage } from "../components/pageSetup.js";
 import { makeButton } from "../components/adminList.js";
@@ -9,8 +10,8 @@ import {
     createTable, setupTableFilters, matchesUser, userCell, roleBadge, statusBadge,
     showUserPanel, showDetailHeading, displayName, shortDate, byDate,
 } from "../components/adminTable.js";
-import { getAllUsers, getArtworkIndex, getReviewIndex, setUserSuspended } from "../services/adminService.js";
-import { ROLES, ROUTES } from "../config/constants.js";
+import { getAllUsers, getArtworkIndex, getReviewIndex, setUserSuspended, setUserRole } from "../services/adminService.js";
+import { ROLES, ROUTES, ADMIN_ROLES, isAdminRole } from "../config/constants.js";
 
 const userId = new URLSearchParams(window.location.search).get("user");
 const form = document.getElementById("filter-form");
@@ -19,6 +20,7 @@ const status = document.getElementById("list-status");
 let users = [];
 let table = null;
 let myId = null;
+let iAmSuperAdmin = false;
 
 const detailHref = (user) => ROUTES.adminUsers + "?user=" + encodeURIComponent(user.id);
 
@@ -57,6 +59,24 @@ async function handleSuspend(user, button) {
     if (await load()) await showDetail();
 }
 
+async function handleRole(user, role, button) {
+    const makeAdmin = role === ROLES.ADMIN;
+    const name = displayName(user);
+    const ok = await confirmDialog(makeAdmin
+        ? { title: "Make " + name + " an admin?", message: "They will be able to review seller applications and manage users, artworks and reviews. They will no longer be able to shop.", confirmText: "Make admin" }
+        : { title: "Remove admin role from " + name + "?", message: "They will become a customer again.", confirmText: "Remove admin role", danger: true });
+    if (!ok) return;
+
+    button.disabled = true;
+    const { error } = await setUserRole(user.id, role);
+    if (error) {
+        errorMessage.textContent = error;
+        button.disabled = false;
+        return;
+    }
+    if (await load()) await showDetail();
+}
+
 // One user: their information, plus how much they have on the site (linking to those tables).
 async function showDetail() {
     const user = users.find((entry) => entry.id === userId);
@@ -77,17 +97,31 @@ async function showDetail() {
     const id = encodeURIComponent(user.id);
     const count = (result, column) => result.rows.filter((row) => row[column] === user.id).length;
 
-    // Admin accounts cannot be suspended (not even your own)
-    let button = null;
-    if (user.role !== ROLES.ADMIN && user.id !== myId) {
-        button = makeButton(
+    // Admins can be suspended only by a super admin. Super admins and your own account never can.
+    const isAdminAccount = user.role === ROLES.ADMIN;
+    const actions = document.createDocumentFragment();
+
+    // Only a super admin changes who is an admin: customers can be promoted, admins demoted
+    const canPromote = iAmSuperAdmin && user.role === ROLES.BUYER && !user.suspended;
+    if (canPromote || (iAmSuperAdmin && isAdminAccount)) {
+        const roleButton = makeButton(
+            canPromote ? "Make admin" : "Remove admin role",
+            canPromote ? "btn-primary" : "btn-danger-outline",
+            "",
+            () => handleRole(user, canPromote ? ROLES.ADMIN : ROLES.BUYER, roleButton)
+        );
+        actions.appendChild(roleButton);
+    }
+    if (user.id !== myId && user.role !== ROLES.SUPER_ADMIN && (!isAdminAccount || iAmSuperAdmin)) {
+        const button = makeButton(
             user.suspended ? "Reactivate account" : "Suspend account",
             user.suspended ? "btn-primary" : "btn-danger-outline",
             "",
             () => handleSuspend(user, button)
         );
+        actions.appendChild(button);
     }
-    showUserPanel(user, [], button);
+    showUserPanel(user, [], actions.childElementCount ? actions : null);
 
     // Counts are added as links under the information
     const links = document.createElement("p");
@@ -98,16 +132,17 @@ async function showDetail() {
             link("Reviews received (" + count(reviews, "artist_id") + ")", ROUTES.adminReviews + "?by=artist&user=" + id)
         );
     }
-    if (user.role !== ROLES.ADMIN) {
+    if (!isAdminRole(user.role)) {
         links.append(link("Reviews written (" + count(reviews, "buyer_id") + ")", ROUTES.adminReviews + "?by=buyer&user=" + id));
     }
     document.querySelector("#user-panel .record-body").appendChild(links);
 }
 
 async function init() {
-    const profile = await setupPage([ROLES.ADMIN], ROUTES.adminUsers);
+    const profile = await setupPage(ADMIN_ROLES, ROUTES.adminUsers);
     if (!profile) return;
     myId = profile.id;
+    iAmSuperAdmin = profile.role === ROLES.SUPER_ADMIN;
     document.getElementById("back-link").href = ROUTES.adminDashboard;
 
     if (userId) {
