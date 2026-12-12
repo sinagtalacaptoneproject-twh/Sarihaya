@@ -497,6 +497,19 @@ function buildSidebar(profile, currentHref, logoutId = "logout-button") {
   return { sidebar, anchors };
 }
 
+// Customers keep the top navigation bar, so their sidebar starts just below it and moves up
+// to the top of the screen as the bar scrolls away.
+function placeSidebarUnderHeader(header) {
+  const update = () => {
+    const bottom = Math.max(0, header.getBoundingClientRect().bottom);
+    document.body.style.setProperty("--sb-top", bottom + "px");
+  };
+  window.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", update);
+  if (window.ResizeObserver) new ResizeObserver(update).observe(header);
+  update();
+}
+
 // profile: the logged-in user's profile, or null for a visitor.
 // currentHref: which menu link to mark as the current page (defaults to the page's own address).
 // options.hideAccount: leave out the account icon (used on the Log in / Create account pages,
@@ -586,11 +599,13 @@ export function renderSiteHeader(profile, currentHref = window.location.pathname
   // Customer home: the normal top header below, plus the sidebar as its own fixed column
   document.getElementById("customer-sidebar")?.remove();
   document.body.classList.toggle("has-sidebar", isCustomerHome);
+  document.body.classList.toggle("sb-under-header", isCustomerHome);
   if (isCustomerHome) {
     const { sidebar, anchors: sbAnchors } = buildSidebar(profile, currentHref, "sidebar-logout-button");
     const wrap = el("div", { id: "customer-sidebar", class: "site-header site-header--sidebar" });
     wrap.appendChild(sidebar);
     document.body.prepend(wrap);
+    placeSidebarUnderHeader(header);
     setupLogoutButton("sidebar-logout-button");
     if (sbAnchors.messages) showUnreadCount(sbAnchors.messages, null, null);
   }

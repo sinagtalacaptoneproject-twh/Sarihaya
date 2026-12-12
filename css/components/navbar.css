@@ -1129,3 +1129,24 @@ body.has-sidebar {
 .sb-sub .sb-link {
   font-size: .85rem;
 }
+
+/* Customers: the navigation bar runs across the whole screen and the sidebar sits under it */
+@media (min-width: 641px) {
+  body.sb-under-header #site-header {
+    margin-left: calc(-1 * var(--sidebar-width));
+  }
+
+  body.sb-under-header #customer-sidebar {
+    top: var(--sb-top, 0px);
+  }
+
+  body.sb-under-header #customer-sidebar .sb-panel {
+    padding-top: 1.5rem;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 767px) {
+  body.pf-page.sb-under-header #site-header {
+    margin-left: 0;
+  }
+}

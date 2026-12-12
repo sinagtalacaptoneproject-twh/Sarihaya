@@ -60,7 +60,8 @@ export function createBannerContent(slide, { placeholder = "Banner not available
     if (isSafeUrl(data.mobileImage)) {
         const mobileSource = document.createElement("source");
         mobileSource.media = "(max-width: 768px)";
-        mobileSource.srcset = data.mobileImage;
+        // srcset splits on spaces, so the address must be encoded ("Mobile Banner" -> "Mobile%20Banner")
+        mobileSource.srcset = new URL(data.mobileImage, window.location.href).href;
         picture.appendChild(mobileSource);
     }
 
