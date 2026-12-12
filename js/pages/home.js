@@ -16,6 +16,8 @@ import { mountChatLauncher } from "../components/chatLauncher.js";
 import { createBannerCarousel, createBannerContent } from "../components/bannerCarousel.js";
 import { getCachedProfile } from "../auth/profileCache.js";
 import { ROUTES, ROLES, DISCOVER_GROUPS } from "../config/constants.js";
+import { supabase } from "../supabase/supabaseClient.js";
+import { getSystemSettings } from "../services/adminService.js";
 
 const FEATURED_ARTWORKS = 4;
 const FEATURED_MAKERS = 3;
@@ -360,11 +362,36 @@ function el(tag, className, text) {
 }
 
 // Moving banner on the left, two small banners stacked on the right.
-function showBuyerBanners() {
-  const top = document.getElementById("bh-top");
+function showBuyerBanners(settings) {
+  const root = new URL("../../", import.meta.url); // site folder, for links like "pages/shop.html"
+  const curated = (settings?.hero_banners || [])
+    .map((banner, index) => ({ ...banner, order: banner.order ?? index }))
+    .filter((banner) => banner.active !== false && banner.desktop_image_url)
+    .sort((a, b) => a.order - b.order);
+  const slides = curated.length
+    ? curated.map((banner) => ({
+      image: banner.desktop_image_url,
+      mobileImage: banner.mobile_image_url,
+      alt: banner.alt_text,
+      headline: banner.headline,
+      href: banner.cta_url ? new URL(banner.cta_url, root).href : "",
+    }))
+    : BANNER_SLIDES;
 
-  const main = createBannerCarousel(BANNER_SLIDES, { interval: BANNER_SECONDS * 1000, label: "Featured banners", placeholder: "Banner not available" });
+  const top = document.getElementById("bh-top");
+  const main = createBannerCarousel(slides, { interval: BANNER_SECONDS * 1000, label: "Featured banners", placeholder: "Banner not available" });
   main.classList.add("bh-main");
+
+  // The carousel has no headline of its own. With 2+ slides it adds a copy at each end.
+  main.querySelectorAll(".bh-slide").forEach((node, position) => {
+    const index = slides.length > 1 ? (position - 1 + slides.length) % slides.length : 0;
+    const frame = node.querySelector(".bh-banner-link");
+    if (!frame || !slides[index].headline) return;
+    const headline = el("span", null, slides[index].headline);
+    headline.style.cssText = "position:absolute;left:1rem;bottom:2.5rem;max-width:80%;padding:0.4rem 0.8rem;border-radius:6px;background:rgba(0,0,0,0.75);color:#fff;font-weight:700;";
+    frame.style.position = "relative";
+    frame.appendChild(headline);
+  });
 
   const side = el("div", "bh-side");
   SIDE_BANNERS.slice(0, 2).forEach((banner, index) => {
@@ -374,6 +401,31 @@ function showBuyerBanners() {
   });
 
   top.append(main, side);
+}
+// The "default featured query", or the curated ids in the order the Super Admin chose.
+async function loadFeatured(settingsRequest, limit) {
+  const { settings } = await settingsRequest;
+  const ids = settings?.featured_artwork_ids || [];
+  if (ids.length) {
+    const { data, error } = await supabase.from("public_artworks").select("*").in("id", ids);
+    if (error) console.error("Could not load curated artworks:", error.message);
+    const artworks = ids.map((id) => data?.find((item) => item.id === id)).filter(Boolean);
+    if (artworks.length) return { artworks };
+  }
+  return getPublishedArtworks({ limit, sort: "best-selling" });
+}
+
+async function loadMakers(settingsRequest) {
+  const { settings } = await settingsRequest;
+  const ids = settings?.featured_artist_ids || [];
+  if (ids.length) {
+    const { data, error } = await supabase.from("public_artist_profiles").select("*")
+      .in("id", ids).gt("artwork_count", 0);
+    if (error) console.error("Could not load curated makers:", error.message);
+    const artists = ids.map((id) => data?.find((item) => item.id === id)).filter(Boolean);
+    if (artists.length) return { artists };
+  }
+  return getArtists({ limit: FEATURED_MAKERS, sort: "popular" });
 }
 
 // One tile per category group of the Discover page; each opens the Shop filtered by that category.
@@ -429,7 +481,7 @@ function createEmptyItems(count) {
 }
 
 // A titled row of products. It starts full of "Item not available" and is replaced by real artworks if there are any.
-function createProductRow({ id, title, sort }, profile) {
+function createProductRow({ id, title, sort, request }, profile) {
   const section = el("section", "bh-panel bh-row");
   section.setAttribute("aria-labelledby", id);
 
@@ -448,26 +500,27 @@ function createProductRow({ id, title, sort }, profile) {
   section.append(head, list);
 
   if (SHOW_LIVE_ITEMS) {
-    getPublishedArtworks({ limit: ITEMS_PER_ROW, sort }).then(({ artworks }) => {
+    (request || getPublishedArtworks({ limit: ITEMS_PER_ROW, sort })).then(({ artworks }) => {
       if (!artworks || artworks.length === 0) return;
       const renderCard = createDiscoverCard({ onAddToCart: createQuickAdd(profile) });
-      const cards = artworks.slice(0, ITEMS_PER_ROW).map((artwork) => renderCard(artwork));
-      list.replaceChildren(...cards, ...createEmptyItems(ITEMS_PER_ROW - cards.length));
+      const cards = artworks.map((artwork) => renderCard(artwork));
+      const gaps = (ITEMS_PER_ROW - (cards.length % ITEMS_PER_ROW)) % ITEMS_PER_ROW;
+      list.replaceChildren(...cards, ...createEmptyItems(gaps));
     });
   }
   return section;
 }
 
 // Builds the whole customer home. Returns the last section, so makers and commission steps can follow it.
-function showBuyerHome(profile) {
+function showBuyerHome(profile, settings, featuredRequest) {
   document.getElementById("buyer-welcome").textContent =
     "Welcome back, " + (profile.full_name || profile.email) + "!";
 
-  showBuyerBanners();
+  showBuyerBanners(settings);
   showBuyerCategories();
 
   const holder = document.getElementById("bh-products");
-  const featured = createProductRow({ id: "bh-featured-heading", title: "Featured Crafts", sort: "best-selling" }, profile);
+  const featured = createProductRow({ id: "bh-featured-heading", title: "Featured Crafts", sort: "best-selling", request: featuredRequest }, profile);
   const fresh = createProductRow({ id: "bh-new-heading", title: "New Arrivals", sort: "newest" }, profile);
   holder.append(featured, fresh);
 
@@ -480,28 +533,23 @@ function showBuyerHome(profile) {
 }
 
 async function init() {
-  // Start the database request that both views need right away, so it runs side by side with the login check.
-  const makersRequest = getArtists({ limit: FEATURED_MAKERS, sort: "popular" });
-
-  // Visitors' featured crafts can start early too. A customer already remembered by this tab does not need them.
-  const remembered = await getCachedProfile();
-  let featuredRequest = remembered ? null : getPublishedArtworks({ limit: FEATURED_ARTWORKS, sort: "best-selling" });
+  // One settings request, shared by banners, artworks and makers.
+  const settingsRequest = getSystemSettings();
+  const makersRequest = loadMakers(settingsRequest);
 
   const profile = await setupPublicPage(ROUTES.home);
 
-  // Customers get the Shopee-style home; visitors keep the landing page. The other one is removed.
   const isCustomer = Boolean(profile) && profile.role === ROLES.BUYER;
   const visitorHome = document.getElementById("visitor-home");
   const buyerHome = document.getElementById("buyer-home");
 
-  // The floating Help button (the chat itself only loads when someone opens it)
   mountChatLauncher(profile);
 
   if (isCustomer) {
     visitorHome.remove();
     buyerHome.hidden = false;
-    const last = showBuyerHome(profile);
-    // Meet the makers, then the commission steps (they sit after the product rows)
+    const { settings } = await settingsRequest;
+    const last = showBuyerHome(profile, settings, loadFeatured(settingsRequest, ITEMS_PER_ROW));
     await showMakers(makersRequest, last);
     showCommission(last);
     return;
@@ -515,9 +563,7 @@ async function init() {
   document.getElementById("categories-see-all").href = ROUTES.shop;
 
   showCategories();
-  // Database-driven sections, placed in order once loaded
-  if (!featuredRequest) featuredRequest = getPublishedArtworks({ limit: FEATURED_ARTWORKS, sort: "best-selling" });
-  await showFeatured(profile, featuredRequest);
+  await showFeatured(profile, loadFeatured(settingsRequest, FEATURED_ARTWORKS));
   await showMakers(makersRequest);
   showCommission();
 }

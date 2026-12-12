@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Reports | Sarihaya</title>
+    <link rel="stylesheet" href="../../css/variable.css" />
+    <link rel="stylesheet" href="../../css/base.css" />
+    <link rel="stylesheet" href="../../css/components/forms.css" />
+    <link rel="stylesheet" href="../../css/components/navbar.css" />
+    <link rel="stylesheet" href="../../css/pages/admin.css" />
+</head>
+
+<body class="admin-body">
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <header id="site-header" class="site-header"></header>
+
+    <main id="main" class="container admin-main" hidden>
+        <div class="page-head">
+            <a id="back-link" class="breadcrumb" href="dashboard.html">Admin Dashboard</a>
+            <h1>Reports</h1>
+        </div>
+        <p id="page-error" class="form-message form-message--error" role="alert"></p>
+        <form id="range-form" class="filter-bar">
+            <div class="field"><label for="from">From</label><input type="date" id="from" required /></div>
+            <div class="field"><label for="to">To</label><input type="date" id="to" required /></div>
+            <button type="submit" class="btn btn-primary">Run report</button>
+        </form>
+        <section class="panel" aria-labelledby="summary-heading">
+            <div class="panel-head"><h2 id="summary-heading">Summary</h2></div>
+            <div class="panel-body"><dl id="summary" class="meta-grid"></dl></div>
+        </section>
+        <section class="panel" aria-labelledby="orders-heading">
+            <div class="panel-head">
+                <h2 id="orders-heading">Orders (read only)</h2>
+                <button type="button" id="export-button" class="btn btn-secondary" disabled>Export CSV</button>
+            </div>
+            <p id="list-status" class="list-status list-status--panel" role="status">Loading...</p>
+            <div class="table-wrap" role="region" aria-label="Results" tabindex="0">
+                <table class="admin-table"><thead id="table-head"></thead><tbody id="table-body"></tbody></table>
+            </div>
+            <div class="panel-foot"><button type="button" id="more-button" class="btn btn-secondary" hidden>Show more</button></div>
+        </section>
+    </main>
+    <script type="module" src="../../js/pages/adminReports.js"></script>
+</body>
+
+</html>

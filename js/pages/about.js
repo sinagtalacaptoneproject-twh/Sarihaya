@@ -1,94 +1,28 @@
-// ============================================================
-// About page (PUBLIC): our story, mission/vision, values and a
-// "Meet the artists" strip that features real artists from the database.
-// ============================================================
-import { setupPublicPage } from "../components/pageSetup.js";
-import { createAvatarImage } from "../components/avatar.js";
-import { getArtists } from "../services/artworkService.js";
-import { ROUTES } from "../config/constants.js";
+// js/pages/about.js
+// ===== 1) ADD to the imports =====
+import { getSystemSettings } from "../services/adminService.js";
 
-// How many artists to feature. Artists are the top sellers / best rated, the same
-// ordering the Home page uses, so the section refreshes itself as artists join.
-const FEATURED_MAKERS = 4;
+// ===== 2) ADD this function above init() =====
+// Replaces the static story only when the Super Admin has saved text. textContent only.
+async function showPageCopy() {
+  const { settings } = await getSystemSettings();
+  if (!settings) return;
+  const story = document.querySelector(".about-story");
 
-// One featured artist. textContent is used for all profile text so it can never inject HTML.
-function createMakerCard(artist) {
-  const name = artist.full_name || "Unnamed artist";
-  const profileUrl = ROUTES.artistProfile + "?id=" + encodeURIComponent(artist.id);
-
-  const item = document.createElement("li");
-  const card = document.createElement("article");
-  card.className = "maker-card";
-
-  const photo = document.createElement("div");
-  photo.className = "maker-photo";
-  // The artist's photo, or the default profile picture when they have not added one
-  photo.appendChild(createAvatarImage(artist.avatar_url, "Profile photo of " + name));
-
-  const body = document.createElement("div");
-  body.className = "maker-body";
-
-  const heading = document.createElement("h3");
-  heading.className = "maker-name";
-  heading.textContent = name;
-  body.appendChild(heading);
-
-  const role = artist.specialty || artist.tagline;
-  if (role) {
-    const line = document.createElement("p");
-    line.className = "maker-line";
-    line.textContent = role;
-    body.appendChild(line);
-  }
-  if (artist.location) {
-    const place = document.createElement("p");
-    place.className = "maker-line";
-    place.textContent = artist.location;
-    body.appendChild(place);
+  const paragraphs = (settings.about_content || "").split(/\n\s*\n/).map((text) => text.trim()).filter(Boolean);
+  if (paragraphs.length) {
+    story.querySelectorAll("p:not(.about-story-sub)").forEach((node) => node.remove());
+    story.append(...paragraphs.map((text) => Object.assign(document.createElement("p"), { textContent: text })));
   }
 
-  // The whole card is clickable through this link (see ::after in about.css).
-  const link = document.createElement("a");
-  link.className = "maker-link";
-  link.href = profileUrl;
-  link.append("View profile ");
-  const arrow = document.createElement("span");
-  arrow.setAttribute("aria-hidden", "true");
-  arrow.textContent = "›";
-  const hidden = document.createElement("span");
-  hidden.className = "visually-hidden";
-  hidden.textContent = " of " + name;
-  link.append(arrow, hidden);
-  body.appendChild(link);
-
-  card.append(photo, body);
-  item.appendChild(card);
-  return item;
+  const partner = (settings.partner_copy || "").trim();
+  if (partner) story.append(Object.assign(document.createElement("p"), { textContent: partner }));
 }
 
-async function showMakers() {
-  const status = document.getElementById("makers-status");
-  const list = document.getElementById("makers-list");
-
-  const { artists, error } = await getArtists({ limit: FEATURED_MAKERS, sort: "popular" });
-  if (error) {
-    status.textContent = error;
-    return;
-  }
-  if (artists.length === 0) {
-    status.textContent = "Our first featured artists are joining soon. Check back.";
-    return;
-  }
-  list.replaceChildren(...artists.map(createMakerCard));
-  status.textContent = "";
-  status.hidden = true;
-}
-
+// ===== 3) REPLACE init() =====
 async function init() {
   await setupPublicPage(ROUTES.about);
   document.getElementById("makers-all").href = ROUTES.artists;
   document.getElementById("makers-join").href = ROUTES.sellerApply;
-  await showMakers();
+  await Promise.all([showPageCopy(), showMakers()]);
 }
-
-init();

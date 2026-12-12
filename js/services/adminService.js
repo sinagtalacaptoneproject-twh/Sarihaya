@@ -5,6 +5,8 @@
 // ============================================================
 import { supabase } from "../supabase/supabaseClient.js";
 import { friendlyDbError } from "../utils/errors.js";
+import { escapeLike } from "./artworkService.js";
+import { detectFileType, prepareImageForUpload } from "../utils/imageProcessing.js";
 
 async function countRows(table, filter) {
     let query = supabase.from(table).select("*", { count: "exact", head: true });
@@ -229,6 +231,230 @@ export async function setUserRole(userId, role) {
     if (error) {
         console.error("Role change failed:", error.message);
         return { error: friendlyDbError(error, "Couldn’t change this role. Has database/super_admin.sql been run?") };
+    }
+    return { error: null };
+}
+
+// ---------- Homepage curation pickers ----------
+// Both return { items, error }. Pass { ids } to load saved selections instead of searching.
+async function searchView(view, columns, nameColumn, query, ids, extra) {
+    if (ids && ids.length === 0) return { items: [], error: null };
+    let request = supabase.from(view).select(columns);
+    if (extra) request = extra(request);
+    request = ids
+        ? request.in("id", ids)
+        : request.ilike(nameColumn, "%" + escapeLike(query) + "%").order(nameColumn).limit(10);
+    const { data, error } = await request;
+    if (error) {
+        console.error("Search failed:", error.message);
+        return { items: [], error: "Couldn’t search right now. Try again." };
+    }
+    return { items: data, error: null };
+}
+
+export function searchPublishedArtworks(query, { ids } = {}) {
+    return searchView("public_artworks", "id, title, artist_name", "title", query, ids);
+}
+
+export function searchActiveArtists(query, { ids } = {}) {
+    return searchView("public_artist_profiles", "id, full_name", "full_name", query, ids,
+        (request) => request.gt("artwork_count", 0));
+}
+
+// ---------- Users (imported by Manage Admins) ----------
+export async function getUsers({ search = "", limit = 25 } = {}) {
+    const term = search.trim().replace(/[\\%_]/g, "\\$&");
+    const { data, error } = await supabase.from("profiles").select("*")
+        .ilike("email", "%" + term + "%").limit(limit);
+    if (error) return { users: [], error: "Couldn’t search accounts. Try again." };
+    return { users: data, error: null };
+}
+
+// ---------- System settings ----------
+export async function getSystemSettings() {
+    const { data, error } = await supabase.from("system_settings").select("*").eq("id", 1).maybeSingle();
+    if (error || !data) {
+        if (error) console.error("Could not load settings:", error.message);
+        return { settings: null, error: "Couldn’t load settings. Has database/super_admin.sql been run?" };
+    }
+    return { settings: data, error: null };
+}
+
+// jsonb does not keep key order, so compare with sorted keys.
+const stable = (value) => JSON.stringify(value, (key, item) =>
+    item && typeof item === "object" && !Array.isArray(item)
+        ? Object.fromEntries(Object.entries(item).sort())
+        : item);
+
+// Saves only what changed, then writes the audit log. Returns { settings, error, unchanged }.
+export async function updateSystemSettings(updates, actionType = "update_system_settings") {
+    const current = await getSystemSettings();
+    if (current.error) return { settings: null, error: current.error };
+
+    const changed = Object.keys(updates).filter((key) => stable(updates[key]) !== stable(current.settings[key]));
+    if (changed.length === 0) return { settings: current.settings, error: null, unchanged: true };
+    const pick = (source) => Object.fromEntries(changed.map((key) => [key, source[key]]));
+
+    const { data, error } = await supabase.from("system_settings")
+        .update(pick(updates)).eq("id", 1).select("*").single();
+    if (error) {
+        console.error("Could not save settings:", error.message);
+        return { settings: null, error: friendlyDbError(error, "Couldn’t save the settings.") };
+    }
+
+    const { data: { user } } = await supabase.auth.getUser();
+    const { error: logError } = await supabase.from("admin_audit_logs").insert({
+        actor_id: user?.id,
+        action_type: actionType,
+        target_table: "system_settings",
+        target_id: "1",
+        details: { changed, before: pick(current.settings), after: pick(data) },
+    });
+    if (logError) {
+        console.error("Audit log failed:", logError.message);
+        return { settings: data, error: "Saved, but the audit log entry could not be written." };
+    }
+    return { settings: data, error: null };
+}
+
+// ---------- System assets (banners, logos, favicon) ----------
+async function isIcon(file) {
+    const bytes = new Uint8Array(await file.slice(0, 4).arrayBuffer());
+    return bytes[0] === 0 && bytes[1] === 0 && bytes[2] === 1 && bytes[3] === 0;
+}
+
+// Returns a problem message, or null when the file is fine.
+export async function validateSystemAsset(file, folder) {
+    if (file.size > 5 * 1024 * 1024) return "Choose a file under 5 MB.";
+    if (folder === "favicon" && await isIcon(file)) return null;
+    const type = await detectFileType(file);
+    if (!type || !type.startsWith("image/") || type !== file.type) return "Choose a real JPEG, PNG or WebP image.";
+    return null;
+}
+
+// Returns { url, error }. Favicons keep their original size; other images are resized and cleaned.
+export async function uploadSystemAsset(file, folder) {
+    const problem = await validateSystemAsset(file, folder);
+    if (problem) return { url: null, error: problem };
+
+    let upload = file;
+    let type = file.type;
+    if (folder === "favicon") {
+        if (await isIcon(file)) type = "image/x-icon";
+    } else {
+        const prepared = await prepareImageForUpload(file);
+        if (prepared.error) return { url: null, error: prepared.error };
+        upload = prepared.file;
+        type = upload.type;
+    }
+    const extension = { "image/x-icon": "ico", "image/png": "png", "image/webp": "webp" }[type] || "jpg";
+    const path = folder + "/" + crypto.randomUUID() + "." + extension;
+    const bucket = supabase.storage.from("system-assets");
+    const { error } = await bucket.upload(path, upload, { contentType: type });
+    if (error) {
+        console.error("Upload failed:", error.message);
+        return { url: null, error: "Couldn’t upload the image." };
+    }
+    return { url: bucket.getPublicUrl(path).data.publicUrl, error: null };
+}
+
+// ---------- Platform taxonomies and global timers (SA04) ----------
+async function logTaxonomyChange(actionType, row) {
+    const { data: { user } } = await supabase.auth.getUser();
+    const { error } = await supabase.from("admin_audit_logs").insert({
+        actor_id: user?.id,
+        action_type: actionType,
+        target_table: "system_taxonomies",
+        target_id: row.id,
+        details: { type: row.type, label: row.label, is_active: row.is_active },
+    });
+    if (error) console.error("Audit log failed:", error.message);
+    return error ? "Saved, but the audit log entry could not be written." : null;
+}
+
+export async function getTaxonomies(type) {
+    const { data, error } = await supabase.from("system_taxonomies")
+        .select("id, type, label, is_active").eq("type", type).order("label");
+    if (error) {
+        console.error("Could not load labels:", error.message);
+        return { items: [], error: "Couldn’t load labels. Has database/super_admin.sql been run?" };
+    }
+    return { items: data, error: null };
+}
+
+export async function addTaxonomy(type, label) {
+    const { data, error } = await supabase.from("system_taxonomies")
+        .insert({ type, label: label.trim() }).select("*").single();
+    if (error) {
+        if (error.code === "23505") return { error: "That label already exists. If it is archived, restore it." };
+        console.error("Could not add label:", error.message);
+        return { error: friendlyDbError(error, "Couldn’t add the label.") };
+    }
+    return { error: await logTaxonomyChange("add_taxonomy", data) };
+}
+
+export async function toggleTaxonomyActive(id, isActive) {
+    const { data, error } = await supabase.from("system_taxonomies")
+        .update({ is_active: isActive }).eq("id", id).select("*").single();
+    if (error) {
+        console.error("Could not change label:", error.message);
+        return { error: friendlyDbError(error, "Couldn’t change the label.") };
+    }
+    return { error: await logTaxonomyChange(isActive ? "restore_taxonomy" : "archive_taxonomy", data) };
+}
+
+export function updateSystemTimers({ low_stock_threshold, unpaid_order_expiry_hours, commission_quote_expiry_days }) {
+    return updateSystemSettings(
+        { low_stock_threshold, unpaid_order_expiry_hours, commission_quote_expiry_days },
+        "update_system_timers"
+    );
+}
+
+// ---------- Audit logs and refund overrides (SA05) ----------
+// dateFrom / dateTo are "YYYY-MM-DD" in the viewer's time zone, both inclusive. Returns { logs, total, error }.
+export async function getAuditLogs({ actionType, actorId, dateFrom, dateTo, page = 1, pageSize = 12 } = {}) {
+    let query = supabase.from("admin_audit_logs")
+        .select("id, actor_id, action_type, target_table, target_id, details, created_at, actor:actor_id(full_name, email)",
+            { count: "exact" })
+        .order("created_at", { ascending: false })
+        .order("id")
+        .range((page - 1) * pageSize, page * pageSize - 1);
+    if (actionType) query = query.eq("action_type", actionType);
+    if (actorId) query = query.eq("actor_id", actorId);
+    if (dateFrom) query = query.gte("created_at", new Date(dateFrom + "T00:00:00").toISOString());
+    if (dateTo) {
+        const end = new Date(dateTo + "T00:00:00");
+        end.setDate(end.getDate() + 1);
+        query = query.lt("created_at", end.toISOString());
+    }
+    const { data, count, error } = await query;
+    if (error) {
+        console.error("Could not load audit logs:", error.message);
+        return { logs: [], total: 0, error: "Couldn’t load audit logs." };
+    }
+    return { logs: data, total: count || 0, error: null };
+}
+
+// Orders whose payment_status is "refund_due" (oldest first). Returns { orders, error }.
+export async function getEscalatedDisputes() {
+    const { data, error } = await supabase.from("orders")
+        .select("id, order_number, status, payment_method, total, cancel_reason, placed_at, " +
+            "buyer:buyer_id(full_name, email), artist:artist_id(full_name, email)")
+        .eq("payment_status", "refund_due")
+        .order("placed_at");
+    if (error) {
+        console.error("Could not load refunds:", error.message);
+        return { orders: [], error: "Couldn’t load refunds. Have the SQL files been run?" };
+    }
+    return { orders: data, error: null };
+}
+
+// The database function checks the role, sets "refunded" and writes the audit log itself.
+export async function overrideOrderRefund(orderId, reason) {
+    const { error } = await supabase.rpc("super_admin_override_refund", { target_order_id: orderId, reason_text: reason });
+    if (error) {
+        console.error("Refund override failed:", error.message);
+        return { error: friendlyDbError(error, "Couldn’t override this refund.") };
     }
     return { error: null };
 }
